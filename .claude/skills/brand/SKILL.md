@@ -26,6 +26,8 @@ The color scheme for this product:
 
 Use Sea Green, Marigold and Coral when three things sit side by side, such as pipeline stages or chart series. Add Cerulean fourth and Raspberry fifth.
 
+In the sales pipeline, the Won stage uses Midnight with white text, so Raspberry stays for alerts.
+
 ## Surfaces
 
 - **Light mode**: page background `#F0F4F5`, white panels and cards

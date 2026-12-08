@@ -27,7 +27,7 @@ From any contact or deal you can log an activity (a note, call or email) and giv
 - **Organization**: a company we do business with. Name, website, industry and notes. An organization has many contacts and many deals.
 - **Contact**: a person we deal with. Name, email, phone, job title, the organization they belong to (required), and a status (lead, qualified or customer). A lead is a contact with the lead status, so there's no separate list of leads.
 - **Deal**: a potential sale. Name, the organization and the main contact it is with (both required), its stage (New, Qualified, Proposal, Negotiation, Won or Lost), its value in US dollars, its probability of close, and its expected or actual close date.
-  - The main contact must belong to the deal's organization, so a contact with deals can't move to another organization until those deals have another contact.
+  - While a deal is open, its main contact must belong to the deal's organization, so a contact with open deals can't move to another organization until those deals have another contact. Won and Lost deals keep their contact, even after that person moves.
   - The usual probability of close is New 10%, Qualified 25%, Proposal 50%, Negotiation 75%, Won 100% and Lost 0%. A deal takes its new stage's probability when it moves; a probability set by hand is kept until the stage changes.
   - Moving a deal to Won or Lost sets its close date to that day, which can be corrected by editing. Moving it back to an open stage brings back the earlier expected close date.
   - Winning a deal makes its main contact a customer. Moving the deal back leaves the status as it is.
