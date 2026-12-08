@@ -1,0 +1,29 @@
+/* Accountable's brand. The skill in .claude/skills/brand is the source. */
+:root {
+  --sea: #06d6a0;
+  --marigold: #ffc145;
+  --coral: #f78c6b;
+  --cerulean: #118ab2;
+  --raspberry: #ef476f;
+  --midnight: #073b4c;
+  --grey: #9cb1b7;
+  --page: #f0f4f5;
+  --panel: #ffffff;
+
+  /* Darker shades, for text that has to be readable */
+  --muted: #456c79;
+  --link: #0f789b;
+  --raspberry-ink: #c63b5c;
+
+  --raspberry-tint: #fde5eb;
+  --marigold-tint: #fff6e5;
+  --sea-tint: #dcf8f0;
+  --grid: #e3eaec;
+
+  --font-sans: 'Instrument Sans Variable', system-ui, sans-serif;
+  --font-serif: 'Instrument Serif', Georgia, serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
+
+  --radius-panel: 16px;
+  --radius-control: 8px;
+}

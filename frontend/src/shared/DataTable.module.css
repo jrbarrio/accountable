@@ -1,0 +1,110 @@
+.panel {
+  padding: 16px 16px 8px;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 8px;
+}
+
+.search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 300px;
+  color: var(--muted);
+}
+
+.search svg {
+  position: absolute;
+  left: 10px;
+}
+
+.search input {
+  padding-left: 34px;
+  color: var(--midnight);
+}
+
+.add {
+  margin-left: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.table th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--panel);
+  text-align: left;
+  font-weight: 500;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.table th button {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  padding: 10px 8px;
+  font-weight: 600;
+  border-radius: var(--radius-control);
+}
+
+.table th.numeric button {
+  justify-content: flex-end;
+}
+
+.table td {
+  padding: 9px 8px;
+  vertical-align: middle;
+}
+
+.table td.numeric {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.table tbody tr {
+  cursor: pointer;
+}
+
+.table tbody tr:nth-child(odd) td {
+  background: #f7f9fa;
+}
+
+.table tbody tr:hover td {
+  background: var(--page);
+}
+
+.table tbody td:first-child {
+  border-radius: var(--radius-control) 0 0 var(--radius-control);
+  font-weight: 600;
+}
+
+.table tbody td:last-child {
+  border-radius: 0 var(--radius-control) var(--radius-control) 0;
+}
+
+.table tbody tr.alert td {
+  background: var(--raspberry-tint);
+}
+
+.actions {
+  width: 1%;
+  white-space: nowrap;
+}
+
+.message {
+  padding: 32px 8px;
+  text-align: center;
+  color: var(--muted);
+}

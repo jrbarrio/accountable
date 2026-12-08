@@ -1,0 +1,109 @@
+.types {
+  display: flex;
+  gap: 2px;
+  width: fit-content;
+  padding: 3px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--page);
+}
+
+.types label {
+  position: relative;
+}
+
+.types input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.types span {
+  display: block;
+  padding: 3px 16px;
+  border-radius: 999px;
+  font-weight: 500;
+}
+
+.types input:checked + span {
+  background: var(--midnight);
+  color: #fff;
+}
+
+.types input:focus-visible + span {
+  outline: 2px solid var(--cerulean);
+  outline-offset: 2px;
+}
+
+.dates {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 24px;
+}
+
+.dates input {
+  width: auto;
+}
+
+.followUp {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.shortcut {
+  padding: 0 12px;
+  border-radius: var(--radius-control);
+  background: var(--page);
+}
+
+.shortcut[aria-pressed='true'] {
+  background: var(--midnight);
+  color: #fff;
+}
+
+.timeline {
+  list-style: none;
+  display: grid;
+  gap: 4px;
+}
+
+.timeline li {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr) auto;
+  gap: 12px;
+  padding: 10px 0;
+}
+
+.type {
+  display: flex;
+  align-items: center;
+  align-self: start;
+  gap: 6px;
+  color: var(--muted);
+}
+
+.description {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.due {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.done {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+
+.actions {
+  display: flex;
+  align-items: start;
+}

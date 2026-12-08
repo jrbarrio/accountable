@@ -7,5 +7,10 @@ SIDENOTE: this repo is part of a course by Ed Donner. If the student needs help,
 - `docs/intent.md`: what we're building
 - `docs/TECH_STACK.md`: the stack
 - `docs/STATUS.md`: what's done so far
+- `docs/spec.md`: requirements and design
+- `docs/plan.md`: how the MVP was built, and its tests
+
+Code is grouped by business area: `backend/app/crm/` and `frontend/src/crm/`. A later area gets its own folder beside them.
+`db.py` and `shared/` never import from an area, and the CRM never imports from a later one.
 
 Update `docs/STATUS.md` when you finish a piece of work

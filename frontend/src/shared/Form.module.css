@@ -1,0 +1,37 @@
+.form {
+  display: grid;
+  gap: 16px;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+
+.field {
+  display: grid;
+  gap: 4px;
+  align-content: start;
+}
+
+.field label {
+  font-weight: 600;
+}
+
+.error {
+  color: var(--raspberry-ink);
+}
+
+.refusal {
+  background: var(--raspberry-tint);
+  border-radius: var(--radius-control);
+  padding: 8px 12px;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}

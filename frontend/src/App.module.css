@@ -1,0 +1,41 @@
+.top {
+  display: flex;
+  align-items: center;
+  gap: 40px;
+  height: 72px;
+  padding: 0 24px;
+}
+
+.name {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.top nav {
+  display: flex;
+  gap: 4px;
+}
+
+.top nav a {
+  padding: 8px 16px;
+  border-radius: 999px;
+  color: var(--midnight);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.top nav a:hover {
+  background: var(--grid);
+}
+
+.top nav a[aria-current='page'] {
+  background: var(--midnight);
+  color: #fff;
+}
+
+.main {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 0 24px 24px;
+}

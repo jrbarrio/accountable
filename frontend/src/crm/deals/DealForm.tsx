@@ -1,0 +1,208 @@
+import { useState } from 'react'
+import { Controller, useForm } from 'react-hook-form'
+
+import { api } from '../../shared/client'
+import { Field, Form, FormActions, formStyles } from '../../shared/Form'
+import { today } from '../../shared/format'
+import { Modal } from '../../shared/Modal'
+import { Picker } from '../../shared/Picker'
+import { Select } from '../../shared/Select'
+import { useContacts, useOrganizations, useSave } from '../api'
+import { ContactForm } from '../contacts/ContactForm'
+import { OrganizationForm } from '../organizations/OrganizationForm'
+import { isOpen, STAGES } from '../stages'
+import type { Deal, DealInput, Stage } from '../types'
+import { contactOptions, fieldsForStage, newDealStage } from './dealFields'
+
+type Props = {
+  deal?: Deal
+  /** Values to start a new deal with */
+  initial?: { stage?: Stage; organization_id?: number }
+  onClose: () => void
+}
+
+type Values = Omit<DealInput, 'organization_id' | 'contact_id'> & {
+  organization_id: number | null
+  contact_id: number | null
+}
+
+export function DealForm({ deal, initial, onClose }: Props) {
+  const organizations = useOrganizations()
+  const contacts = useContacts()
+  const now = today()
+  const [saved] = useState(() => deal ?? newDealStage(initial?.stage ?? 'new', now))
+  const [adding, setAdding] = useState<{ kind: 'organization' | 'contact'; name: string } | null>(null)
+
+  const { register, handleSubmit, control, setValue, getValues, watch, formState } = useForm<Values>({
+    defaultValues: {
+      name: deal?.name ?? '',
+      organization_id: deal?.organization_id ?? initial?.organization_id ?? null,
+      contact_id: deal?.contact_id ?? null,
+      stage: saved.stage,
+      value: deal?.value ?? Number.NaN,
+      probability: saved.probability,
+      close_date: saved.close_date,
+    },
+  })
+  const organizationId = watch('organization_id')
+  const stage = watch('stage')
+  const { errors } = formState
+
+  const save = useSave((values: Values) =>
+    deal ? api(`/deals/${deal.id}`, 'PUT', values) : api('/deals', 'POST', values),
+  )
+  const submit = handleSubmit((values) => save.mutate(values, { onSuccess: onClose }))
+
+  const changeStage = (next: Stage) => {
+    const fields = fieldsForStage(next, getValues(), saved, now)
+    setValue('stage', next)
+    setValue('probability', fields.probability)
+    setValue('close_date', fields.close_date)
+  }
+
+  const chooseOrganization = (id: number | null) => {
+    if (id !== getValues('organization_id')) setValue('contact_id', null)
+    setValue('organization_id', id, { shouldValidate: formState.isSubmitted })
+  }
+
+  return (
+    <Modal title={deal ? 'Edit deal' : 'Add deal'} onClose={onClose}>
+      <Form onSubmit={submit}>
+        <Field label="Name" error={errors.name?.message}>
+          {(field) => (
+            <input
+              {...field}
+              {...register('name', { validate: (v) => !!v.trim() || 'Enter a name.' })}
+              autoComplete="off"
+            />
+          )}
+        </Field>
+        <div className={formStyles.row}>
+          <Field label="Organization" error={errors.organization_id?.message}>
+            {(field) => (
+              <Controller
+                name="organization_id"
+                control={control}
+                rules={{ validate: (v) => v !== null || 'Choose an organization.' }}
+                render={({ field: { value } }) => (
+                  <Picker
+                    {...field}
+                    options={organizations.data?.map((o) => ({ id: o.id, label: o.name })) ?? []}
+                    value={value}
+                    onChange={chooseOrganization}
+                    add={{
+                      label: 'Add organization',
+                      onAdd: (name) => setAdding({ kind: 'organization', name }),
+                    }}
+                  />
+                )}
+              />
+            )}
+          </Field>
+          <Field
+            label="Main contact"
+            error={errors.contact_id?.message}
+            hint={organizationId === null ? 'Choose an organization first.' : undefined}
+          >
+            {(field) => (
+              <Controller
+                name="contact_id"
+                control={control}
+                rules={{ validate: (v) => v !== null || 'Choose a contact.' }}
+                render={({ field: { value, onChange } }) => (
+                  <Picker
+                    {...field}
+                    disabled={organizationId === null}
+                    options={contactOptions(contacts.data ?? [], organizationId, deal)}
+                    value={value}
+                    onChange={onChange}
+                    add={{
+                      label: 'Add contact',
+                      onAdd: (name) => setAdding({ kind: 'contact', name }),
+                    }}
+                  />
+                )}
+              />
+            )}
+          </Field>
+        </div>
+        <div className={formStyles.row}>
+          <Field label="Stage">
+            {(field) => (
+              <Select<Stage> id={field.id} value={stage} onChange={changeStage} options={STAGES} />
+            )}
+          </Field>
+          <Field label="Value (US$)" error={errors.value?.message}>
+            {(field) => (
+              <input
+                type="number"
+                inputMode="numeric"
+                min={0}
+                step={1}
+                className="num"
+                {...field}
+                {...register('value', {
+                  valueAsNumber: true,
+                  validate: (v) => (Number.isInteger(v) && v >= 0) || 'Enter a value in whole dollars.',
+                })}
+              />
+            )}
+          </Field>
+        </div>
+        <div className={formStyles.row}>
+          <Field label="Probability (%)" error={errors.probability?.message}>
+            {(field) => (
+              <input
+                type="number"
+                min={0}
+                max={100}
+                step={1}
+                className="num"
+                {...field}
+                {...register('probability', {
+                  valueAsNumber: true,
+                  validate: (v) =>
+                    (Number.isInteger(v) && v >= 0 && v <= 100) || 'Enter a whole number from 0 to 100.',
+                })}
+              />
+            )}
+          </Field>
+          <Field label={isOpen(stage) ? 'Expected close' : 'Closed'} error={errors.close_date?.message}>
+            {(field) => (
+              <input
+                type="date"
+                className="num"
+                max={isOpen(stage) ? undefined : now}
+                {...field}
+                {...register('close_date', {
+                  validate: (v) => {
+                    if (!v) return 'Choose a date.'
+                    return isOpen(getValues('stage')) || v <= now || "This date can't be in the future."
+                  },
+                })}
+              />
+            )}
+          </Field>
+        </div>
+        <FormActions saving={save.isPending} onCancel={onClose} error={save.error?.message} />
+      </Form>
+
+      {adding?.kind === 'organization' && (
+        <OrganizationForm
+          initialName={adding.name}
+          onClose={() => setAdding(null)}
+          onSaved={(organization) => chooseOrganization(organization.id)}
+        />
+      )}
+      {adding?.kind === 'contact' && organizationId !== null && (
+        <ContactForm
+          initial={{ name: adding.name, organization_id: organizationId }}
+          onClose={() => setAdding(null)}
+          onSaved={(contact) =>
+            setValue('contact_id', contact.id, { shouldValidate: formState.isSubmitted })
+          }
+        />
+      )}
+    </Modal>
+  )
+}
