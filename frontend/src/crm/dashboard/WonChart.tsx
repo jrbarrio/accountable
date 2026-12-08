@@ -11,15 +11,15 @@ export function WonChart({ months }: { months: Dashboard['months'] }) {
   const points = monthPoints(months)
   return (
     <>
-      <div aria-hidden="true" className={styles.fill}>
+      <div aria-hidden="true">
         <BarChart
           responsive
           accessibilityLayer={false}
           data={points}
           className={styles.chart}
-          style={{ width: '100%', height: '100%', minHeight: 320 }}
-          margin={{ top: 24, right: 8 }}
-          barCategoryGap={3}
+          style={{ width: '100%', height: 500 }}
+          margin={{ top: 28, right: 0, bottom: 0, left: 0 }}
+          barCategoryGap={4}
         >
           <XAxis
             dataKey="label"
@@ -27,7 +27,7 @@ export function WonChart({ months }: { months: Dashboard['months'] }) {
             height={40}
             tickLine={false}
             stroke="var(--grid)"
-            tick={MonthTick}
+            tick={(props) => <MonthTick {...props} fit />}
           />
           <YAxis hide domain={[0, (max: number) => Math.max(max, 1)]} />
           <Tooltip content={details} cursor={{ fill: 'var(--page)' }} isAnimationActive={false} />
@@ -38,7 +38,7 @@ export function WonChart({ months }: { months: Dashboard['months'] }) {
             maxBarSize={28}
             isAnimationActive={false}
           >
-            <LabelList dataKey="count" position="top" className={styles.chartValue} />
+            <LabelList dataKey="count" position="top" offset={8} className={styles.chartValue} />
           </Bar>
         </BarChart>
       </div>

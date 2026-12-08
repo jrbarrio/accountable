@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "test": "tsc && vitest run"
+    "test": "tsc && vitest run --allowOnly=false"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

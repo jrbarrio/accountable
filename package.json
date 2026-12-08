@@ -7,10 +7,10 @@
     "postinstall": "uv sync",
     "dev": "concurrently --kill-others --names api,web \"uv run --offline uvicorn app.main:create_app --factory --reload --reload-dir backend --port 8000\" \"npm run dev --workspace frontend\"",
     "seed": "uv run --offline -m app.seed",
-    "test": "npm run test:backend && npm run test:frontend && npm run test:e2e",
+    "test": "concurrently --raw --max-processes 1 npm:test:backend npm:test:frontend npm:test:e2e",
     "test:backend": "uv run pytest",
     "test:frontend": "npm run test --workspace frontend",
-    "test:e2e": "playwright test --config e2e/playwright.config.ts"
+    "test:e2e": "playwright test --config e2e/playwright.config.ts --forbid-only"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.2",

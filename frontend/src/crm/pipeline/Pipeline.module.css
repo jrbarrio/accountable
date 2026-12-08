@@ -22,12 +22,18 @@
 
 .totals dd {
   font-size: 28px;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.2;
 }
 
 .caption {
   margin-bottom: 6px;
+  font-size: 13px;
+}
+
+/* Padding on the words, so it doesn't skew the widths of the parts */
+.share {
+  padding: 0 8px;
 }
 
 .board {
@@ -60,18 +66,25 @@
   font-size: 14px;
 }
 
+.column h2 :global(.badge) {
+  padding: 0 12px;
+  font-weight: 700;
+  line-height: 26px;
+}
+
 .count {
+  font-size: 13px;
   font-weight: 400;
 }
 
 .total {
   font-size: 18px;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .column header button {
-  margin: 4px 0;
-  padding: 4px 0;
+  margin: 4px 0 4px -4px;
+  padding: 6px 0;
 }
 
 /* Spacing is on the cards, not a flex gap, which the drag library can't measure */
@@ -112,14 +125,20 @@
 
 .value {
   font-size: 16px;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .card h3 {
   margin-top: 2px;
   font-size: 14px;
+  font-weight: 600;
   line-height: 1.3;
   overflow-wrap: anywhere;
+}
+
+/* The organization */
+.card > p:global(.muted) {
+  font-size: 13px;
 }
 
 .card h3 a {

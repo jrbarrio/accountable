@@ -37,7 +37,7 @@ export function RevenueChart({ months }: { months: Dashboard['months'] }) {
           data={points}
           className={styles.chart}
           style={{ width: '100%', height: 300 }}
-          margin={{ top: 24, right: 8 }}
+          margin={{ top: 24, right: 32 }}
         >
           <CartesianGrid vertical={false} stroke="var(--grid)" />
           <XAxis
@@ -47,10 +47,10 @@ export function RevenueChart({ months }: { months: Dashboard['months'] }) {
             axisLine={false}
             tickLine={false}
             tick={MonthTick}
-            padding={{ left: 16, right: 24 }}
+            padding={{ left: 12 }}
           />
           <YAxis
-            width={52}
+            width={48}
             axisLine={false}
             tickLine={false}
             tickFormatter={shortMoney}
@@ -77,7 +77,7 @@ export function RevenueChart({ months }: { months: Dashboard['months'] }) {
               label={{
                 value: shortMoney(point.value),
                 position: point === current && falling ? 'bottom' : 'top',
-                offset: 10,
+                offset: point === current && falling ? 14 : 10,
                 className: styles.chartValue,
               }}
             />

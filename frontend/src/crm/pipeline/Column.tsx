@@ -1,5 +1,4 @@
 import { Droppable } from '@hello-pangea/dnd'
-import { Plus } from 'lucide-react'
 import { memo } from 'react'
 
 import { money } from '../../shared/format'
@@ -38,7 +37,6 @@ export function Column({ stage, deals, onAdd }: Props) {
           aria-label={`Add deal to ${name}`}
           onClick={() => onAdd(stage)}
         >
-          <Plus size={16} aria-hidden />
           Add deal
         </button>
       </header>

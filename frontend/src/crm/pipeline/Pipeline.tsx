@@ -55,7 +55,11 @@ export function Pipeline() {
             <p className={`muted ${styles.caption}`}>Where the open value sits</p>
             <StageBar
               totals={stages}
-              label={(total, share) => `${stageInfo(total.stage).name} ${share}%`}
+              label={(total, share) => (
+                <span className={styles.share}>
+                  {stageInfo(total.stage).name} {share}%
+                </span>
+              )}
             />
           </div>
         )}

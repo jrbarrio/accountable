@@ -60,7 +60,7 @@ div.chase {
   grid-template-columns: 16px minmax(0, 1fr) auto;
   gap: 12px;
   align-items: start;
-  padding: 8px 4px 8px 0;
+  padding: 8px 0;
 }
 
 .chase li input {
@@ -104,6 +104,7 @@ div.chase {
 
 .figures dd:global(.muted) {
   font-size: 12px;
+  line-height: 20px;
 }
 
 .figures dd:global(.num) {
@@ -134,6 +135,7 @@ ul.stages li {
 .stages strong {
   margin: 4px 0;
   font-size: 26px;
+  font-weight: 600;
 }
 
 /* Charts */
@@ -167,24 +169,17 @@ ul.stages li {
   gap: 16px;
 }
 
-.tall {
-  display: flex;
-  flex-direction: column;
-}
-
-.fill {
-  flex: 1;
-}
-
+/* Five bands, 500px in all, the same height as the bar chart beside it */
 .funnel {
   list-style: none;
   display: grid;
   gap: 3px;
+  padding-bottom: 3px;
 }
 
 .funnel li {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 112px;
+  grid-template-columns: minmax(0, 1fr) 138px;
   align-items: center;
   gap: 12px;
 }
@@ -192,12 +187,20 @@ ul.stages li {
 .funnel svg {
   display: block;
   width: 100%;
-  height: 88px;
+  height: 97px;
+}
+
+.funnel p {
+  margin-top: 3px;
 }
 
 .funnel strong,
 .funnel p span {
   display: block;
+}
+
+.funnel strong {
+  font-weight: 600;
 }
 
 .funnel p span {
@@ -206,7 +209,7 @@ ul.stages li {
 
 .recent li {
   display: grid;
-  grid-template-columns: 40px minmax(0, 1fr) auto;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
   gap: 12px;
   padding: 7px 0;
 }

@@ -26,7 +26,7 @@ export function Dashboard() {
       <div className={`panel ${styles.hero}`}>
         <Figures data={data} />
         <section aria-label="Revenue won by month">
-          <h2>Revenue won by month</h2>
+          <h2 className={styles.title}>Revenue won by month</h2>
           <RevenueChart months={data.months} />
         </section>
       </div>
@@ -53,7 +53,7 @@ export function Dashboard() {
       </section>
 
       <div className={styles.trio}>
-        <section className={`panel ${styles.tall}`} aria-label="Deals won by month">
+        <section className="panel" aria-label="Deals won by month">
           <h2 className={styles.title}>Deals won by month</h2>
           <WonChart months={data.months} />
         </section>

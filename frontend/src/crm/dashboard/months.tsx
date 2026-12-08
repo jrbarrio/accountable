@@ -25,12 +25,14 @@ export function monthPoints(months: Dashboard['months']) {
   }))
 }
 
-export function MonthTick({ x, y, payload, index }: XAxisTickContentProps) {
+/** `fit` keeps "to date" inside a chart with no side margins, where `width` is the whole chart */
+export function MonthTick({ x, y, width, payload, index, fit }: XAxisTickContentProps & { fit?: boolean }) {
   return (
     <text x={x} y={y} dy={12} textAnchor="middle">
       {payload.value}
       {index === 11 && (
-        <tspan x={Number(x) - 8} dy={16}>
+        // "to date" is about 50px wide
+        <tspan x={fit ? Math.min(Number(x), Number(width) - 26) : x} dy={16}>
           to date
         </tspan>
       )}
