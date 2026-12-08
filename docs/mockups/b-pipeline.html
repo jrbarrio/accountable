@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mockup B: pipeline</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="shared.css">
+<style>
+  main { height: calc(100vh - 72px); display: flex; flex-direction: column; }
+  .head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 16px; }
+  .head p { display: flex; gap: 32px; }
+  .head b { font-size: 22px; margin-left: 8px; }
+  .board { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(6, minmax(180px, 1fr)); grid-template-rows: minmax(0, 1fr); gap: 8px; }
+  .column { display: flex; flex-direction: column; min-height: 0; background: #fff; border-radius: 16px; padding: 6px; }
+  .block { border-radius: 12px; padding: 12px; }
+  .block h2 { display: flex; justify-content: space-between; font-size: 14px; margin: 0; }
+  .block b { display: block; font-size: 22px; margin-top: 8px; }
+  .block span { font-size: 14px; font-weight: 600; }
+  .column .add { background: var(--page); font-weight: 600; padding: 6px; margin: 6px 0; }
+  .cards { flex: 1; min-height: 0; overflow-y: auto; }
+  .card { border-radius: 8px; padding: 8px 8px 9px; cursor: grab; }
+  .card:nth-child(odd) { background: #f7f9fa; }
+  .card.late { background: var(--raspberry-tint); margin: 2px 0; }
+  .card h3 { font-size: 13px; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .card .org { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .card .line { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; margin-top: 4px; font-size: 12px; }
+  .card .line b { font-size: 13px; }
+  .card .badge { line-height: 18px; padding: 0 8px; }
+</style>
+</head>
+<body>
+<header class="top"></header>
+<main>
+  <div class="head">
+    <h1>Pipeline</h1>
+    <p id="totals"></p>
+  </div>
+  <div class="board" id="board"></div>
+</main>
+<script src="data.js"></script>
+<script src="ui.js"></script>
+<script>
+  nav('b', 'Pipeline');
+  $('#totals').innerHTML = `<span>Open deals<b class="num">${money(OPEN.value)}</b></span><span>Expected revenue<b class="num">${money(OPEN.expected)}</b></span>`;
+
+  const card = (d) => `<article class="card${isLate(d) ? ' late' : ''}">
+    <h3 title="${d.name}">${d.name}</h3>
+    <div class="org muted">${d.org}</div>
+    <div class="line"><b class="num">${money(d.value)}</b><span class="num muted">${d.probability}%</span></div>
+    <div class="line"><span class="muted">${isOpen(d) ? 'Closes' : 'Closed'} ${day(d.close)}</span>${isLate(d) ? '<span class="badge alert">Late</span>' : ''}</div>
+  </article>`;
+
+  $('#board').innerHTML = STAGES.map((s) => {
+    const deals = inStage(s.key);
+    const t = totals(deals);
+    return `<section class="column">
+      <div class="block" style="background:${s.color};color:${s.ink}">
+        <h2>${s.name}<span class="num">${t.count}</span></h2>
+        <b class="num">${money(t.value)}</b>
+        <span>${money(t.expected)} expected</span>
+      </div>
+      <button class="add">Add deal</button>
+      <div class="cards">${deals.map(card).join('')}</div>
+    </section>`;
+  }).join('');
+</script>
+</body>
+</html>

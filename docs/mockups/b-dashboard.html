@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mockup B: dashboard</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="shared.css">
+<style>
+  .split { display: grid; grid-template-columns: 384px minmax(0, 1fr); gap: 16px; }
+  .chase .sentence { font-size: 44px; line-height: 1.08; margin-bottom: 28px; }
+  .chase .group + .group { margin-top: 24px; }
+  .chase .rows li { padding: 11px 0; }
+  .right { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+  .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .figures { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; padding: 20px 24px; }
+  .figure span { display: block; font-size: 13px; }
+  .figure b { display: block; font-size: 24px; font-weight: 600; }
+  .stagebar { display: flex; gap: 2px; height: 20px; border-radius: 999px; overflow: hidden; margin-bottom: 12px; }
+  .f-row { display: grid; grid-template-columns: 84px minmax(0, 1fr) 90px 36px; gap: 10px; align-items: center; height: 96px; }
+  .f-track { display: flex; justify-content: center; }
+  .f-bar { height: 90px; border-radius: 4px; }
+  .f-row .num { text-align: right; font-size: 13px; }
+</style>
+</head>
+<body>
+<header class="top"></header>
+<main class="split">
+  <aside class="panel chase">
+    <h1 class="sentence" id="sentence"></h1>
+    <div id="followups"></div>
+  </aside>
+  <div class="right">
+    <section class="panel figures" id="figures"></section>
+    <section class="panel"><h2>Open pipeline by stage</h2><div id="pipeline"></div></section>
+    <div class="pair">
+      <section class="panel"><h2>Revenue won by month</h2><div id="revenue"></div></section>
+      <section class="panel"><h2>Deals won by month</h2><div id="count"></div></section>
+    </div>
+    <div class="pair">
+      <section class="panel"><h2>Sales funnel</h2><div id="funnel"></div></section>
+      <section class="panel"><h2>Recent activity</h2><ul class="activity" id="activity"></ul></section>
+    </div>
+  </div>
+</main>
+<script src="data.js"></script>
+<script src="ui.js"></script>
+<script>
+  nav('b', 'Dashboard');
+  $('#sentence').textContent = summary();
+  $('#figures').innerHTML = figureBlocks();
+  $('#followups').innerHTML = FOLLOW_UP_GROUPS.map(followUpGroup).join('');
+  $('#pipeline').innerHTML = stageBar() + stageTable();
+  $('#funnel').innerHTML = funnelRows();
+  $('#activity').innerHTML = activityRows();
+  ready(() => {
+    lineChart($('#revenue'), { height: 220 });
+    barChart($('#count'), { height: 220 });
+  });
+</script>
+</body>
+</html>

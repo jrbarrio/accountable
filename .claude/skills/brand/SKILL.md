@@ -35,6 +35,8 @@ In the sales pipeline, the Won stage uses Midnight with white text, so Raspberry
 
 Panels are rounded with no outline. Sea Green and Marigold are too bright for small text, so darken them for headings and body copy on light backgrounds and lighten them on dark ones.
 
+On the pipeline board, the columns are the white panels, and the deal cards in them use the grey page color `#F0F4F5`.
+
 ## Avoid
 
 Avoid borders on one edge of panels, or single-line borders at top of page.

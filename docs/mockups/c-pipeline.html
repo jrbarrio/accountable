@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mockup C: pipeline</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="shared.css">
+<style>
+  main { height: calc(100vh - 72px); display: flex; flex-direction: column; }
+  .head { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 40px; align-items: center; margin-bottom: 16px; }
+  .head p { display: flex; gap: 32px; margin-top: 4px; }
+  .head p b { display: block; font-size: 28px; line-height: 1.2; }
+  .stagebar { display: flex; gap: 2px; height: 36px; border-radius: 8px; overflow: hidden; }
+  .stagebar > div { display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 600; white-space: nowrap; }
+  .caption { font-size: 13px; margin-bottom: 6px; }
+  .board { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(6, minmax(180px, 1fr)); grid-template-rows: minmax(0, 1fr); gap: 12px; }
+  .column { display: flex; flex-direction: column; min-height: 0; background: #fff; border-radius: 16px; padding: 12px 8px 8px; }
+  .column header { padding: 0 4px; }
+  .column h2 { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .chip { border-radius: 999px; font-size: 14px; line-height: 26px; padding: 0 12px; }
+  .column h2 .num { font-size: 13px; font-weight: 400; color: var(--muted); }
+  .column header b { display: block; font-size: 18px; }
+  .column .add { background: none; color: var(--link); font-weight: 600; text-align: left; padding: 6px 0; margin: 4px 0; }
+  .cards { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
+  .card { background: var(--page); border-radius: 10px; padding: 10px; flex: none; cursor: grab; }
+  .card.late { background: var(--raspberry-tint); }
+  .card b.value { display: block; font-size: 16px; }
+  .card h3 { font-size: 14px; font-weight: 600; line-height: 1.3; margin-top: 2px; }
+  .card .org { font-size: 13px; }
+  .meter { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 12px; }
+  .track { flex: 1; height: 6px; border-radius: 999px; background: #fff; overflow: hidden; }
+  .track i { display: block; height: 100%; }
+  .when { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; font-size: 12px; min-height: 22px; }
+</style>
+</head>
+<body>
+<header class="top"></header>
+<main>
+  <div class="head">
+    <div>
+      <h1>Pipeline</h1>
+      <p id="totals"></p>
+    </div>
+    <div>
+      <div class="caption muted">Where the open value sits</div>
+      <div id="weight"></div>
+    </div>
+  </div>
+  <div class="board" id="board"></div>
+</main>
+<script src="data.js"></script>
+<script src="ui.js"></script>
+<script>
+  nav('c', 'Pipeline');
+  $('#totals').innerHTML = `<span>Open deals<b class="num">${money(OPEN.value)}</b></span><span>Expected revenue<b class="num">${money(OPEN.expected)}</b></span>`;
+  $('#weight').innerHTML = stageBar((s, t) => `${s.name} ${Math.round((t.value / OPEN.value) * 100)}%`);
+
+  const card = (d, s) => `<article class="card${isLate(d) ? ' late' : ''}">
+    <b class="value num">${money(d.value)}</b>
+    <h3>${d.name}</h3>
+    <div class="org muted">${d.org}</div>
+    <div class="meter"><span class="track"><i style="width:${d.probability}%;background:${s.color}"></i></span><span class="num muted">${d.probability}%</span></div>
+    <div class="when"><span class="muted">${isOpen(d) ? 'Closes' : 'Closed'} ${day(d.close)}</span>${isLate(d) ? '<span class="badge alert">Late</span>' : ''}</div>
+  </article>`;
+
+  $('#board').innerHTML = STAGES.map((s) => {
+    const deals = inStage(s.key);
+    const t = totals(deals);
+    return `<section class="column">
+      <header>
+        <h2><span class="chip" style="background:${s.color};color:${s.ink}">${s.name}</span><span class="num">${t.count}</span></h2>
+        <b class="num">${money(t.value)}</b>
+        <span class="muted">${money(t.expected)} expected</span>
+      </header>
+      <button class="add">Add deal</button>
+      <div class="cards">${deals.map((d) => card(d, s)).join('')}</div>
+    </section>`;
+  }).join('');
+</script>
+</body>
+</html>

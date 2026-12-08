@@ -22,6 +22,11 @@ The spec follows the intent as written.
 6. **Several libraries have recent major versions** (TanStack Table 9, React Router 8, TypeScript 7, Vite 8, Vitest 5). Build from their current documentation, since a coding agent may remember older APIs.
 7. **Won and Lost columns grow without limit.** The board shows every card. Test it with 500 deals.
 
+### Chosen design
+
+8. **It shows less at once.** At 1280×720 a board column shows two whole cards (three at 1440×900), and the dashboard's figures and revenue chart run off the first screen.
+9. **The deals-won chart looks flat.** The sample data has 16 won deals over 12 months, so most bars are 1.
+
 ### Choices made where the intent says nothing
 
 Change any of these before the build.
@@ -92,7 +97,7 @@ Change any of these before the build.
 - **R25** One column for each stage, with the deals as cards.
 - **R26** Dragging a card to another column changes the stage, and dragging within a column changes its place. A card can be dropped anywhere in a column and stays there.
 - **R27** A deal can be added straight into a column, at that stage.
-- **R28** The board shows the total value and expected revenue of open deals, and each column shows its own. They change as soon as a card moves.
+- **R28** The board shows the total value and expected revenue of open deals and each stage's share of that value, and each column shows its own totals. They change as soon as a card moves.
 
 ### Activities and follow-ups
 
@@ -243,7 +248,7 @@ The brand skill (`.claude/skills/brand/SKILL.md`) takes priority over anything h
 | `#F0F4F5`, white     | Page background, panels and cards                          |
 
 - Shades derived for readable text: muted `#456C79`, green `#047E5E`, marigold `#8C6A26`, links `#0F789B`, raspberry `#C63B5C`.
-- Tints for highlighted rows and cards: raspberry `#FDE5EB`, marigold `#FFF6E5`, green `#DCF9F2`.
+- Tints: raspberry `#FDE5EB` for late deals and overdue follow-ups, marigold `#FFF6E5` for follow-ups due today.
 - **Instrument Sans** for headings and text (14px body, 20px panel titles, 28px page titles). **JetBrains Mono** for money, numbers and dates. **Instrument Serif** in one place, the dashboard's opening sentence.
 - Panels have 16px corners and no outline. Controls have 8px corners, badges are pills. Spacing steps in 8px. No gradients, and no single-edge borders on panels or the page top.
 - Color is never the only signal: stages show their name, late deals say "Late".
@@ -251,38 +256,44 @@ The brand skill (`.claude/skills/brand/SKILL.md`) takes priority over anything h
 - Motion answers actions (dragging, opening a dialog). Charts draw once. Reduced-motion settings are respected.
 - Keyboard focus is visible and icon buttons have text labels.
 - Copy is plain business English with short labels and no exclamation marks.
-- Money reads `$12,500` (`$20K` on chart axes) and dates `Dec 8, 2026`.
+- Money reads `$12,500`, shortened on chart axes and funnel labels (`$20K`, `$1.54M`). Dates read `Dec 8, 2026`.
 
 The navigation sits across the top on the page background: the name "Accountable", then the five sections, the current one in a Midnight pill with white text. This leaves the full width for the board.
+
+The dashboard and pipeline follow mockup C (`docs/mockups/c-dashboard.html` and `c-pipeline.html`, with screenshots beside them). The mockups show the look only. Where they differ from this spec, the spec wins.
 
 ### Dashboard
 
 ```
 Accountable   (Dashboard)  Organizations  Contacts  Deals  Pipeline
 
-3 follow-ups are overdue and 2 are due today.
+              3 follow-ups are overdue and 2 are due today.
 
-+-----------------------------------------------------------------------+
-| Open pipeline    Expected revenue    Won this month    Won, 12 months |
-+-----------------------------------------------------------------------+
-+---------------------------------+ +-----------------------------------+
-| Follow-ups                      | | Open pipeline by stage            |
-|  Overdue / Today / Upcoming     | | [New][Qualified][Proposal][Neg.]  |
-|  [ ] Send revised quote   Dec 1 | | Stage  Deals  Value  Expected     |
-+---------------------------------+ +-----------------------------------+
-+---------------------------------+ +-----------------------------------+
-| Revenue won by month (line)     | | Deals won by month (bars)         |
-+---------------------------------+ +-----------------------------------+
-+---------------------------------+ +-----------------------------------+
-| Sales funnel                    | | Recent activity                   |
-+---------------------------------+ +-----------------------------------+
++------------------------+------------------------+------------------------+
+| Overdue              3 | Today                2 | Upcoming             6 |
+| [ ] Send quote   Dec 1 | [ ] Confirm      Dec 8 | [ ] Walk through Dec 9 |
++------------------------+------------------------+------------------------+
++--------------------+---------------------------------------------------+
+| Open pipeline      | Revenue won by month (line)                       |
+| Expected revenue   |                                                   |
+| Won this month     |                                                   |
+| Won, 12 months     |                                                   |
++--------------------+---------------------------------------------------+
++------------------------------------------------------------------------+
+| Open pipeline by stage                                                 |
+| [ New | Qualified |      Proposal      |      Negotiation      ]       |
++------------------------------------------------------------------------+
++----------------------+ +----------------------+ +----------------------+
+| Deals won by month   | | Sales funnel         | | Recent activity      |
++----------------------+ +----------------------+ +----------------------+
 ```
 
-- The opening sentence says what needs chasing. With nothing overdue or due: "Nothing is due today."
-- Follow-ups come first on the page. Each has a done checkbox and a link to its contact or deal, which opens with the activity box focused. The list scrolls if long.
-- The pipeline visual is one bar split by stage value, with gaps between parts and the figures in a table below.
-- Line and bar charts are separate, each with one axis, hover details and the current month marked "to date". The bars show their counts.
-- The funnel labels each stage with its value and its share of New.
+- The opening sentence is large, centred and says what needs chasing. With nothing overdue or due: "Nothing is due today."
+- Follow-ups come first, in three columns tinted raspberry, marigold and grey. Each has a done checkbox and a link to its contact or deal, which opens with the activity box focused. A long column scrolls, and an empty one says so.
+- The four figures stack beside the revenue chart, with expected revenue the largest.
+- The pipeline visual is one bar split by stage value, with gaps between parts. Each part shows its stage, deal count, value and expected revenue. A part is never narrower than its text, so a very small stage is drawn larger than its share.
+- Line and bar charts are separate, each with one axis, hover details and the current month marked "to date". The line has a flat light fill and is dashed into the current month. The bars show their counts.
+- The funnel is a tapered shape, with each stage's value and share of New beside it.
 - Each chart has a hidden data table for screen readers.
 
 ### Tables
@@ -300,23 +311,27 @@ A late deal's row is tinted raspberry and carries a "Late" badge.
 ### Pipeline
 
 ```
-Pipeline                              Open  $612,000    Expected  $241,500
+Pipeline                     Where the open value sits
+Open deals   Expected        [ New 15% | Qualified 19% | Proposal 34% | Negotiation 32% ]
+$777,000     $369,125
 
-New  6        Qualified  5   Proposal  6   Negotiation  5   Won  16   Lost  7
-$120,000      ...
-$12,000 expected
-[Add deal]
-+-----------------+
-| Website rebuild |
-| Northwind       |
-| $18,000     10% |
-| Closes Jan 6    |
-+-----------------+
++---------------------+ +---------------------+
+| (New)             6 | | (Qualified)       5 |   Proposal, Negotiation, Won, Lost
+| $113,000            | | $147,500            |
+| $11,300 expected    | | $36,875 expected    |
+| Add deal            | | Add deal            |
+|  $28,000            | |  $42,000            |
+|  Booking redesign   | |  Route study        |
+|  Slate & Pine       | |  Kestrel Freight    |
+|  [==        ]   10% | |  [=====     ]   25% |
+|  Closes Jan 29      | |  Closes Jan 22      |
++---------------------+ +---------------------+
 ```
 
-- Six equal columns, at least 180px wide.
+- The title and the two open totals sit beside a bar showing each open stage's share. It is built like the dashboard's bar, and is hidden when there are no open deals.
+- Six equal columns, at least 180px wide. Each is a white panel headed by the stage name in a pill of its color, the deal count, value, expected revenue and "Add deal".
 - Each column's card list scrolls up and down. The board itself must not be a scroll area, because the drag library allows only one level. On a narrow window the whole page scrolls sideways.
-- A card shows name, organization, value, probability and close date. A late card is tinted raspberry with a "Late" badge.
+- A card is a grey tile showing value, name, organization, a probability bar in the stage color with its percentage, and close date. A late card is tinted raspberry with a "Late" badge.
 - Clicking a card opens the deal. With the keyboard, Space lifts a card, arrows move it and Space drops it.
 - Memoize each column's card list, as the library advises for long lists.
 
@@ -393,7 +408,7 @@ Written out by hand for a consulting and agency business, with invented companie
 | 4. Pipeline              | Playwright mouse and keyboard drags with a refresh, pytest rules |
 | 5. Timelines             | Playwright and pytest                                            |
 | 6. Dashboard figures     | pytest figures, Playwright win a deal and add a follow-up        |
-| 7. Look                  | Screenshots reviewed by eye at 1280 and 1920 wide                |
+| 7. Look                  | Screenshots at 1280 and 1920 wide, compared by eye with mockup C |
 | 8. A normal week         | Walkthrough: from the dashboard, log a call and set a follow-up  |
 | 9. Final check           | Agent uses every action in a browser, then you give the yes      |
 

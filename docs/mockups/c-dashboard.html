@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mockup C: dashboard</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="shared.css">
+<style>
+  main { display: flex; flex-direction: column; gap: 16px; }
+  .sentence { font-size: 52px; text-align: center; margin: 12px 0 8px; }
+  .chase { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; padding: 12px; }
+  .chase .group { border-radius: 12px; padding: 12px 16px; margin: 0; }
+  .chase .group:nth-child(1) { background: var(--raspberry-tint); }
+  .chase .group:nth-child(2) { background: var(--marigold-tint); }
+  .chase .group:nth-child(3) { background: var(--page); }
+  .chase .rows { max-height: 245px; overflow-y: auto; }
+  .chase .badge.plain { background: #fff; }
+  .hero { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 40px; }
+  .figures { display: flex; flex-direction: column; justify-content: space-between; gap: 12px; }
+  .figure span { display: block; }
+  .figure b { display: block; font-size: 28px; font-weight: 600; line-height: 1.2; }
+  .figure:nth-child(2) b { font-size: 40px; }
+  .stagebar { display: flex; gap: 2px; border-radius: 12px; overflow: hidden; }
+  .stagebar > div { padding: 16px; min-width: 150px; }
+  .stagebar b { display: block; font-size: 26px; margin: 4px 0; }
+  .stagebar span { display: block; font-size: 14px; font-weight: 600; }
+  .trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+</style>
+</head>
+<body>
+<header class="top"></header>
+<main>
+  <h1 class="sentence" id="sentence"></h1>
+  <section class="panel chase" id="followups" aria-label="Follow-ups"></section>
+  <section class="panel hero">
+    <div class="figures" id="figures"></div>
+    <div><h2>Revenue won by month</h2><div id="revenue"></div></div>
+  </section>
+  <section class="panel"><h2>Open pipeline by stage</h2><div id="pipeline"></div></section>
+  <div class="trio">
+    <section class="panel"><h2>Deals won by month</h2><div id="count"></div></section>
+    <section class="panel"><h2>Sales funnel</h2><div id="funnel"></div></section>
+    <section class="panel"><h2>Recent activity</h2><ul class="activity" id="activity"></ul></section>
+  </div>
+</main>
+<script src="data.js"></script>
+<script src="ui.js"></script>
+<script>
+  nav('c', 'Dashboard');
+  $('#sentence').textContent = summary();
+  $('#figures').innerHTML = figureBlocks();
+  $('#followups').innerHTML = FOLLOW_UP_GROUPS.map(followUpGroup).join('');
+  $('#pipeline').innerHTML = stageBar(
+    (s, t) => `<span>${s.name}, ${t.count} deals</span><b class="num">${money(t.value)}</b><span>${money(t.expected)} expected</span>`,
+  );
+  $('#activity').innerHTML = activityRows();
+
+  // A tapered funnel: each band narrows from its own value to the next stage's.
+  function funnelShape(el, height = 500) {
+    const width = el.clientWidth;
+    const shape = width - 150;
+    const band = height / FUNNEL.length;
+    const wide = (stage) => (stage.value / FUNNEL[0].value) * shape;
+    el.innerHTML = `<svg width="${width}" height="${height}" role="img" aria-label="Sales funnel">${FUNNEL.map((s, i) => {
+      const top = wide(s);
+      const bottom = wide(FUNNEL[i + 1] ?? s);
+      const y = i * band;
+      const mid = shape / 2;
+      return `<polygon points="${mid - top / 2},${y} ${mid + top / 2},${y} ${mid + bottom / 2},${y + band - 3} ${mid - bottom / 2},${y + band - 3}" fill="${s.color}"/>
+        <text class="name" x="${shape + 12}" y="${y + band / 2 - 4}">${s.name}</text>
+        <text x="${shape + 12}" y="${y + band / 2 + 14}">${shortMoney(s.value)}, ${share(s)}</text>`;
+    }).join('')}</svg>`;
+  }
+
+  ready(() => {
+    lineChart($('#revenue'), { height: 300, area: true });
+    barChart($('#count'), { height: 500 });
+    funnelShape($('#funnel'));
+  });
+</script>
+</body>
+</html>

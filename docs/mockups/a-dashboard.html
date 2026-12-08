@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mockup A: dashboard</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="shared.css">
+<style>
+  .sentence { margin: 8px 0 24px; }
+  .figures { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
+  .figure b { display: block; font-size: 30px; font-weight: 600; margin-top: 4px; }
+  .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 16px; }
+  .scroll { height: 420px; overflow-y: auto; padding-right: 8px; }
+  .stagebar { display: flex; gap: 2px; height: 96px; border-radius: 8px; overflow: hidden; margin-bottom: 24px; }
+  #pipeline td { padding: 21px 0; }
+  .f-row { display: grid; grid-template-columns: 96px minmax(0, 1fr) 96px 40px; gap: 12px; align-items: center; height: 100px; }
+  .f-bar { height: 52px; border-radius: 0 4px 4px 0; }
+  .f-row .num { text-align: right; }
+</style>
+</head>
+<body>
+<header class="top"></header>
+<main>
+  <h1 class="sentence" id="sentence"></h1>
+  <section class="panel figures" id="figures"></section>
+  <div class="grid">
+    <section class="panel"><h2>Follow-ups</h2><div class="scroll" id="followups"></div></section>
+    <section class="panel"><h2>Open pipeline by stage</h2><div id="pipeline"></div></section>
+    <section class="panel"><h2>Revenue won by month</h2><div id="revenue"></div></section>
+    <section class="panel"><h2>Deals won by month</h2><div id="count"></div></section>
+    <section class="panel"><h2>Sales funnel</h2><div id="funnel"></div></section>
+    <section class="panel"><h2>Recent activity</h2><ul class="activity" id="activity"></ul></section>
+  </div>
+</main>
+<script src="data.js"></script>
+<script src="ui.js"></script>
+<script>
+  nav('a', 'Dashboard');
+  $('#sentence').textContent = summary();
+  $('#figures').innerHTML = figureBlocks();
+  $('#followups').innerHTML = FOLLOW_UP_GROUPS.map(followUpGroup).join('');
+  $('#pipeline').innerHTML = stageBar() + stageTable();
+  $('#funnel').innerHTML = funnelRows();
+  $('#activity').innerHTML = activityRows();
+  ready(() => {
+    lineChart($('#revenue'));
+    barChart($('#count'));
+  });
+</script>
+</body>
+</html>
