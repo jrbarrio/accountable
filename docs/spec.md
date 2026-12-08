@@ -17,7 +17,7 @@ The spec follows the intent as written.
 
 ### Technical
 
-4. **Real data is fragile.** It is one SQLite file with no export, and `npm run seed` replaces it. The spec makes `seed` keep one backup copy. There is also no migration tool, so one is needed before the database layout changes under real data.
+4. **Real data is fragile.** It is one SQLite file with no export, and `npm run seed` replaces it. The spec makes `seed` save a dated backup first. There is also no migration tool, so one is needed before the database layout changes under real data.
 5. **The drag-and-drop library is quiet.** `@hello-pangea/dnd` has had no release since early 2025 and its original maintainer has stepped back. It is still the best fit for an ordered board with keyboard support. The fallback is `dnd-kit`.
 6. **Several libraries have recent major versions** (TanStack Table 9, React Router 8, TypeScript 7, Vite 8, Vitest 5). Build from their current documentation, since a coding agent may remember older APIs.
 7. **Won and Lost columns grow without limit.** The board shows every card. Test it with 500 deals.
@@ -118,7 +118,7 @@ Change any of these before the build.
 ### Setup and data
 
 - **R39** One-time setup is installing Node.js and uv, then `npm install`. After that, `npm run dev` starts everything on Mac, Linux and Windows.
-- **R40** A new database is filled with sample data. `npm run seed` resets to it.
+- **R40** A new database is filled with sample data. `npm run seed` resets to it, after saving a new dated backup of the current data. No backup is ever overwritten.
 - **R41** `npm test` runs all tests without touching real data.
 
 Out of scope is as listed in the intent.
@@ -130,25 +130,36 @@ Out of scope is as listed in the intent.
 The browser loads the React app from Vite on port 5173. Vite passes `/api` to FastAPI on port 8000, which reads and writes a SQLite file.
 
 ```
-package.json            npm scripts, workspaces: ["frontend"]
-pyproject.toml, uv.lock
+package.json              npm scripts, workspaces: ["frontend"]
+pyproject.toml, uv.lock   installs backend/app as a package
 backend/
   app/
-    main.py             app startup, creates and fills a new database
-    db.py               engine and tables (SQLAlchemy Core)
-    schemas.py          request and response models (Pydantic)
-    rules.py            stage moves, calculations, today's date
-    routes/             organizations, contacts, deals, activities, dashboard
-    seed.py             sample data and reset
-  data/accountable.db   git-ignored
+    main.py               builds the app, adds each area's routes
+    db.py                 connection, shared table registry, backup
+    seed.py               fills a new database, and npm run seed
+    crm/
+      tables.py           tables (SQLAlchemy Core)
+      schemas.py          request and response models (Pydantic)
+      rules.py            stage moves, calculations, today's date
+      queries.py          reads that more than one route needs
+      sample_data.py      the sample records
+      routes/             organizations, contacts, deals, activities, dashboard
+  data/accountable.db     git-ignored
   tests/
 frontend/src/
-  api/                  fetch client, types, query hooks
-  pages/                one per route
-  components/           table, forms, dialogs, timeline, board, charts
-  styles/               brand tokens and base styles
+  main.tsx, App.tsx       startup, navigation, routes
+  shared/                 table, delete dialog, picker, API client, formatting, styles
+  crm/                    data hooks, types, stages
+    organizations/  contacts/  deals/  activities/  pipeline/  dashboard/
 e2e/
 ```
+
+Code is grouped by business area, and the CRM is the first. A later area, such as invoicing, adds one folder in `backend/app/` and one in `frontend/src/`.
+
+- `db.py` and `shared/` never import from an area. `main.py`, `seed.py` and `App.tsx` are where areas are joined together.
+- A later area may use the CRM. The CRM never imports from a later area.
+- The backend is installed as a package, so the app, `seed` and the tests all import it as `app`, with no path settings.
+- No service or repository layers, and no plug-in system.
 
 ### Data
 
@@ -161,6 +172,7 @@ e2e/
 
 - Foreign keys restrict deletes. SQLite leaves them off by default, so turn them on for each connection with `setconfig(sqlite3.SQLITE_DBCONFIG_ENABLE_FKEY, True)`, which needs no raw SQL.
 - `happened_at` is stored in UTC and shown in local time. `close_date` and `follow_up_date` are plain dates.
+- Constraints and indexes get predictable names from one naming rule on the shared table registry, so a migration tool can change them later.
 - The database path comes from `ACCOUNTABLE_DB`, defaulting to `backend/data/accountable.db`.
 - Sample data is added only when the database has no tables, so an emptied database stays empty.
 
@@ -168,7 +180,7 @@ e2e/
 
 ### Rules
 
-All rules live in the backend and each save runs in one transaction. "Today" comes from one function in `rules.py`, using the computer's local date.
+All rules live in the backend and each save runs in one transaction. "Today" comes from one function in `crm/rules.py`, using the computer's local date.
 
 **Contact and organization:** the main contact must work at the deal's organization when a deal is created, when either one is changed, and whenever the deal is open. So a Won or Lost deal whose contact has since moved can still be edited, but reopening it is refused until it has a contact at the organization.
 
@@ -230,7 +242,7 @@ Errors: 404 for a missing record, 422 for invalid input, and 409 when a rule blo
 - Routes: `/`, `/organizations`, `/organizations/:id`, `/contacts`, `/contacts/:id`, `/deals`, `/deals/:id`, `/pipeline`, and a "not found" page.
 - After any save, refetch all active queries. The data is small and every screen stays correct.
 - A board drop updates the screen immediately. If the save fails, the card goes back and a message says so.
-- API types are written by hand in one file.
+- API types are written by hand in one file, `crm/types.ts`.
 
 ### Look and feel
 
@@ -387,16 +399,18 @@ Written out by hand for a consulting and agency business, with invented companie
 | --------------- | -------------------------------------------------------------------------------------- |
 | `npm install`   | Installs the frontend, then runs `uv sync`, so Python and its packages arrive in setup |
 | `npm run dev`   | Starts both servers. Open `http://localhost:5173`                                      |
-| `npm run seed`  | Copies the database to `accountable.backup.db`, then reloads the sample data           |
+| `npm run seed`  | Saves a dated backup of the database, then reloads the sample data                     |
 | `npm test`      | Runs pytest, Vitest and Playwright                                                     |
 
-- `seed` empties and refills the tables without deleting the file, so it works while the app is running, including on Windows.
+- `seed` rebuilds and refills the tables without deleting the file. It picks up changes to the tables, and works while the app is running, including on Windows.
+- A backup sits beside the database, named with the date and time, such as `accountable.backup-2026-12-08-173512.db`. If that name is taken, a number is added. Old backups stay until deleted by hand.
+- With no database yet, `seed` creates one and makes no backup.
 - Scripts avoid shell-specific syntax.
-- `docs/STATUS.md` explains how to run the app.
+- `docs/STATUS.md` explains how to run the app and how to restore a backup.
 
 ### Testing
 
-- **pytest:** stage rules, ordering, delete, organization-change and reopening blocks, calculations, dashboard figures, new-database seeding, data surviving a restart.
+- **pytest:** stage rules, ordering, delete, organization-change and reopening blocks, calculations, dashboard figures, new-database seeding, dated backups, data surviving a restart.
 - **Vitest:** formatting, board totals and optimistic moves, deal form defaults.
 - **Playwright:** the flows below in installed Chrome, on separate ports with a temporary database, never reusing a running app. Tests reset data with the seed code and fail on any console error.
 
