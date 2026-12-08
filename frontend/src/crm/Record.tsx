@@ -39,7 +39,7 @@ export function RecordHeader({ title, badge, subtitle, onEdit, onDelete }: Heade
 
 /** What a record page shows before it has its record. */
 export function RecordState({ id, what, error }: { id: number; what: string; error: ApiError | null }) {
-  if (!Number.isInteger(id) || error?.status === 404) return <NotFound what={what} />
+  if (!Number.isSafeInteger(id) || error?.status === 404) return <NotFound what={what} />
   if (error) {
     return (
       <p role="alert" className="panel">

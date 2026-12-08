@@ -81,4 +81,6 @@
   align-items: center;
   gap: 12px;
   min-height: 30px;
+  /* A long link wraps, rather than pushing the delete button out of the dialog */
+  overflow-wrap: anywhere;
 }

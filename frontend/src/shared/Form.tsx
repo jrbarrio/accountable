@@ -32,6 +32,15 @@ export function Field({ label, error, hint, children }: FieldProps) {
 
 export const formStyles = styles
 
+/** A rule for `register` that says why long text is refused, rather than cutting it short. */
+export const atMost = (length: number) => ({
+  maxLength: { value: length, message: `Use ${length.toLocaleString('en-US')} characters or fewer.` },
+})
+
+/** Why a date's year is refused, if it is. Typing "27" in a date box gives the year 0027. */
+export const yearError = (date: string) =>
+  /^(19|[2-9]\d)\d\d-/.test(date) ? undefined : 'Enter a four-digit year, 1900 or later.'
+
 /**
  * A form whose submit stays its own. Events travel up React's tree even out of a dialog, so a
  * form opened from inside another would otherwise submit both.

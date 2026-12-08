@@ -60,6 +60,7 @@ test('a mouse drag changes the stage, and totals move before the save returns (R
   await expect(total(page, 'Expected revenue')).toHaveText('$373,325')
   await expect(share(page).getByRole('listitem').first()).toHaveText('New 11%')
   await expect(moving).toContainText('25%')
+  await expect(page).toHaveURL(/\/pipeline$/)
   const dropped = await order(page, 'Qualified')
   expect(dropped).toContain('Booking journey redesign')
 
@@ -69,6 +70,39 @@ test('a mouse drag changes the stage, and totals move before the save returns (R
   await page.reload()
   await expect(cards(page, 'Qualified')).toHaveCount(6)
   expect(await order(page, 'Qualified')).toEqual(dropped)
+})
+
+test('a mouse drag is saved with reduced motion on (R26)', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  const response = saved(page)
+  await mouseDrag(page, card(page, 'Booking journey redesign'), cards(page, 'Qualified').nth(1))
+
+  expect((await response).ok()).toBe(true)
+  await page.reload()
+  await expect(column(page, 'Qualified').locator('article', { hasText: 'Booking journey redesign' })).toBeVisible()
+})
+
+test('clicking anywhere on a card opens the deal', async ({ page }) => {
+  await card(page, 'Ordering app build').getByText('Castellan Foods').click()
+  await expect(page.getByRole('heading', { name: 'Ordering app build', level: 1 })).toBeVisible()
+})
+
+test('a drag that ends where it began does not open the deal', async ({ page }) => {
+  const moving = card(page, 'Booking journey redesign')
+  await mouseDrag(page, moving, moving)
+  await expect(page).toHaveURL(/\/pipeline$/)
+})
+
+test('a drag cancelled with Escape does not open the deal', async ({ page }) => {
+  const moving = card(page, 'Booking journey redesign')
+  const box = (await moving.boundingBox())!
+  await page.mouse.move(box.x + 40, box.y + 12)
+  await page.mouse.down()
+  await page.mouse.move(box.x + 100, box.y + 12, { steps: 8 })
+  await page.keyboard.press('Escape')
+  await expect(moving).not.toHaveCSS('position', 'fixed') // back in its place
+  await page.mouse.up() // still over the card
+  await expect(page).toHaveURL(/\/pipeline$/)
 })
 
 test('a keyboard drag moves a card down and up its column, and it stays there (R26)', async ({ page }) => {

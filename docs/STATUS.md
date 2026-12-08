@@ -12,9 +12,72 @@ Needs Node 24.15 or later, uv and, for the tests, Chrome.
 
 It is in `backend/data/accountable.db`. To restore a backup, stop the app and copy the `accountable.backup-<date>.db` you want, from the same folder, over `accountable.db`.
 
+## Review findings (Dec 8, 2026)
+
+From the review of this branch against `docs/REVIEW.md`. All fixed, each with a test.
+
+Important:
+
+1. The API answered to any host name, so a website could reach it by DNS rebinding. It now answers only to `localhost` and `127.0.0.1`.
+2. Clicking a pipeline card didn't open the deal, only its name did. The whole card now does.
+3. Text over the length limit was refused with "Check the values and try again." The form now says so beside the field.
+
+Nits:
+
+4. Choosing another organization in the deal form's "Add contact" left the contact blank. The deal now takes that organization.
+5. A very large ID gave a 500 error. It is now invalid input, and its page says the record doesn't exist.
+6. No browser test started on a new database. One now runs first, and the others are skipped if it fails.
+7. A drag didn't renumber the column the card left. It does now.
+8. Ctrl+Enter pressed twice quickly could log an activity twice. It saves once.
+
+## Second review (Dec 8, 2026)
+
+All fixed, each with a test.
+
+Important:
+
+1. With the computer's "reduce motion" setting on, a mouse drag on the pipeline wasn't saved. The reduced-motion style removed the transition that ends a drop. It now makes it instant.
+2. If the browser went offline while the app was open, saves and drags were held back with no message, and a reload lost them. Requests are now always sent.
+
+Nits:
+
+3. A follow-up date with part of it missing was dropped without a word. The form now asks for the whole date.
+4. A deal value over $1,000,000,000,000 was refused with "Check the values and try again." The form now says so beside the field.
+5. The API served `/docs` and `/redoc`, which load scripts from the internet. Both are off.
+
+## Third review (Dec 8, 2026)
+
+All fixed, each with a test.
+
+Important:
+
+1. A long link in an activity description spilled out of the dashboard's follow-up and recent activity lists, over the dates, and the page scrolled sideways. Both lists now wrap it.
+
+Nits:
+
+2. Dates had no lower limit. A year typed as "27" was saved as 0027 and shown as 1927, and an activity time in year 1 could give a 500 error. Dates before 1900 are now refused, and the form says so beside the field.
+3. The web server handed out the database file to anyone who asked it for the file's path, because Vite serves the whole repo. It now serves only the frontend and its libraries.
+4. The spec didn't say that a new follow-up date marks it not done. It does now.
+
+## Fourth review (Dec 8, 2026)
+
+All fixed, each with a test.
+
+Important:
+
+1. A long link in an activity description pushed the delete button out of the "Can't delete yet" dialog. The row now wraps it.
+
+Nits:
+
+2. A web page from another address on this computer, such as `localhost:3000`, could read and delete the data through the web server, because Vite allows that by default. It is now off.
+3. The funnel was drawn by hand, though the spec names Recharts for it. Recharts now draws it, and it looks the same.
+4. A page left open showed an old time in the activity "When" box, but saved the current one. The box now keeps up with the clock until you change it.
+5. Text with half an emoji in it, or `NaN`, gave a 500 error. The input was refused, but the reply repeated it and failed. The reply no longer repeats it.
+
 ## Still open
 
 - Not tried on Mac or Windows (R39).
+- Before deploying, add the real host name to `HOSTS` in `backend/app/main.py`.
 - Your own run through the app (success criterion 9).
 - There is no database migration tool. Add one before the first table change after the MVP.
 - The dashboard and pipeline were matched to mockup C in `docs/mockups/` at 1440 wide. Board cards stay 4px narrower, which keyboard dragging needs. The spec's concerns are at its top.

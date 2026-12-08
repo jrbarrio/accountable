@@ -1,11 +1,11 @@
-import { useEffect, useState, type KeyboardEvent } from 'react'
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { useForm } from 'react-hook-form'
 
 import { api } from '../../shared/client'
-import { Field, Form, FormActions, formStyles } from '../../shared/Form'
+import { atMost, Field, Form, FormActions, formStyles, yearError } from '../../shared/Form'
 import { addDays, toLocalInput, today } from '../../shared/format'
 import { useSave } from '../api'
-import type { Activity, ActivityInput, LoggedType } from '../types'
+import { LONG_TEXT, type Activity, type ActivityInput, type LoggedType } from '../types'
 import styles from './Activities.module.css'
 import { ACTIVITY_TYPES } from './kinds'
 
@@ -37,9 +37,18 @@ function startingValues(activity?: Activity, type: LoggedType = 'call'): Values 
 
 /** Logs a call, note or email, or edits one. Ctrl+Enter (Cmd+Enter on a Mac) saves. */
 export function ActivityForm({ parent, activity, focus, onDone }: Props) {
-  const { register, handleSubmit, reset, watch, setValue, setFocus, formState } = useForm<Values>({
-    defaultValues: startingValues(activity),
-  })
+  const {
+    register,
+    handleSubmit,
+    reset,
+    resetField,
+    watch,
+    setValue,
+    setFocus,
+    getValues,
+    getFieldState,
+    formState,
+  } = useForm<Values>({ defaultValues: startingValues(activity) })
   const [logged, setLogged] = useState(0)
   // Read while rendering: the form library only tracks the state that rendering asks for
   const timeChanged = !!formState.dirtyFields.when
@@ -50,13 +59,30 @@ export function ActivityForm({ parent, activity, focus, onDone }: Props) {
     if (focus) setFocus('description')
   }, [focus, setFocus])
 
+  // On a new activity, the time shown keeps up with the clock until someone changes it
+  useEffect(() => {
+    if (activity) return
+    const clock = setInterval(() => {
+      const now = toLocalInput(new Date())
+      if (!getFieldState('when').isDirty && getValues('when') !== now) {
+        resetField('when', { defaultValue: now })
+      }
+    }, 1000)
+    return () => clearInterval(clock)
+  }, [activity, getFieldState, getValues, resetField])
+
   const save = useSave((input: ActivityInput) =>
     activity
       ? api(`/activities/${activity.id}`, 'PUT', input)
       : api('/activities', 'POST', { ...input, ...parent }),
   )
 
+  // Ctrl+Enter gets past the disabled button, and can repeat before the button is even disabled
+  const sending = useRef(false)
+
   const submit = handleSubmit((values) => {
+    if (sending.current) return
+    sending.current = true
     // An untouched time means "now", however long the page has been open.
     const unchanged = activity ? activity.happened_at : new Date().toISOString()
     const when = timeChanged ? new Date(values.when).toISOString() : unchanged
@@ -74,6 +100,9 @@ export function ActivityForm({ parent, activity, focus, onDone }: Props) {
             setLogged((count) => count + 1)
           }
           onDone?.()
+        },
+        onSettled: () => {
+          sending.current = false
         },
       },
     )
@@ -107,6 +136,7 @@ export function ActivityForm({ parent, activity, focus, onDone }: Props) {
               {...field}
               {...register('description', {
                 validate: (v) => !!v.trim() || 'Describe what happened.',
+                ...atMost(LONG_TEXT),
               })}
             />
           )}
@@ -122,16 +152,17 @@ export function ActivityForm({ parent, activity, focus, onDone }: Props) {
                   validate: (v) => {
                     if (!v) return 'Choose a date and time.'
                     return (
-                      !timeChanged ||
-                      new Date(v).getTime() <= Date.now() + 60_000 ||
-                      "This can't be in the future."
+                      yearError(v) ??
+                      (!timeChanged ||
+                        new Date(v).getTime() <= Date.now() + 60_000 ||
+                        "This can't be in the future.")
                     )
                   },
                 })}
               />
             )}
           </Field>
-          <Field label="Follow up">
+          <Field label="Follow up" error={formState.errors.follow_up_date?.message}>
             {(field) => (
               <div className={styles.followUp}>
                 {SHORTCUTS.map(([name, days]) => {
@@ -142,13 +173,27 @@ export function ActivityForm({ parent, activity, focus, onDone }: Props) {
                       type="button"
                       className={styles.shortcut}
                       aria-pressed={followUp === date}
-                      onClick={() => setValue('follow_up_date', followUp === date ? '' : date)}
+                      onClick={() =>
+                        setValue('follow_up_date', followUp === date ? '' : date, { shouldValidate: true })
+                      }
                     >
                       {name}
                     </button>
                   )
                 })}
-                <input type="date" className="num" {...field} {...register('follow_up_date')} />
+                <input
+                  type="date"
+                  className="num"
+                  {...field}
+                  {...register('follow_up_date', {
+                    validate: (v) => {
+                      // A date with a part missing reads as empty, so only the input itself can tell
+                      const input = document.getElementById(field.id) as HTMLInputElement
+                      if (input.validity.badInput) return 'Enter the whole date, or clear it.'
+                      return v ? yearError(v) : undefined
+                    },
+                  })}
+                />
               </div>
             )}
           </Field>

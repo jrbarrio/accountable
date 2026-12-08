@@ -15,11 +15,14 @@ import { Toasts } from './shared/toasts'
 
 const queryClient = new QueryClient({
   defaultOptions: {
+    // The server is on this computer, so losing the internet is no reason to hold a request back.
     queries: {
+      networkMode: 'always',
       // Asking again won't change a "not found" or a refusal.
       retry: (failures, error) =>
         failures < 1 && !(error instanceof ApiError && error.status >= 400 && error.status < 500),
     },
+    mutations: { networkMode: 'always' },
   },
 })
 

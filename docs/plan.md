@@ -180,6 +180,13 @@ The sample data follows the spec's 16 won deals, so the deals-won chart will loo
 
 ### Backend unit tests (pytest)
 
+**`test_app.py`**
+- The API answers only to `localhost` and `127.0.0.1`
+- An ID too big for the database is invalid input
+- A date before 1900 is invalid input
+- Input that can't be written back, such as NaN or half an emoji, is invalid input
+- There are no documentation pages
+
 **`test_rules.py`**
 - A new stage gives its usual probability unless one is sent (R19, R20)
 - Winning or losing sets today and remembers the expected date, moving back restores it, and Won to Lost keeps it (R21)
@@ -213,13 +220,13 @@ The sample data follows the spec's 16 won deals, so the deals-won chart will loo
 - Winning by drag, edit or create makes the contact a customer, and moving back leaves it (R22)
 - A stage change adds one "Moved from" entry, creating and reordering add none (R23)
 - Reordering within a column keeps a probability set by hand (R20)
-- A move saves the exact place, and new or form-moved deals go to the top (R26, R27)
+- A move saves the exact place and renumbers the column left, and new or form-moved deals go to the top (R26, R27)
 
 **`test_activities_api.py`**
 - Logged on a contact or a deal, never both, with a description and no future time (R29)
 - Timelines are newest first, and a contact's includes their deals' entries by name (R30)
 - Edit and delete, with stage entries delete only (R31)
-- Done, then not done (R32)
+- Done, then not done, and a new follow-up date marks it not done (R32)
 
 **`test_dashboard_api.py`**
 - Figures, 12 months across a new year, stage totals, funnel, 10 recent activities and every open follow-up from a small known data set (R33, R34, R35, R36, R37)
@@ -230,7 +237,7 @@ The sample data follows the spec's 16 won deals, so the deals-won chart will loo
 
 | Test file | Checks |
 | --- | --- |
-| `shared/format.test.ts` | Money, short money, a plain date shows the same day west of UTC |
+| `shared/format.test.ts` | Money, short money, a plain date shows the same day west of UTC and keeps a year below 100 |
 | `shared/search.test.ts` | Search matches any text ignoring case (R7) |
 | `shared/DeleteDialog.test.tsx` | Asks first, and when blocked shows the reason and linked records with no confirm button (R17, R18) |
 | `crm/stages.test.ts` | Stages and statuses sort in their own order (R8) |
@@ -244,15 +251,15 @@ The sample data follows the spec's 16 won deals, so the deals-won chart will loo
 
 | Test file | Checks |
 | --- | --- |
-| `start.spec.ts` | A new database lands on the dashboard, all five sections have data and are reachable, record addresses survive a reload (R1, R2, R40) |
+| `start.spec.ts` | A new database lands on the dashboard (run first, with no reseed), all five sections have data and are reachable, record addresses survive a reload, the web server does not hand out the database or let in pages from other addresses (R1, R2, R40) |
 | `organizations.spec.ts` | Add, search, sort, edit, delete, blocked delete, still there after reload (R4, R7, R8, R9, R11, R17, R18) |
 | `contacts.spec.ts` | The same for contacts, filter by status, linked records, blocked organization change (R10, R12, R15, R16) |
-| `deals.spec.ts` | The same for deals, late rows, a deal with a new organization and contact (R13, R16, R24) |
-| `pipeline.spec.ts` | Mouse drag between columns, keyboard drag up and down, reload, totals before the save returns, add in a column, win and move back, late cards, blocked reopening (R14, R19, R21, R22, R25, R26, R27, R28) |
-| `activities.spec.ts` | Log, order, stage entries, contact timeline, edit, delete, follow-up done and not done (R23, R29, R30, R31, R32) |
-| `dashboard.spec.ts` | Figures equal the sums of the deals, charts draw, changes appear without reload, a follow-up link focuses the activity box (R33, R34, R35, R36, R37, R38) |
-| `offline.spec.ts` | With outside requests blocked, every section works in the brand fonts and none is attempted (R5) |
-| `layout.spec.ts` | At 1280×720 no sideways scrolling and columns at least 180px. Saves screenshots at 1280 and 1920 wide (R3) |
+| `deals.spec.ts` | The same for deals, late rows, a deal with a new organization and contact, a value over the limit, a two-digit year refused (R13, R16, R24) |
+| `pipeline.spec.ts` | Mouse drag between columns, also with reduced motion on, keyboard drag up and down, reload, totals before the save returns, add in a column, win and move back, late cards, blocked reopening (R14, R19, R21, R22, R25, R26, R27, R28) |
+| `activities.spec.ts` | Log, order, stage entries, contact timeline, edit, delete, follow-up done and not done, an incomplete follow-up date and a year before 1900 refused, an untouched time stays current (R23, R29, R30, R31, R32) |
+| `dashboard.spec.ts` | Figures equal the sums of the deals, charts draw, the funnel tapers beside its stages, changes appear without reload, a follow-up link focuses the activity box (R33, R34, R35, R36, R37, R38) |
+| `offline.spec.ts` | With outside requests blocked, every section works in the brand fonts and none is attempted. Saves still go through when the browser says it is offline (R4, R5) |
+| `layout.spec.ts` | At 1280×720 no sideways scrolling and columns at least 180px. A long link wraps in the dashboard lists and the blocked delete dialog. Saves screenshots at 1280 and 1920 wide (R3) |
 | `speed.spec.ts` | With 500 contacts and deals, tables and board show within 2 seconds, search keeps up, a drag works (R6) |
 
 ### Checks by hand

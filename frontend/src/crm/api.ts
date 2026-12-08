@@ -19,7 +19,7 @@ export const useRecord = <T>(kind: Kind, id: number) =>
   useQuery<T, ApiError>({
     queryKey: [kind, id],
     queryFn: () => api<T>(`/${kind}/${id}`),
-    enabled: Number.isInteger(id),
+    enabled: Number.isSafeInteger(id),
   })
 
 export const useOrganizations = () => useList<OrganizationRow>('organizations')

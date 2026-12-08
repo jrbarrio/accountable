@@ -27,7 +27,7 @@ def client():
     with database.write() as connection:
         metadata.create_all(connection)
     database.close()
-    with TestClient(create_app()) as client:
+    with TestClient(create_app(), base_url="http://localhost") as client:
         yield client
 
 

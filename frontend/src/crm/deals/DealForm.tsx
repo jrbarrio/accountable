@@ -2,8 +2,8 @@ import { useState } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 
 import { api } from '../../shared/client'
-import { Field, Form, FormActions, formStyles } from '../../shared/Form'
-import { today } from '../../shared/format'
+import { atMost, Field, Form, FormActions, formStyles, yearError } from '../../shared/Form'
+import { money, today } from '../../shared/format'
 import { Modal } from '../../shared/Modal'
 import { Picker } from '../../shared/Picker'
 import { Select } from '../../shared/Select'
@@ -11,7 +11,7 @@ import { useContacts, useOrganizations, useSave } from '../api'
 import { ContactForm } from '../contacts/ContactForm'
 import { OrganizationForm } from '../organizations/OrganizationForm'
 import { isOpen, STAGES } from '../stages'
-import type { Deal, DealInput, Stage } from '../types'
+import { MAX_VALUE, SHORT_TEXT, type Deal, type DealInput, type Stage } from '../types'
 import { contactOptions, fieldsForStage, newDealStage } from './dealFields'
 
 type Props = {
@@ -72,7 +72,10 @@ export function DealForm({ deal, initial, onClose }: Props) {
           {(field) => (
             <input
               {...field}
-              {...register('name', { validate: (v) => !!v.trim() || 'Enter a name.' })}
+              {...register('name', {
+                validate: (v) => !!v.trim() || 'Enter a name.',
+                ...atMost(SHORT_TEXT),
+              })}
               autoComplete="off"
             />
           )}
@@ -143,7 +146,10 @@ export function DealForm({ deal, initial, onClose }: Props) {
                 {...field}
                 {...register('value', {
                   valueAsNumber: true,
-                  validate: (v) => (Number.isInteger(v) && v >= 0) || 'Enter a value in whole dollars.',
+                  validate: (v) => {
+                    if (!Number.isInteger(v) || v < 0) return 'Enter a value in whole dollars.'
+                    return v <= MAX_VALUE || `Use ${money(MAX_VALUE)} or less.`
+                  },
                 })}
               />
             )}
@@ -177,7 +183,10 @@ export function DealForm({ deal, initial, onClose }: Props) {
                 {...register('close_date', {
                   validate: (v) => {
                     if (!v) return 'Choose a date.'
-                    return isOpen(getValues('stage')) || v <= now || "This date can't be in the future."
+                    return (
+                      yearError(v) ??
+                      (isOpen(getValues('stage')) || v <= now || "This date can't be in the future.")
+                    )
                   },
                 })}
               />
@@ -198,9 +207,11 @@ export function DealForm({ deal, initial, onClose }: Props) {
         <ContactForm
           initial={{ name: adding.name, organization_id: organizationId }}
           onClose={() => setAdding(null)}
-          onSaved={(contact) =>
+          onSaved={(contact) => {
+            // The pop-up allows another organization, and then the deal follows the contact there
+            chooseOrganization(contact.organization_id)
             setValue('contact_id', contact.id, { shouldValidate: formState.isSubmitted })
-          }
+          }}
         />
       )}
     </Modal>

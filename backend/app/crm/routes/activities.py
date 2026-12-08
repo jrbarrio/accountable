@@ -38,7 +38,7 @@ def log_activity(data: schemas.ActivityIn, database: DatabaseDep):
 
 
 @router.put("/{activity_id}", response_model=schemas.Activity)
-def edit_activity(activity_id: int, data: schemas.ActivityUpdate, database: DatabaseDep):
+def edit_activity(activity_id: schemas.Id, data: schemas.ActivityUpdate, database: DatabaseDep):
     with database.write() as connection:
         activity = _one(connection, activity_id)
         if activity["type"] == "stage":
@@ -53,7 +53,7 @@ def edit_activity(activity_id: int, data: schemas.ActivityUpdate, database: Data
 
 
 @router.put("/{activity_id}/done", response_model=schemas.Activity)
-def mark_done(activity_id: int, data: schemas.ActivityDone, database: DatabaseDep):
+def mark_done(activity_id: schemas.Id, data: schemas.ActivityDone, database: DatabaseDep):
     with database.write() as connection:
         if _one(connection, activity_id)["follow_up_date"] is None:
             raise HTTPException(422, "This activity has no follow-up.")
@@ -64,7 +64,7 @@ def mark_done(activity_id: int, data: schemas.ActivityDone, database: DatabaseDe
 
 
 @router.delete("/{activity_id}", status_code=204)
-def delete_activity(activity_id: int, database: DatabaseDep):
+def delete_activity(activity_id: schemas.Id, database: DatabaseDep):
     with database.write() as connection:
         _one(connection, activity_id)
         connection.execute(delete(activities).where(activities.c.id == activity_id))

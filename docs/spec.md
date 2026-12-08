@@ -43,7 +43,9 @@ Change any of these before the build.
 - Dashboard charts cover the last 12 months, including the current one.
 - "Quick" with 500 contacts and deals means on screen within 2 seconds.
 - The serif accent font is used for the dashboard's opening sentence, in place of a tagline.
-- Both servers listen on this computer only, since there is no sign-in.
+- Both servers listen on this computer only, since there is no sign-in, and the API answers only to the names `localhost` and `127.0.0.1`. The web server serves the frontend and its libraries, nothing else from the repo. Web pages from other addresses can't read or change the data.
+- Names and other short fields hold up to 200 characters, notes and activity descriptions up to 5,000, a deal's value is at most $1,000,000,000,000, and no date is before 1900. The form says so beside the field.
+- Giving a follow-up a new date marks it not done.
 
 ## Requirements
 
@@ -366,7 +368,7 @@ Operations director at Northwind Logistics
 - A deal's page has the same layout, with value, probability, expected revenue, close date, organization and contact as its details.
 - A contact's deals each show their organization, which may be one the person has since left.
 - An organization's page shows its details, then its contacts and its deals, each with an "Add" button that fills in the organization.
-- The activity box starts on Call with the time set to now. Follow-up shortcuts are Tomorrow, In 3 days and Next week. Ctrl+Enter (Cmd+Enter on Mac) saves.
+- The activity box starts on Call with the time set to now, which keeps up with the clock until changed. Follow-up shortcuts are Tomorrow, In 3 days and Next week. Ctrl+Enter (Cmd+Enter on Mac) saves.
 - Each timeline entry shows its type, description, time, deal (on contact pages), follow-up with a done checkbox, and edit and delete.
 
 ### Forms and messages
@@ -374,7 +376,7 @@ Operations director at Northwind Logistics
 Add and edit open in a dialog, with errors shown beside each field.
 
 - Organization and contact pickers can be searched. The deal's contact picker lists that organization's people. On a Won or Lost deal it also keeps a contact who has moved, shown as "Jane Okafor (now at Contoso)".
-- In the deal form, the pickers offer "Add organization" and "Add contact" (once an organization is chosen). Each opens the usual form on top, with the typed name and the organization filled in. Saving it selects the new record.
+- In the deal form, the pickers offer "Add organization" and "Add contact" (once an organization is chosen). Each opens the usual form on top, with the typed name and the organization filled in. Saving it selects the new record. A new contact given another organization takes the deal there too.
 - New contacts start as Lead. New deals start at New, closing in 30 days.
 - Changing the stage in the deal form updates the probability and close date fields before saving. The date is labelled "Expected close" or "Closed".
 - Confirm: "Delete Website rebuild? This can't be undone."

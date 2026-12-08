@@ -37,6 +37,14 @@ test('add, search, edit and delete, still there after a reload (R4, R9, R12, R17
   await expect(page.getByText('No contacts match your search.')).toBeVisible()
 })
 
+test('text over the limit is refused beside its field', async ({ page }) => {
+  await page.getByRole('button', { name: 'Add contact' }).click()
+  const dialog = page.getByRole('dialog')
+  for (const label of ['Name', 'Job title', 'Email', 'Phone']) await dialog.getByLabel(label).fill('a'.repeat(201))
+  await dialog.getByRole('button', { name: 'Save' }).click()
+  await expect(dialog.getByText('Use 200 characters or fewer.')).toHaveCount(4)
+})
+
 test('filter by status, and statuses sort in their own order (R8, R10)', async ({ page }) => {
   const filter = page.getByRole('group', { name: 'Filter by status' })
   await filter.getByRole('button', { name: 'Lead' }).click()

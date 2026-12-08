@@ -1,10 +1,10 @@
 import { useForm } from 'react-hook-form'
 
 import { api } from '../../shared/client'
-import { Field, Form, FormActions, formStyles } from '../../shared/Form'
+import { atMost, Field, Form, FormActions, formStyles } from '../../shared/Form'
 import { Modal } from '../../shared/Modal'
 import { useSave } from '../api'
-import type { Organization, OrganizationInput } from '../types'
+import { LONG_TEXT, SHORT_TEXT, type Organization, type OrganizationInput } from '../types'
 
 type Props = {
   organization?: Organization
@@ -43,16 +43,25 @@ export function OrganizationForm({ organization, initialName = '', onClose, onSa
           {(control) => (
             <input
               {...control}
-              {...register('name', { validate: (v) => !!v.trim() || 'Enter a name.' })}
+              {...register('name', {
+                validate: (v) => !!v.trim() || 'Enter a name.',
+                ...atMost(SHORT_TEXT),
+              })}
               autoComplete="off"
             />
           )}
         </Field>
         <div className={formStyles.row}>
-          <Field label="Industry">{(control) => <input {...control} {...register('industry')} />}</Field>
-          <Field label="Website">{(control) => <input {...control} {...register('website')} />}</Field>
+          <Field label="Industry" error={formState.errors.industry?.message}>
+            {(control) => <input {...control} {...register('industry', atMost(SHORT_TEXT))} />}
+          </Field>
+          <Field label="Website" error={formState.errors.website?.message}>
+            {(control) => <input {...control} {...register('website', atMost(SHORT_TEXT))} />}
+          </Field>
         </div>
-        <Field label="Notes">{(control) => <textarea rows={3} {...control} {...register('notes')} />}</Field>
+        <Field label="Notes" error={formState.errors.notes?.message}>
+          {(control) => <textarea rows={3} {...control} {...register('notes', atMost(LONG_TEXT))} />}
+        </Field>
         <FormActions saving={save.isPending} onCancel={onClose} error={save.error?.message} />
       </Form>
     </Modal>

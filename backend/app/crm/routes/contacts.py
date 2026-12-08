@@ -44,7 +44,7 @@ def add_contact(data: schemas.ContactIn, database: DatabaseDep):
 
 
 @router.get("/{contact_id}", response_model=schemas.ContactDetail)
-def get_contact(contact_id: int, database: DatabaseDep):
+def get_contact(contact_id: schemas.Id, database: DatabaseDep):
     with database.read() as connection:
         contact = _one(connection, contact_id)
         # Their own activities, and those on deals where they are the main contact.
@@ -66,7 +66,7 @@ def get_contact(contact_id: int, database: DatabaseDep):
 
 
 @router.put("/{contact_id}", response_model=schemas.Contact)
-def edit_contact(contact_id: int, data: schemas.ContactIn, database: DatabaseDep):
+def edit_contact(contact_id: schemas.Id, data: schemas.ContactIn, database: DatabaseDep):
     with database.write() as connection:
         contact = _one(connection, contact_id)
         queries.get_or_404(connection, organizations, data.organization_id, "Organization")
@@ -91,7 +91,7 @@ def edit_contact(contact_id: int, data: schemas.ContactIn, database: DatabaseDep
 
 
 @router.delete("/{contact_id}", status_code=204)
-def delete_contact(contact_id: int, database: DatabaseDep):
+def delete_contact(contact_id: schemas.Id, database: DatabaseDep):
     with database.write() as connection:
         if refusal := _refusal(connection, _one(connection, contact_id)):
             raise HTTPException(409, refusal)

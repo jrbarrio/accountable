@@ -9,11 +9,16 @@ Stage = Literal["new", "qualified", "proposal", "negotiation", "won", "lost"]
 Status = Literal["lead", "qualified", "customer"]
 LoggedType = Literal["note", "call", "email"]
 
+# SQLite's integers are 64 bits, and a bigger one would fail inside the database.
+Id = Annotated[int, Field(ge=-(2**63), le=2**63 - 1)]
 Name = Annotated[str, Field(min_length=1, max_length=200)]
 Short = Annotated[str, Field(max_length=200)]
 Long = Annotated[str, Field(max_length=5000)]
 Dollars = Annotated[int, Field(ge=0, le=1_000_000_000_000)]
 Percent = Annotated[int, Field(ge=0, le=100)]
+# A year typed as "27" arrives as 0027. Only input is checked, so a saved record always loads.
+Day = Annotated[date, Field(ge=date(1900, 1, 1))]
+Moment = Annotated[AwareDatetime, Field(ge=datetime(1900, 1, 1, tzinfo=timezone.utc))]
 
 # Stored in UTC without a zone, so say so on the way out.
 UtcDateTime = Annotated[
@@ -33,7 +38,7 @@ class OrganizationIn(Input):
 
 
 class ContactIn(Input):
-    organization_id: int
+    organization_id: Id
     name: Name
     status: Status
     email: Short = ""
@@ -43,18 +48,18 @@ class ContactIn(Input):
 
 class DealIn(Input):
     name: Name
-    organization_id: int
-    contact_id: int
+    organization_id: Id
+    contact_id: Id
     stage: Stage
     value: Dollars
     probability: Percent
-    close_date: date
+    close_date: Day
 
 
 class DealUpdate(DealIn):
     # Left out, the stage rules decide, or the saved value stays if the stage does.
     probability: Percent | None = None
-    close_date: date | None = None
+    close_date: Day | None = None
 
 
 class DealMove(Input):
@@ -65,13 +70,13 @@ class DealMove(Input):
 class ActivityUpdate(Input):
     type: LoggedType
     description: Annotated[str, Field(min_length=1, max_length=5000)]
-    happened_at: AwareDatetime
-    follow_up_date: date | None = None
+    happened_at: Moment
+    follow_up_date: Day | None = None
 
 
 class ActivityIn(ActivityUpdate):
-    contact_id: int | None = None
-    deal_id: int | None = None
+    contact_id: Id | None = None
+    deal_id: Id | None = None
 
     @model_validator(mode="after")
     def one_parent(self):

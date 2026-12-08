@@ -13,6 +13,10 @@ export default defineConfig({
     port: webPort,
     strictPort: true,
     proxy: { '/api': `http://127.0.0.1:${apiPort}` },
+    // The app asks only its own address. By default Vite also lets any other localhost page in.
+    cors: false,
+    // Only the frontend and its libraries. By default Vite serves the whole repo, database included.
+    fs: { allow: ['.', '../node_modules'] },
   },
   test: {
     environment: 'jsdom',

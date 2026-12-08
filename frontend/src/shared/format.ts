@@ -20,7 +20,9 @@ export function shortMoney(amount: number) {
  */
 export function parseDate(plain: string) {
   const [year, month, day] = plain.split('-').map(Number)
-  return new Date(year, month - 1, day)
+  const date = new Date(year, month - 1, day)
+  date.setFullYear(year, month - 1, day) // new Date() reads a year below 100 as 19xx
+  return date
 }
 
 const pad = (n: number) => String(n).padStart(2, '0')

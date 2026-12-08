@@ -29,6 +29,10 @@ describe('plain dates', () => {
     expect(formatDay('2027-01-01')).toBe('Jan 1')
   })
 
+  test('keep a year below 100, which new Date() reads as 19xx', () => {
+    expect(formatDate('0027-12-15')).toBe('Dec 15, 27')
+  })
+
   test('add days across months and a clock change', () => {
     expect(addDays('2026-12-08', 30)).toBe('2027-01-07')
     expect(addDays('2027-03-13', 1)).toBe('2027-03-14')

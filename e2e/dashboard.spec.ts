@@ -77,6 +77,22 @@ test('the charts draw twelve months, with details on hover and a table (R34)', a
   await expect(won.locator('.recharts-tooltip-wrapper')).toContainText('1 deal')
 })
 
+test('the funnel tapers, with each band beside its stage (R36)', async ({ page }) => {
+  const funnel = region(page, 'Sales funnel')
+  const bands = funnel.locator('.recharts-funnel-trapezoid')
+  await expect(bands).toHaveCount(5)
+
+  let above = Infinity
+  for (let index = 0; index < 5; index++) {
+    const band = (await bands.nth(index).boundingBox())!
+    const words = (await funnel.getByRole('listitem').nth(index).boundingBox())!
+    expect(band.width).toBeLessThanOrEqual(above)
+    above = band.width
+    expect(words.x).toBeGreaterThan(band.x + band.width)
+    expect(Math.abs(band.y + band.height / 2 - (words.y + words.height / 2))).toBeLessThan(5)
+  }
+})
+
 test('changes show without a reload (R38)', async ({ page }) => {
   await page.evaluate(() => ((window as any).sameDocument = true))
   const before = await fromDeals(page)

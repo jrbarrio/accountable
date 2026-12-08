@@ -1,6 +1,11 @@
-import { expect, test } from './fixtures'
+import { existsSync } from 'node:fs'
 
-test('lands on the dashboard, and every section is reachable and has data (R1, R40)', async ({ page }) => {
+import { expect, test } from './fixtures'
+import { TEST_DB } from './settings'
+
+const NEW_DATABASE = { tag: '@new-database' }
+
+test('a new database lands on the dashboard, with data in every section (R1, R40)', NEW_DATABASE, async ({ page }) => {
   await page.goto('/')
   const sections = page.getByRole('navigation', { name: 'Sections' })
   await expect(sections.getByRole('link', { name: 'Dashboard' })).toHaveAttribute('aria-current', 'page')
@@ -35,6 +40,24 @@ test('every record has an address that survives a reload (R2)', async ({ page })
 test('an unknown address says so', async ({ page }) => {
   await page.goto('/nowhere')
   await expect(page.getByRole('heading', { name: "This page doesn't exist" })).toBeVisible()
+})
+
+test('the web server does not hand out the database', async ({ request }) => {
+  expect(existsSync(TEST_DB)).toBe(true)
+  // Vite's address for any file by its full path
+  const address = `/@fs/${TEST_DB.replaceAll('\\', '/').replace(/^\//, '')}`
+  for (const query of ['', '?raw', '?url']) {
+    expect((await request.get(address + query)).status(), query).toBe(403)
+  }
+})
+
+test('a web page from another address cannot read or change the data', async ({ request }) => {
+  // Another app on this computer, asking to read and then to delete
+  const headers = { Origin: 'http://localhost:3000', 'Access-Control-Request-Method': 'DELETE' }
+  for (const method of ['GET', 'OPTIONS']) {
+    const response = await request.fetch('/api/organizations/1', { method, headers })
+    expect(response.headers()['access-control-allow-origin'], method).toBeUndefined()
+  }
 })
 
 test('deleting from a record page returns to its list (R17)', async ({ page }) => {

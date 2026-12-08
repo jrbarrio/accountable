@@ -75,6 +75,7 @@ def _win(connection, contact_id: int) -> None:
 
 def _stage_changed(connection, deal_id: int, old: str, new: str, contact_id: int) -> None:
     """Everything that follows from a deal reaching another stage, apart from its own fields."""
+    _save_order(connection, _column(connection, old, without=deal_id))  # close the gap it left
     connection.execute(
         insert(activities).values(
             deal_id=deal_id,
@@ -108,7 +109,7 @@ def add_deal(data: schemas.DealIn, database: DatabaseDep):
 
 
 @router.get("/{deal_id}", response_model=schemas.DealDetail)
-def get_deal(deal_id: int, database: DatabaseDep):
+def get_deal(deal_id: schemas.Id, database: DatabaseDep):
     with database.read() as connection:
         deal = _one(connection, deal_id)
         return dict(
@@ -119,7 +120,7 @@ def get_deal(deal_id: int, database: DatabaseDep):
 
 
 @router.put("/{deal_id}", response_model=schemas.Deal)
-def edit_deal(deal_id: int, data: schemas.DealUpdate, database: DatabaseDep):
+def edit_deal(deal_id: schemas.Id, data: schemas.DealUpdate, database: DatabaseDep):
     with database.write() as connection:
         deal = _one(connection, deal_id)
         moved = data.stage != deal["stage"]
@@ -147,7 +148,7 @@ def edit_deal(deal_id: int, data: schemas.DealUpdate, database: DatabaseDep):
 
 
 @router.post("/{deal_id}/move", response_model=schemas.Deal)
-def move_deal(deal_id: int, data: schemas.DealMove, database: DatabaseDep):
+def move_deal(deal_id: schemas.Id, data: schemas.DealMove, database: DatabaseDep):
     """A card dropped on the board: another column, or another place in the same one."""
     with database.write() as connection:
         deal = _one(connection, deal_id)
@@ -164,7 +165,7 @@ def move_deal(deal_id: int, data: schemas.DealMove, database: DatabaseDep):
 
 
 @router.delete("/{deal_id}", status_code=204)
-def delete_deal(deal_id: int, database: DatabaseDep):
+def delete_deal(deal_id: schemas.Id, database: DatabaseDep):
     with database.write() as connection:
         if refusal := _refusal(connection, _one(connection, deal_id)):
             raise HTTPException(409, refusal)

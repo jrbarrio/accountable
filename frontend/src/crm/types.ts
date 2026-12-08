@@ -5,6 +5,12 @@ export type Status = 'lead' | 'qualified' | 'customer'
 export type LoggedType = 'note' | 'call' | 'email'
 export type Kind = 'organizations' | 'contacts' | 'deals'
 
+/** The longest text the API takes */
+export const SHORT_TEXT = 200
+export const LONG_TEXT = 5000
+/** The largest deal value it takes */
+export const MAX_VALUE = 1_000_000_000_000
+
 export type OrganizationInput = {
   name: string
   website: string

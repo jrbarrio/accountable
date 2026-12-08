@@ -1,13 +1,13 @@
 import { Controller, useForm } from 'react-hook-form'
 
 import { api } from '../../shared/client'
-import { Field, Form, FormActions, formStyles } from '../../shared/Form'
+import { atMost, Field, Form, FormActions, formStyles } from '../../shared/Form'
 import { Modal } from '../../shared/Modal'
 import { Picker } from '../../shared/Picker'
 import { Select } from '../../shared/Select'
 import { useOrganizations, useSave } from '../api'
 import { STATUSES } from '../stages'
-import type { Contact, ContactInput, Status } from '../types'
+import { SHORT_TEXT, type Contact, type ContactInput, type Status } from '../types'
 
 type Props = {
   contact?: Contact
@@ -52,7 +52,10 @@ export function ContactForm({ contact, initial, onClose, onSaved }: Props) {
           {(field) => (
             <input
               {...field}
-              {...register('name', { validate: (v) => !!v.trim() || 'Enter a name.' })}
+              {...register('name', {
+                validate: (v) => !!v.trim() || 'Enter a name.',
+                ...atMost(SHORT_TEXT),
+              })}
               autoComplete="off"
             />
           )}
@@ -87,10 +90,16 @@ export function ContactForm({ contact, initial, onClose, onSaved }: Props) {
             )}
           </Field>
         </div>
-        <Field label="Job title">{(field) => <input {...field} {...register('job_title')} />}</Field>
+        <Field label="Job title" error={formState.errors.job_title?.message}>
+          {(field) => <input {...field} {...register('job_title', atMost(SHORT_TEXT))} />}
+        </Field>
         <div className={formStyles.row}>
-          <Field label="Email">{(field) => <input type="email" {...field} {...register('email')} />}</Field>
-          <Field label="Phone">{(field) => <input type="tel" {...field} {...register('phone')} />}</Field>
+          <Field label="Email" error={formState.errors.email?.message}>
+            {(field) => <input type="email" {...field} {...register('email', atMost(SHORT_TEXT))} />}
+          </Field>
+          <Field label="Phone" error={formState.errors.phone?.message}>
+            {(field) => <input type="tel" {...field} {...register('phone', atMost(SHORT_TEXT))} />}
+          </Field>
         </div>
         <FormActions saving={save.isPending} onCancel={onClose} error={save.error?.message} />
       </Form>

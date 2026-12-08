@@ -190,11 +190,12 @@ textarea {
   white-space: nowrap;
 }
 
+/* Transitions are made instant, not removed: a drop is only saved once its transition ends */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
     animation: none !important;
-    transition: none !important;
+    transition-duration: 0.01ms !important;
   }
 }

@@ -1,8 +1,9 @@
 import { defineConfig } from '@playwright/test'
 
+import type { Options } from './fixtures'
 import { API_PORT, ROOT, TEST_DB, WEB_PORT } from './settings'
 
-export default defineConfig({
+export default defineConfig<Options>({
   testDir: '.',
   outputDir: '../test-results',
   // One database, so one test at a time.
@@ -14,6 +15,11 @@ export default defineConfig({
     viewport: { width: 1280, height: 720 },
     trace: 'retain-on-failure',
   },
+  projects: [
+    // Goes first and without a reseed: the database is the one the backend made as it started
+    { name: 'new database', grep: /@new-database/, use: { reseedFirst: false } },
+    { name: 'app', grepInvert: /@new-database/, dependencies: ['new database'] },
+  ],
   webServer: [
     {
       command: 'node start-backend.mjs',

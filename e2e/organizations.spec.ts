@@ -43,6 +43,16 @@ test('add, search, edit and delete, still there after a reload (R4, R9, R11, R17
   await expect(page.getByText('0 of 12 organizations')).toBeVisible()
 })
 
+test('text over the limit is refused beside its field', async ({ page }) => {
+  await page.getByRole('button', { name: 'Add organization' }).click()
+  const dialog = page.getByRole('dialog')
+  for (const label of ['Name', 'Industry', 'Website']) await dialog.getByLabel(label).fill('a'.repeat(201))
+  await dialog.getByLabel('Notes').fill('a'.repeat(5001))
+  await dialog.getByRole('button', { name: 'Save' }).click()
+  await expect(dialog.getByText('Use 200 characters or fewer.')).toHaveCount(3)
+  await expect(dialog.getByText('Use 5,000 characters or fewer.')).toBeVisible()
+})
+
 test('headings sort, and the view survives Back (R7, R8)', async ({ page }) => {
   const names = await firstColumn(page)
   expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b)))

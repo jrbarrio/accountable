@@ -13,6 +13,9 @@ function reseed() {
   })
 }
 
+/** Set in playwright.config.ts */
+export type Options = { reseedFirst: boolean }
+
 type Fixtures = {
   /** Console errors a test expects, such as the browser's note of a refused save */
   expectedErrors: RegExp[]
@@ -20,11 +23,12 @@ type Fixtures = {
   noConsoleErrors: void
 }
 
-export const test = base.extend<Fixtures>({
+export const test = base.extend<Fixtures & Options>({
+  reseedFirst: [true, { option: true }],
   expectedErrors: async ({}, use) => use([]),
   freshData: [
-    async ({}, use) => {
-      reseed()
+    async ({ reseedFirst }, use) => {
+      if (reseedFirst) reseed()
       await use()
     },
     { auto: true },

@@ -8,6 +8,51 @@ const SIZES = [
   { width: 1920, height: 1080 },
 ]
 
+test('a long pasted link wraps inside the dashboard lists (R3)', async ({ page }) => {
+  const link = `https://example.com/${'proposal'.repeat(20)}`
+  await page.request.post('/api/activities', {
+    data: {
+      type: 'email',
+      description: link,
+      happened_at: new Date().toISOString(),
+      follow_up_date: new Date().toLocaleDateString('en-CA'), // today, as 2026-12-08
+      contact_id: 1,
+    },
+  })
+  await page.goto('/')
+
+  // Once among today's follow-ups and once in recent activity
+  const shown = page.getByText(link, { exact: true })
+  await expect(shown).toHaveCount(2)
+  for (const text of await shown.all()) {
+    expect(await text.evaluate((p) => p.scrollWidth - p.clientWidth)).toBeLessThanOrEqual(0)
+  }
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
+  ).toBeLessThanOrEqual(0)
+})
+
+test('a long pasted link leaves the delete button inside "Can\'t delete yet" (R3, R18)', async ({ page }) => {
+  const link = `https://example.com/${'proposal'.repeat(20)}`
+  const contact = await (
+    await page.request.post('/api/contacts', { data: { name: 'Robin Vale', organization_id: 1, status: 'lead' } })
+  ).json()
+  await page.request.post('/api/activities', {
+    data: { type: 'email', description: link, happened_at: new Date().toISOString(), contact_id: contact.id },
+  })
+  await page.goto(`/contacts/${contact.id}`)
+  await page.getByRole('button', { name: 'Delete', exact: true }).click()
+
+  const dialog = page.getByRole('dialog', { name: "Can't delete yet" })
+  const button = dialog.getByRole('button', { name: `Delete activity: ${link}` })
+  const rightEdge = async (item: typeof dialog) => {
+    const box = (await item.boundingBox())!
+    return box.x + box.width
+  }
+  await expect(button).toBeVisible()
+  expect(await rightEdge(button)).toBeLessThanOrEqual(await rightEdge(dialog))
+})
+
 for (const size of SIZES) {
   test(`every screen fits ${size.width} wide, with a screenshot of each (R3)`, async ({ page }) => {
     await page.setViewportSize(size)

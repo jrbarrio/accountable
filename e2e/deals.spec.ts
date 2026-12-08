@@ -100,6 +100,48 @@ test('a deal for a new organization and contact, added from the form (R13)', asy
   await expect(page.getByRole('region', { name: 'Deals' })).toContainText('Studio website')
 })
 
+test('a contact added at another organization takes the deal there', async ({ page }) => {
+  await page.getByRole('button', { name: 'Add deal' }).click()
+  const deal = page.getByRole('dialog', { name: 'Add deal' })
+  await choose(deal, 'Organization', 'Orchard Retail')
+  await deal.getByRole('combobox', { name: 'Main contact' }).fill('Pat Moss')
+  await page.getByRole('option', { name: 'Add contact' }).click()
+  const contact = page.getByRole('dialog', { name: 'Add contact' })
+  await choose(contact, 'Organization', 'Kestrel Freight')
+  await contact.getByRole('button', { name: 'Save' }).click()
+  await expect(contact).toBeHidden()
+
+  await expect(deal.getByRole('combobox', { name: 'Organization' })).toHaveValue('Kestrel Freight')
+  await expect(deal.getByRole('combobox', { name: 'Main contact' })).toHaveValue('Pat Moss')
+})
+
+test('a deal name over the limit is refused beside its field', async ({ page }) => {
+  await page.getByRole('button', { name: 'Add deal' }).click()
+  const deal = page.getByRole('dialog', { name: 'Add deal' })
+  await deal.getByLabel('Name').fill('a'.repeat(201))
+  await deal.getByRole('button', { name: 'Save' }).click()
+  await expect(deal.getByText('Use 200 characters or fewer.')).toBeVisible()
+})
+
+test('a deal value over the limit is refused beside its field', async ({ page }) => {
+  await page.getByRole('button', { name: 'Add deal' }).click()
+  const deal = page.getByRole('dialog', { name: 'Add deal' })
+  await deal.getByLabel('Value (US$)').fill('1000000000001')
+  await deal.getByRole('button', { name: 'Save' }).click()
+  await expect(deal.getByText('Use $1,000,000,000,000 or less.')).toBeVisible()
+})
+
+test('a year typed with two digits is refused beside the close date', async ({ page }) => {
+  await page.getByRole('button', { name: 'Add deal' }).click()
+  const deal = page.getByRole('dialog', { name: 'Add deal' })
+  const close = deal.getByLabel('Expected close')
+  await close.focus()
+  await page.keyboard.type('121527')
+  await expect(close).toHaveValue('0027-12-15')
+  await deal.getByRole('button', { name: 'Save' }).click()
+  await expect(deal.getByText('Enter a four-digit year, 1900 or later.')).toBeVisible()
+})
+
 test('error messages clear as the missing values are chosen', async ({ page }) => {
   await page.getByRole('button', { name: 'Add deal' }).click()
   const deal = page.getByRole('dialog', { name: 'Add deal' })
@@ -146,5 +188,8 @@ test('record pages link deals, organizations and contacts (R16)', async ({ page 
 test('a record that does not exist says so', async ({ page, expectedErrors }) => {
   expectedErrors.push(/status of 404/)
   await page.goto('/deals/9999')
+  await expect(page.getByRole('heading', { name: "This deal doesn't exist" })).toBeVisible()
+  // Too big to be any record's number
+  await page.goto('/deals/99999999999999999999')
   await expect(page.getByRole('heading', { name: "This deal doesn't exist" })).toBeVisible()
 })

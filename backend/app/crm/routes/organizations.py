@@ -63,7 +63,7 @@ def add_organization(data: schemas.OrganizationIn, database: DatabaseDep):
 
 
 @router.get("/{organization_id}", response_model=schemas.OrganizationDetail)
-def get_organization(organization_id: int, database: DatabaseDep):
+def get_organization(organization_id: schemas.Id, database: DatabaseDep):
     with database.read() as connection:
         organization = queries.get_or_404(
             connection, organizations, organization_id, "Organization"
@@ -80,7 +80,7 @@ def get_organization(organization_id: int, database: DatabaseDep):
 
 @router.put("/{organization_id}", response_model=schemas.Organization)
 def edit_organization(
-    organization_id: int, data: schemas.OrganizationIn, database: DatabaseDep
+    organization_id: schemas.Id, data: schemas.OrganizationIn, database: DatabaseDep
 ):
     with database.write() as connection:
         queries.get_or_404(connection, organizations, organization_id, "Organization")
@@ -93,7 +93,7 @@ def edit_organization(
 
 
 @router.delete("/{organization_id}", status_code=204)
-def delete_organization(organization_id: int, database: DatabaseDep):
+def delete_organization(organization_id: schemas.Id, database: DatabaseDep):
     with database.write() as connection:
         organization = queries.get_or_404(
             connection, organizations, organization_id, "Organization"

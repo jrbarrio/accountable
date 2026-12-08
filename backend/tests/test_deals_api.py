@@ -220,6 +220,19 @@ def test_a_deal_moved_in_the_form_goes_to_the_top(client, records, jane):
     assert column(client, "proposal") == ["Mover", "Already there"]
 
 
+def places(client, stage):
+    return [(d["name"], d["position"]) for d in client.get("/api/deals").json() if d["stage"] == stage]
+
+
+def test_the_column_a_deal_leaves_is_renumbered(client, records, jane):
+    """R26"""
+    _, b, c = [records.deal(jane, name) for name in ("A", "B", "C")]
+    records.move(b, "qualified")
+    assert places(client, "new") == [("C", 0), ("A", 1)]
+    records.edit_deal(c, stage="proposal")
+    assert places(client, "new") == [("A", 0)]
+
+
 def test_late_and_expected_revenue_come_with_each_deal(client, records, jane):
     """R24"""
     records.deal(jane, "Late", close_date="2026-12-07")

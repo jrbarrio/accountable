@@ -1,3 +1,5 @@
+import { Funnel as Bands, FunnelChart } from 'recharts'
+
 import { shortMoney } from '../../shared/format'
 import { stageInfo } from '../stages'
 import type { Dashboard } from '../types'
@@ -6,32 +8,42 @@ import styles from './Dashboard.module.css'
 /** A tapered shape from New to Won. Each band narrows from its own value to the next one's. */
 export function Funnel({ funnel }: { funnel: Dashboard['funnel'] }) {
   const all = funnel[0]?.value ?? 0
-  /** Share of everything that reached New, from 0 to 1 */
-  const share = (value: number) => (all ? value / all : 0)
+  const stages = funnel.map(({ stage, value }) => ({
+    ...stageInfo(stage),
+    value,
+    fill: stageInfo(stage).color,
+  }))
 
   return (
-    <ol className={styles.funnel}>
-      {funnel.map(({ stage, value }, index) => {
-        const top = share(value) * 100
-        const bottom = share((funnel[index + 1] ?? funnel[index]).value) * 100
-        const { name, color } = stageInfo(stage)
-        return (
-          <li key={stage}>
-            <svg viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true">
-              <polygon
-                fill={color}
-                points={`${50 - top / 2},0 ${50 + top / 2},0 ${50 + bottom / 2},10 ${50 - bottom / 2},10`}
-              />
-            </svg>
-            <p>
-              <strong>{name}</strong>
-              <span className="num muted">
-                {shortMoney(value)}, {Math.round(share(value) * 100)}%
-              </span>
-            </p>
+    <div className={styles.funnel}>
+      <div aria-hidden="true">
+        <FunnelChart
+          responsive
+          accessibilityLayer={false}
+          style={{ width: '100%', height: 500 }}
+          margin={{ top: 0, right: 0, bottom: 0, left: 0 }}
+        >
+          {/* The white edge is the gap between bands */}
+          <Bands
+            data={stages}
+            dataKey="value"
+            lastShapeType="rectangle"
+            stroke="var(--panel)"
+            strokeWidth={3}
+            isAnimationActive={false}
+          />
+        </FunnelChart>
+      </div>
+      <ol>
+        {stages.map(({ id, name, value }) => (
+          <li key={id}>
+            <strong>{name}</strong>
+            <span className="num muted">
+              {shortMoney(value)}, {all ? Math.round((value / all) * 100) : 0}%
+            </span>
           </li>
-        )
-      })}
-    </ol>
+        ))}
+      </ol>
+    </div>
   )
 }
