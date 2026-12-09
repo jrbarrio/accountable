@@ -70,9 +70,7 @@ def find_activities(connection, *where, order=None, limit: int | None = None) ->
     return [
         dict(
             row,
-            follow_up_status=rules.follow_up_status(row["follow_up_date"], today)
-            if row["follow_up_date"]
-            else None,
+            follow_up_status=rules.follow_up_status(row["follow_up_date"], today) if row["follow_up_date"] else None,
         )
         for row in connection.execute(query).mappings()
     ]

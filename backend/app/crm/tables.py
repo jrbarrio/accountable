@@ -21,8 +21,7 @@ ACTIVITY_TYPES = ("note", "call", "email", "stage")
 
 def _table(name: str, *columns) -> Table:
     # sqlite_autoincrement: a deleted record's id, and so its address, is never given to another.
-    return Table(name, metadata, Column("id", Integer, primary_key=True), *columns,
-                 sqlite_autoincrement=True)
+    return Table(name, metadata, Column("id", Integer, primary_key=True), *columns, sqlite_autoincrement=True)
 
 
 def _text(name: str) -> Column:
@@ -62,13 +61,9 @@ deals = _table(
     Column("position", Integer, nullable=False),
 )
 deals.append_constraint(CheckConstraint(deals.c.stage.in_(STAGES), name="stage"))
-deals.append_constraint(
-    CheckConstraint(deals.c.last_open_stage.in_(OPEN_STAGES), name="last_open_stage")
-)
+deals.append_constraint(CheckConstraint(deals.c.last_open_stage.in_(OPEN_STAGES), name="last_open_stage"))
 deals.append_constraint(CheckConstraint(deals.c.value >= 0, name="value"))
-deals.append_constraint(
-    CheckConstraint(and_(deals.c.probability >= 0, deals.c.probability <= 100), name="probability")
-)
+deals.append_constraint(CheckConstraint(and_(deals.c.probability >= 0, deals.c.probability <= 100), name="probability"))
 
 activities = _table(
     "activities",

@@ -1,7 +1,6 @@
 from datetime import date
 
 import pytest
-
 from app.crm import rules
 
 
@@ -67,8 +66,8 @@ def test_twelve_months_across_a_new_year(client, records, jane, monkeypatch):
 
     months = dashboard(client)["months"]
 
-    assert [m["month"] for m in months][0] == "2026-03-01"
-    assert [m["month"] for m in months][-1] == "2027-02-01"
+    assert months[0]["month"] == "2026-03-01"
+    assert months[-1]["month"] == "2027-02-01"
     by_month = {m["month"]: (m["count"], m["value"]) for m in months}
     assert by_month["2026-03-01"] == (1, 10)
     assert by_month["2026-11-01"] == (2, 1_100)

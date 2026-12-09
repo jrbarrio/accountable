@@ -31,12 +31,7 @@ export function Column({ stage, deals, onAdd }: Props) {
         </h2>
         <p className={`num ${styles.total}`}>{money(value)}</p>
         <p className="muted">{money(expected)} expected</p>
-        <button
-          type="button"
-          className="link-button"
-          aria-label={`Add deal to ${name}`}
-          onClick={() => onAdd(stage)}
-        >
+        <button type="button" className="link-button" aria-label={`Add deal to ${name}`} onClick={() => onAdd(stage)}>
           Add deal
         </button>
       </header>

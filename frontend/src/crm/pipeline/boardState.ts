@@ -73,8 +73,7 @@ export function useBoard() {
     mutationKey: ['move'],
     // One at a time, in the order the cards were dropped
     scope: { id: 'move' },
-    mutationFn: ({ id, stage, position }: Move) =>
-      api(`/deals/${id}/move`, 'POST', { stage, position }),
+    mutationFn: ({ id, stage, position }: Move) => api(`/deals/${id}/move`, 'POST', { stage, position }),
     onError: (error) => showError(error.message),
     onSettled: async () => {
       await queryClient.invalidateQueries()

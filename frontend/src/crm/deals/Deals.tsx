@@ -87,9 +87,7 @@ export function Deals() {
         onEdit={setEditing}
         onDelete={setDeleting}
       />
-      {editing && (
-        <DealForm deal={editing === 'new' ? undefined : editing} onClose={() => setEditing(null)} />
-      )}
+      {editing && <DealForm deal={editing === 'new' ? undefined : editing} onClose={() => setEditing(null)} />}
       {deleting && (
         <DeleteRecord kind="deals" id={deleting.id} name={deleting.name} onClose={() => setDeleting(null)} />
       )}

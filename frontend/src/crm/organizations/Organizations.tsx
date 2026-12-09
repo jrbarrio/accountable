@@ -50,18 +50,10 @@ export function Organizations() {
         onDelete={setDeleting}
       />
       {editing && (
-        <OrganizationForm
-          organization={editing === 'new' ? undefined : editing}
-          onClose={() => setEditing(null)}
-        />
+        <OrganizationForm organization={editing === 'new' ? undefined : editing} onClose={() => setEditing(null)} />
       )}
       {deleting && (
-        <DeleteRecord
-          kind="organizations"
-          id={deleting.id}
-          name={deleting.name}
-          onClose={() => setDeleting(null)}
-        />
+        <DeleteRecord kind="organizations" id={deleting.id} name={deleting.name} onClose={() => setDeleting(null)} />
       )}
     </>
   )

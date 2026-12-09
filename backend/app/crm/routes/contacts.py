@@ -14,9 +14,7 @@ def _refusal(connection, contact) -> str | None:
         contact["name"],
         {
             "deals": queries.count(connection, deals, deals.c.contact_id == contact_id),
-            "activities": queries.count(
-                connection, activities, activities.c.contact_id == contact_id
-            ),
+            "activities": queries.count(connection, activities, activities.c.contact_id == contact_id),
         },
         subject="They have",
     )
@@ -52,9 +50,7 @@ def get_contact(contact_id: schemas.Id, database: DatabaseDep):
             connection,
             or_(
                 activities.c.contact_id == contact_id,
-                activities.c.deal_id.in_(
-                    select(deals.c.id).where(deals.c.contact_id == contact_id)
-                ),
+                activities.c.deal_id.in_(select(deals.c.id).where(deals.c.contact_id == contact_id)),
             ),
         )
         return dict(
@@ -84,9 +80,7 @@ def edit_contact(contact_id: schemas.Id, data: schemas.ContactIn, database: Data
                     f"{contact['name']} is the main contact on {open_deals} open {noun}. "
                     f"Give {those} another contact first.",
                 )
-        connection.execute(
-            update(contacts).where(contacts.c.id == contact_id).values(data.model_dump())
-        )
+        connection.execute(update(contacts).where(contacts.c.id == contact_id).values(data.model_dump()))
         return _one(connection, contact_id)
 
 

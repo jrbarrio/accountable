@@ -84,9 +84,7 @@ export function Contacts() {
         onEdit={setEditing}
         onDelete={setDeleting}
       />
-      {editing && (
-        <ContactForm contact={editing === 'new' ? undefined : editing} onClose={() => setEditing(null)} />
-      )}
+      {editing && <ContactForm contact={editing === 'new' ? undefined : editing} onClose={() => setEditing(null)} />}
       {deleting && (
         <DeleteRecord kind="contacts" id={deleting.id} name={deleting.name} onClose={() => setDeleting(null)} />
       )}

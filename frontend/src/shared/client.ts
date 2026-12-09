@@ -24,8 +24,7 @@ export async function api<T>(path: string, method = 'GET', body?: unknown): Prom
       (data) => data?.detail,
       () => undefined,
     )
-    const fallback =
-      response.status === 422 ? 'Check the values and try again.' : 'Something went wrong. Try again.'
+    const fallback = response.status === 422 ? 'Check the values and try again.' : 'Something went wrong. Try again.'
     throw new ApiError(response.status, typeof detail === 'string' ? detail : fallback)
   }
   return response.status === 204 ? (undefined as T) : response.json()

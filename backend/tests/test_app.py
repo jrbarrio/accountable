@@ -94,10 +94,7 @@ def test_dates_in_1900_are_accepted(client, records):
         ("PUT", f"/api/activities/{TOO_BIG}", ACTIVITY),
         ("PUT", f"/api/activities/{TOO_BIG}/done", {"done": True}),
         ("POST", f"/api/deals/{TOO_BIG}/move", {"stage": "new", "position": 0}),
-        *[
-            ("DELETE", f"/api/{kind}/{TOO_BIG}", None)
-            for kind in ("organizations", "contacts", "deals", "activities")
-        ],
+        *[("DELETE", f"/api/{kind}/{TOO_BIG}", None) for kind in ("organizations", "contacts", "deals", "activities")],
         ("POST", "/api/contacts", CONTACT | {"organization_id": TOO_BIG}),
         ("POST", "/api/deals", DEAL | {"organization_id": TOO_BIG}),
         ("POST", "/api/deals", DEAL | {"contact_id": TOO_BIG}),

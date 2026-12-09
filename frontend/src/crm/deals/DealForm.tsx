@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Controller, useForm } from 'react-hook-form'
+import { Controller, useForm, useWatch } from 'react-hook-form'
 
 import { api } from '../../shared/client'
 import { atMost, Field, Form, FormActions, formStyles, yearError } from '../../shared/Form'
@@ -11,8 +11,8 @@ import { useContacts, useOrganizations, useSave } from '../api'
 import { ContactForm } from '../contacts/ContactForm'
 import { OrganizationForm } from '../organizations/OrganizationForm'
 import { isOpen, STAGES } from '../stages'
-import { MAX_VALUE, SHORT_TEXT, type Deal, type DealInput, type Stage } from '../types'
-import { contactOptions, fieldsForStage, newDealStage } from './dealFields'
+import { MAX_VALUE, SHORT_TEXT, type Contact, type Deal, type DealInput, type Organization, type Stage } from '../types'
+import { contactOptions, fieldsForStage, newDealStage, type SavedStage } from './dealFields'
 
 type Props = {
   deal?: Deal
@@ -26,26 +26,57 @@ type Values = Omit<DealInput, 'organization_id' | 'contact_id'> & {
   contact_id: number | null
 }
 
+type Adding = { kind: 'organization' | 'contact'; name: string }
+
+function startingValues(deal: Deal | undefined, initial: Props['initial'], saved: SavedStage): Values {
+  return {
+    name: deal?.name ?? '',
+    organization_id: deal?.organization_id ?? initial?.organization_id ?? null,
+    contact_id: deal?.contact_id ?? null,
+    stage: saved.stage,
+    value: deal?.value ?? Number.NaN,
+    probability: saved.probability,
+    close_date: saved.close_date,
+  }
+}
+
+type AddRelatedProps = {
+  adding: Adding | null
+  organizationId: number | null
+  onClose: () => void
+  onOrganization: (organization: Organization) => void
+  onContact: (contact: Contact) => void
+}
+
+/** The form for a new organization or contact, opened on top of the deal form. */
+function AddRelated({ adding, organizationId, onClose, onOrganization, onContact }: AddRelatedProps) {
+  if (adding?.kind === 'organization') {
+    return <OrganizationForm initialName={adding.name} onClose={onClose} onSaved={onOrganization} />
+  }
+  if (adding?.kind === 'contact' && organizationId !== null) {
+    return (
+      <ContactForm
+        initial={{ name: adding.name, organization_id: organizationId }}
+        onClose={onClose}
+        onSaved={onContact}
+      />
+    )
+  }
+  return null
+}
+
 export function DealForm({ deal, initial, onClose }: Props) {
   const organizations = useOrganizations()
   const contacts = useContacts()
   const now = today()
   const [saved] = useState(() => deal ?? newDealStage(initial?.stage ?? 'new', now))
-  const [adding, setAdding] = useState<{ kind: 'organization' | 'contact'; name: string } | null>(null)
+  const [adding, setAdding] = useState<Adding | null>(null)
 
-  const { register, handleSubmit, control, setValue, getValues, watch, formState } = useForm<Values>({
-    defaultValues: {
-      name: deal?.name ?? '',
-      organization_id: deal?.organization_id ?? initial?.organization_id ?? null,
-      contact_id: deal?.contact_id ?? null,
-      stage: saved.stage,
-      value: deal?.value ?? Number.NaN,
-      probability: saved.probability,
-      close_date: saved.close_date,
-    },
+  const { register, handleSubmit, control, setValue, getValues, formState } = useForm<Values>({
+    defaultValues: startingValues(deal, initial, saved),
   })
-  const organizationId = watch('organization_id')
-  const stage = watch('stage')
+  const organizationId = useWatch({ control, name: 'organization_id' })
+  const stage = useWatch({ control, name: 'stage' })
   const { errors } = formState
 
   const save = useSave((values: Values) =>
@@ -131,9 +162,7 @@ export function DealForm({ deal, initial, onClose }: Props) {
         </div>
         <div className={formStyles.row}>
           <Field label="Stage">
-            {(field) => (
-              <Select<Stage> id={field.id} value={stage} onChange={changeStage} options={STAGES} />
-            )}
+            {(field) => <Select<Stage> id={field.id} value={stage} onChange={changeStage} options={STAGES} />}
           </Field>
           <Field label="Value (US$)" error={errors.value?.message}>
             {(field) => (
@@ -167,8 +196,7 @@ export function DealForm({ deal, initial, onClose }: Props) {
                 {...field}
                 {...register('probability', {
                   valueAsNumber: true,
-                  validate: (v) =>
-                    (Number.isInteger(v) && v >= 0 && v <= 100) || 'Enter a whole number from 0 to 100.',
+                  validate: (v) => (Number.isInteger(v) && v >= 0 && v <= 100) || 'Enter a whole number from 0 to 100.',
                 })}
               />
             )}
@@ -184,8 +212,7 @@ export function DealForm({ deal, initial, onClose }: Props) {
                   validate: (v) => {
                     if (!v) return 'Choose a date.'
                     return (
-                      yearError(v) ??
-                      (isOpen(getValues('stage')) || v <= now || "This date can't be in the future.")
+                      yearError(v) ?? (isOpen(getValues('stage')) || v <= now || "This date can't be in the future.")
                     )
                   },
                 })}
@@ -196,24 +223,17 @@ export function DealForm({ deal, initial, onClose }: Props) {
         <FormActions saving={save.isPending} onCancel={onClose} error={save.error?.message} />
       </Form>
 
-      {adding?.kind === 'organization' && (
-        <OrganizationForm
-          initialName={adding.name}
-          onClose={() => setAdding(null)}
-          onSaved={(organization) => chooseOrganization(organization.id)}
-        />
-      )}
-      {adding?.kind === 'contact' && organizationId !== null && (
-        <ContactForm
-          initial={{ name: adding.name, organization_id: organizationId }}
-          onClose={() => setAdding(null)}
-          onSaved={(contact) => {
-            // The pop-up allows another organization, and then the deal follows the contact there
-            chooseOrganization(contact.organization_id)
-            setValue('contact_id', contact.id, { shouldValidate: formState.isSubmitted })
-          }}
-        />
-      )}
+      <AddRelated
+        adding={adding}
+        organizationId={organizationId}
+        onClose={() => setAdding(null)}
+        onOrganization={(organization) => chooseOrganization(organization.id)}
+        onContact={(contact) => {
+          // The pop-up allows another organization, and then the deal follows the contact there
+          chooseOrganization(contact.organization_id)
+          setValue('contact_id', contact.id, { shouldValidate: formState.isSubmitted })
+        }}
+      />
     </Modal>
   )
 }

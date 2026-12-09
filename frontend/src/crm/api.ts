@@ -12,8 +12,7 @@ import type {
   OrganizationRow,
 } from './types'
 
-const useList = <T>(kind: Kind) =>
-  useQuery<T[], ApiError>({ queryKey: [kind], queryFn: () => api<T[]>(`/${kind}`) })
+const useList = <T>(kind: Kind) => useQuery<T[], ApiError>({ queryKey: [kind], queryFn: () => api<T[]>(`/${kind}`) })
 
 export const useRecord = <T>(kind: Kind, id: number) =>
   useQuery<T, ApiError>({

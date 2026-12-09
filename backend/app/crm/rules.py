@@ -1,6 +1,7 @@
 """The sales rules: stages, what a change of stage does, and the figures worked from deals."""
 
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
+from typing import TypedDict
 
 OPEN_STAGES = ("new", "qualified", "proposal", "negotiation")
 CLOSED_STAGES = ("won", "lost")
@@ -23,7 +24,7 @@ def today() -> date:
 
 
 def now() -> datetime:
-    return datetime.now(timezone.utc)
+    return datetime.now(UTC)
 
 
 def is_open(stage: str) -> bool:
@@ -77,9 +78,16 @@ def stage_entry(old: str, new: str) -> str:
     return f"Moved from {old.capitalize()} to {new.capitalize()}"
 
 
-def stage_totals(deals) -> list[dict]:
+class StageTotal(TypedDict):
+    stage: str
+    count: int
+    value: int
+    expected: int
+
+
+def stage_totals(deals) -> list[StageTotal]:
     """Count, value and expected revenue of the deals in each open stage."""
-    totals = {s: {"stage": s, "count": 0, "value": 0, "expected": 0} for s in OPEN_STAGES}
+    totals = {s: StageTotal(stage=s, count=0, value=0, expected=0) for s in OPEN_STAGES}
     for deal in deals:
         if is_open(deal["stage"]):
             total = totals[deal["stage"]]
@@ -95,10 +103,7 @@ def funnel_reach(stage: str, last_open_stage: str) -> str:
 
 
 def funnel(deals) -> list[dict]:
-    reaches = [
-        (FUNNEL_STAGES.index(funnel_reach(d["stage"], d["last_open_stage"])), d["value"])
-        for d in deals
-    ]
+    reaches = [(FUNNEL_STAGES.index(funnel_reach(d["stage"], d["last_open_stage"])), d["value"]) for d in deals]
     return [
         {"stage": stage, "value": sum(value for reach, value in reaches if reach >= index)}
         for index, stage in enumerate(FUNNEL_STAGES)
@@ -111,8 +116,14 @@ def months_ending(on: date, count: int = 12) -> list[date]:
     return [date(m // 12, m % 12 + 1, 1) for m in range(latest - count + 1, latest + 1)]
 
 
-def won_by_month(deals, on: date) -> list[dict]:
-    months = {m: {"month": m, "value": 0, "count": 0} for m in months_ending(on)}
+class MonthTotal(TypedDict):
+    month: date
+    value: int
+    count: int
+
+
+def won_by_month(deals, on: date) -> list[MonthTotal]:
+    months = {m: MonthTotal(month=m, value=0, count=0) for m in months_ending(on)}
     for deal in deals:
         if deal["stage"] == "won":
             month = months.get(deal["close_date"].replace(day=1))

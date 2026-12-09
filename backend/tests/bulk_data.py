@@ -1,6 +1,6 @@
 """Tops a test database up to 500 contacts and 500 deals, for the speed test (R6).
 
-    ACCOUNTABLE_DB=path/to/test.db uv run --offline backend/tests/bulk_data.py
+ACCOUNTABLE_DB=path/to/test.db uv run --offline backend/tests/bulk_data.py
 """
 
 import os
@@ -8,11 +8,10 @@ import random
 import sys
 from datetime import timedelta
 
-from sqlalchemy import func, insert, select, update
-
 from app.crm import rules
 from app.crm.tables import contacts, deals, organizations
 from app.db import Database, database_path
+from sqlalchemy import func, insert, select, update
 
 TOTAL = 500
 
@@ -63,9 +62,7 @@ def top_up(connection) -> None:
     connection.execute(insert(deals), added)
 
     winners = select(deals.c.contact_id).where(deals.c.stage == "won")
-    connection.execute(
-        update(contacts).where(contacts.c.id.in_(winners)).values(status="customer")
-    )
+    connection.execute(update(contacts).where(contacts.c.id.in_(winners)).values(status="customer"))
 
 
 def main() -> None:

@@ -1,4 +1,4 @@
-from datetime import timezone
+from datetime import UTC
 
 from fastapi import APIRouter, HTTPException
 from sqlalchemy import bindparam, delete, insert, select, update
@@ -44,9 +44,7 @@ def _check_close_date(stage: str, close_date) -> None:
 
 def _column(connection, stage: str, without: int) -> list[int]:
     query = (
-        select(deals.c.id)
-        .where(deals.c.stage == stage, deals.c.id != without)
-        .order_by(deals.c.position, deals.c.id)
+        select(deals.c.id).where(deals.c.stage == stage, deals.c.id != without).order_by(deals.c.position, deals.c.id)
     )
     return list(connection.scalars(query))
 
@@ -54,9 +52,7 @@ def _column(connection, stage: str, without: int) -> list[int]:
 def _save_order(connection, deal_ids: list[int]) -> None:
     if deal_ids:
         connection.execute(
-            update(deals)
-            .where(deals.c.id == bindparam("deal_id"))
-            .values(position=bindparam("place")),
+            update(deals).where(deals.c.id == bindparam("deal_id")).values(position=bindparam("place")),
             [{"deal_id": deal_id, "place": place} for place, deal_id in enumerate(deal_ids)],
         )
 
@@ -68,9 +64,7 @@ def _place(connection, deal_id: int, stage: str, position: int) -> None:
 
 
 def _win(connection, contact_id: int) -> None:
-    connection.execute(
-        update(contacts).where(contacts.c.id == contact_id).values(status="customer")
-    )
+    connection.execute(update(contacts).where(contacts.c.id == contact_id).values(status="customer"))
 
 
 def _stage_changed(connection, deal_id: int, old: str, new: str, contact_id: int) -> None:
@@ -81,7 +75,7 @@ def _stage_changed(connection, deal_id: int, old: str, new: str, contact_id: int
             deal_id=deal_id,
             type="stage",
             description=rules.stage_entry(old, new),
-            happened_at=rules.now().astimezone(timezone.utc).replace(tzinfo=None),
+            happened_at=rules.now().astimezone(UTC).replace(tzinfo=None),
         )
     )
     if new == "won":
@@ -136,9 +130,7 @@ def edit_deal(deal_id: schemas.Id, data: schemas.DealUpdate, database: DatabaseD
 
         changes = data.model_dump(exclude_none=True)
         if moved:
-            changes |= rules.stage_change(
-                deal, data.stage, rules.today(), data.probability, data.close_date
-            )
+            changes |= rules.stage_change(deal, data.stage, rules.today(), data.probability, data.close_date)
         _check_close_date(data.stage, changes.get("close_date", deal["close_date"]))
         connection.execute(update(deals).where(deals.c.id == deal_id).values(changes))
         if moved:
@@ -154,9 +146,7 @@ def move_deal(deal_id: schemas.Id, data: schemas.DealMove, database: DatabaseDep
         deal = _one(connection, deal_id)
         if data.stage != deal["stage"]:
             if rules.is_open(data.stage):
-                _check_contact(
-                    connection, deal["organization_id"], deal["contact_id"], reopening=True
-                )
+                _check_contact(connection, deal["organization_id"], deal["contact_id"], reopening=True)
             changes = rules.stage_change(deal, data.stage, rules.today())
             connection.execute(update(deals).where(deals.c.id == deal_id).values(changes))
             _stage_changed(connection, deal_id, deal["stage"], data.stage, deal["contact_id"])

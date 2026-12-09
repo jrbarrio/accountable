@@ -44,9 +44,7 @@ def test_a_time_is_kept_whatever_zone_it_is_sent_in(records, jane):
     assert logged["happened_at"] == "2026-12-08T11:30:00Z"
 
 
-def test_timelines_are_newest_first_and_a_contacts_includes_their_deals(
-    records, jane, deal
-):
+def test_timelines_are_newest_first_and_a_contacts_includes_their_deals(records, jane, deal):
     """R30"""
     records.activity(contact=jane, description="Oldest", happened_at="2026-12-01T10:00:00Z")
     records.activity(deal=deal, description="Newest", happened_at="2026-12-06T10:00:00Z")

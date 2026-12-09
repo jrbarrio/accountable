@@ -20,9 +20,7 @@ export function Contact() {
 
   if (!data || error?.status === 404) return <RecordState id={id} what="contact" error={error} />
 
-  const organization = (
-    <Link to={`/organizations/${data.organization_id}`}>{data.organization_name}</Link>
-  )
+  const organization = <Link to={`/organizations/${data.organization_id}`}>{data.organization_name}</Link>
 
   return (
     <>

@@ -23,5 +23,13 @@ export default defineConfig({
     setupFiles: './src/test-setup.ts',
     // West of UTC, where reading a plain date as UTC would show the day before.
     env: { TZ: 'America/Los_Angeles' },
+    coverage: {
+      provider: 'v8',
+      include: ['src/**/*.{ts,tsx}'],
+      // The tests and what only they use
+      exclude: ['src/**/*.test.{ts,tsx}', 'src/test-setup.ts', 'src/test-utils.tsx'],
+      reporter: ['text', 'text-summary'],
+      thresholds: { statements: 80, branches: 80, functions: 80, lines: 80 },
+    },
   },
 })

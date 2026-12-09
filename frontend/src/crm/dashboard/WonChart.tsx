@@ -31,13 +31,7 @@ export function WonChart({ months }: { months: Dashboard['months'] }) {
           />
           <YAxis hide domain={[0, (max: number) => Math.max(max, 1)]} />
           <Tooltip content={details} cursor={{ fill: 'var(--page)' }} isAnimationActive={false} />
-          <Bar
-            dataKey="count"
-            fill="var(--sea)"
-            radius={[4, 4, 0, 0]}
-            maxBarSize={28}
-            isAnimationActive={false}
-          >
+          <Bar dataKey="count" fill="var(--sea)" radius={[4, 4, 0, 0]} maxBarSize={28} isAnimationActive={false}>
             <LabelList dataKey="count" position="top" offset={8} className={styles.chartValue} />
           </Bar>
         </BarChart>

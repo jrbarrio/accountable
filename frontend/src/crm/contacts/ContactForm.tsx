@@ -19,22 +19,28 @@ type Props = {
 
 type Values = Omit<ContactInput, 'organization_id'> & { organization_id: number | null }
 
+function startingValues(contact: Contact | undefined, initial: Props['initial']): Values {
+  if (!contact) {
+    return {
+      name: initial?.name ?? '',
+      organization_id: initial?.organization_id ?? null,
+      status: 'lead',
+      email: '',
+      phone: '',
+      job_title: '',
+    }
+  }
+  const { name, organization_id, status, email, phone, job_title } = contact
+  return { name, organization_id, status, email, phone, job_title }
+}
+
 export function ContactForm({ contact, initial, onClose, onSaved }: Props) {
   const organizations = useOrganizations()
   const { register, handleSubmit, control, formState } = useForm<Values>({
-    defaultValues: {
-      name: contact?.name ?? initial?.name ?? '',
-      organization_id: contact?.organization_id ?? initial?.organization_id ?? null,
-      status: contact?.status ?? 'lead',
-      email: contact?.email ?? '',
-      phone: contact?.phone ?? '',
-      job_title: contact?.job_title ?? '',
-    },
+    defaultValues: startingValues(contact, initial),
   })
   const save = useSave((values: Values) =>
-    contact
-      ? api<Contact>(`/contacts/${contact.id}`, 'PUT', values)
-      : api<Contact>('/contacts', 'POST', values),
+    contact ? api<Contact>(`/contacts/${contact.id}`, 'PUT', values) : api<Contact>('/contacts', 'POST', values),
   )
   const submit = handleSubmit((values) =>
     save.mutate(values, {

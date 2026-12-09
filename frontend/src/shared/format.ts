@@ -28,12 +28,10 @@ export function parseDate(plain: string) {
 const pad = (n: number) => String(n).padStart(2, '0')
 
 /** A Date's local day as "2026-12-08" */
-export const toPlainDate = (date: Date) =>
-  `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
+export const toPlainDate = (date: Date) => `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
 
 /** A Date's local day and time, as a datetime-local input wants it */
-export const toLocalInput = (date: Date) =>
-  `${toPlainDate(date)}T${pad(date.getHours())}:${pad(date.getMinutes())}`
+export const toLocalInput = (date: Date) => `${toPlainDate(date)}T${pad(date.getHours())}:${pad(date.getMinutes())}`
 
 export function addDays(plain: string, days: number) {
   const date = parseDate(plain)
@@ -59,5 +57,4 @@ export const formatDateTime = (instant: string) => {
   return `${fullDate.format(date)}, ${clock.format(date)}`
 }
 
-export const plural = (count: number, one: string, many = `${one}s`) =>
-  `${count} ${count === 1 ? one : many}`
+export const plural = (count: number, one: string, many = `${one}s`) => `${count} ${count === 1 ? one : many}`

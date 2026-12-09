@@ -1,0 +1,8 @@
+title = "Accountable"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "The git-ignored .env holds this computer's own secrets and is never committed"
+paths = ['''(^|/)\.env$''']

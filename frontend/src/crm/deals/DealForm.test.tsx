@@ -46,9 +46,7 @@ const WON_DEAL: Deal = {
 }
 
 beforeEach(() => {
-  vi.stubGlobal('fetch', async (url: string) =>
-    Response.json(url.endsWith('/contacts') ? CONTACTS : ORGANIZATIONS),
-  )
+  vi.stubGlobal('fetch', async (url: string) => Response.json(url.endsWith('/contacts') ? CONTACTS : ORGANIZATIONS))
 })
 afterEach(() => vi.unstubAllGlobals())
 
@@ -115,11 +113,7 @@ describe('the deal form', () => {
 
     await userEvent.click(screen.getAllByRole('button', { name: 'Show the list' })[1])
     const options = within(await screen.findByRole('listbox')).getAllByRole('option')
-    expect(options.map((o) => o.textContent)).toEqual([
-      'Sam Lee',
-      'Jane Okafor (now at Contoso)',
-      'Add contact',
-    ])
+    expect(options.map((o) => o.textContent)).toEqual(['Sam Lee', 'Jane Okafor (now at Contoso)', 'Add contact'])
   })
 })
 
@@ -157,9 +151,6 @@ describe('what the stage decides', () => {
   test('an open deal never offers a contact from elsewhere (R14)', () => {
     const openDeal: Deal = { ...WON_DEAL, stage: 'new' }
     expect(contactOptions(CONTACTS, 1, openDeal).map((o) => o.label)).toEqual(['Sam Lee'])
-    expect(contactOptions(CONTACTS, 2, WON_DEAL).map((o) => o.label)).toEqual([
-      'Jane Okafor',
-      'Ann Cole',
-    ])
+    expect(contactOptions(CONTACTS, 2, WON_DEAL).map((o) => o.label)).toEqual(['Jane Okafor', 'Ann Cole'])
   })
 })

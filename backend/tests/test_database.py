@@ -1,14 +1,13 @@
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import pytest
-from fastapi.testclient import TestClient
-from sqlalchemy import Column, Integer, MetaData, Table, delete, func, insert, select, update
-
 from app import seed
 from app.crm import rules, sample_data
 from app.crm.tables import activities, contacts, deals, organizations
 from app.db import Database, database_path, metadata
 from app.main import create_app
+from fastapi.testclient import TestClient
+from sqlalchemy import Column, Integer, MetaData, Table, delete, func, insert, select, update
 
 
 @pytest.fixture
@@ -88,6 +87,7 @@ def test_seed_restores_the_sample_data_after_a_dated_backup(path):
 
     assert "Mine" not in names(path)
     assert len(names(path)) == 12
+    assert saved is not None
     assert saved.name.startswith(f"accountable.backup-{datetime.now():%Y-%m-%d}-")
     assert set(names(saved)) == {"Mine"}
 
@@ -127,6 +127,7 @@ def test_seed_rebuilds_tables_that_are_out_of_date(path):
     saved = seed.reset(database)
 
     assert len(names(path)) == 12
+    assert saved is not None
     copy = Database(saved)
     with copy.read() as connection:
         assert list(connection.scalars(select(old.tables["organizations"].c.id))) == [7]
@@ -199,14 +200,12 @@ def test_sample_data_makes_sense_on_any_day(path, now):
     groups = [rules.follow_up_status(d, today) for d in due]
     assert [groups.count(g) for g in ("overdue", "today", "upcoming")] == [3, 2, 6]
 
-    loaded_at = now.astimezone(timezone.utc).replace(tzinfo=None)
+    loaded_at = now.astimezone(UTC).replace(tzinfo=None)
     assert all(a["happened_at"] <= loaded_at for a in log)
 
     # The rules hold: open deals have a contact at their organization, winners are customers,
     # and each stage entry ends where its deal now is.
-    assert all(
-        all_contacts[d["contact_id"]]["organization_id"] == d["organization_id"] for d in all_deals
-    )
+    assert all(all_contacts[d["contact_id"]]["organization_id"] == d["organization_id"] for d in all_deals)
     assert all(all_contacts[d["contact_id"]]["status"] == "customer" for d in by_stage["won"])
     stages = {d["id"]: d["stage"] for d in all_deals}
     entries = [a for a in log if a["type"] == "stage"]

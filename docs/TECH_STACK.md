@@ -14,6 +14,9 @@ Commands are npm scripts in a `package.json` at the repo root, with `frontend/` 
 - `npm run dev` starts the backend and the frontend together
 - `npm test` runs all the tests and fails if any test fails
 - `npm run seed` resets the database to the sample data
+- `npm run check` runs every code check and the tests, `npm run check:quick` skips the end-to-end tests, and `npm run format` fixes the formatting
+
+The checks are Prettier and ESLint for the frontend (with the recommended TypeScript, React Hooks and accessibility rules), `ruff` for the backend, `tsc` and `ty` for types, a complexity limit of 15 per function, and gitleaks for secrets. gitleaks is installed on its own, not by `npm install`. Unit tests need at least 80% coverage.
 
 `docs/STATUS.md` says how to run the app. `README.md` is the course's own guide, so leave it as it is.
 

@@ -111,8 +111,7 @@ def test_after_a_contact_moves_a_won_deal_can_be_edited_but_not_reopened(client,
     assert renamed.json()["contact_organization_name"] == "Contoso"
 
     sentence = (
-        "Jane Okafor no longer works at Northwind Logistics. "
-        "Edit the deal and choose another contact to reopen it."
+        "Jane Okafor no longer works at Northwind Logistics. Edit the deal and choose another contact to reopen it."
     )
     for response in (records.move(deal, "negotiation"), records.edit_deal(deal, stage="new")):
         assert response.status_code == 409
@@ -195,7 +194,7 @@ def test_new_deals_go_to_the_top_of_their_column(client, records, jane):
 
 def test_a_move_saves_the_exact_place(client, records, jane):
     """R26"""
-    c, b, a = [records.deal(jane, name) for name in ("C", "B", "A")]
+    _, b, a = [records.deal(jane, name) for name in ("C", "B", "A")]
     assert column(client, "new") == ["A", "B", "C"]
 
     records.move(a, "new", 2)
@@ -203,7 +202,8 @@ def test_a_move_saves_the_exact_place(client, records, jane):
     records.move(a, "new", 1)
     assert column(client, "new") == ["B", "A", "C"]
 
-    z, y = records.deal(jane, "Z", stage="won"), records.deal(jane, "Y", stage="won")
+    records.deal(jane, "Z", stage="won")
+    records.deal(jane, "Y", stage="won")
     records.move(a, "won", 1)
     assert column(client, "won") == ["Y", "A", "Z"]
     assert column(client, "new") == ["B", "C"]

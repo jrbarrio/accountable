@@ -1,9 +1,8 @@
 import pytest
-from sqlalchemy import delete
-from sqlalchemy.exc import IntegrityError
-
 from app.crm.tables import contacts, deals, organizations
 from app.db import Database, database_path
+from sqlalchemy import delete
+from sqlalchemy.exc import IntegrityError
 
 
 def test_an_organization_needs_only_a_name(client):
@@ -15,9 +14,7 @@ def test_an_organization_needs_only_a_name(client):
 
 def test_organization_fields_are_saved_and_edited(client, records):
     """R11"""
-    acme = records.organization(
-        "Acme", website="acme.example", industry="Retail", notes="Net 30"
-    )
+    acme = records.organization("Acme", website="acme.example", industry="Retail", notes="Net 30")
     body = {"name": "Acme Ltd", "website": "", "industry": "Wholesale", "notes": ""}
     assert client.put(f"/api/organizations/{acme['id']}", json=body).status_code == 200
     saved = records.get("organizations", acme)
@@ -86,10 +83,7 @@ def test_an_organization_with_contacts_and_deals_cannot_be_deleted(client, recor
         records.contact(northwind, name)
     records.deal(jane, "One")
     records.deal(jane, "Two")
-    sentence = (
-        "Northwind Logistics can't be deleted yet. It has 3 contacts and 2 deals. "
-        "Move or delete them first."
-    )
+    sentence = "Northwind Logistics can't be deleted yet. It has 3 contacts and 2 deals. Move or delete them first."
 
     refused(client.delete(f"/api/organizations/{northwind['id']}"), sentence)
     assert records.get("organizations", northwind)["delete_refusal"] == sentence

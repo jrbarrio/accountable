@@ -1,6 +1,6 @@
 """What the API accepts and returns."""
 
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 from typing import Annotated, Literal
 
 from pydantic import AfterValidator, AwareDatetime, BaseModel, ConfigDict, Field, model_validator
@@ -18,12 +18,10 @@ Dollars = Annotated[int, Field(ge=0, le=1_000_000_000_000)]
 Percent = Annotated[int, Field(ge=0, le=100)]
 # A year typed as "27" arrives as 0027. Only input is checked, so a saved record always loads.
 Day = Annotated[date, Field(ge=date(1900, 1, 1))]
-Moment = Annotated[AwareDatetime, Field(ge=datetime(1900, 1, 1, tzinfo=timezone.utc))]
+Moment = Annotated[AwareDatetime, Field(ge=datetime(1900, 1, 1, tzinfo=UTC))]
 
 # Stored in UTC without a zone, so say so on the way out.
-UtcDateTime = Annotated[
-    datetime, AfterValidator(lambda d: d if d.tzinfo else d.replace(tzinfo=timezone.utc))
-]
+UtcDateTime = Annotated[datetime, AfterValidator(lambda d: d if d.tzinfo else d.replace(tzinfo=UTC))]
 
 
 class Input(BaseModel):
@@ -46,17 +44,20 @@ class ContactIn(Input):
     job_title: Short = ""
 
 
-class DealIn(Input):
+class DealFields(Input):
     name: Name
     organization_id: Id
     contact_id: Id
     stage: Stage
     value: Dollars
+
+
+class DealIn(DealFields):
     probability: Percent
     close_date: Day
 
 
-class DealUpdate(DealIn):
+class DealUpdate(DealFields):
     # Left out, the stage rules decide, or the saved value stays if the stage does.
     probability: Percent | None = None
     close_date: Day | None = None

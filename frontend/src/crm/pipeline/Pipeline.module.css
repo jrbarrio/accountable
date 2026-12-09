@@ -108,6 +108,7 @@
 }
 
 .card {
+  position: relative;
   margin-bottom: 6px;
   padding: 10px;
   background: var(--page);
@@ -143,6 +144,28 @@
 
 .card h3 a {
   color: var(--midnight);
+}
+
+/* The card is grabbed, so its link keeps the card's cursor */
+.stretched {
+  cursor: inherit;
+}
+
+.stretched::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+/* The focus ring goes round the whole card, as the link does */
+.stretched:focus-visible {
+  outline: none;
+}
+
+.stretched:focus-visible::after {
+  outline: 2px solid var(--cerulean);
+  outline-offset: 2px;
 }
 
 .meter {

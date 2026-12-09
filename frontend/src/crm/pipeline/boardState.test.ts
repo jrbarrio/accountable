@@ -92,8 +92,7 @@ describe('saving a move', () => {
   const board = () => {
     const client = new QueryClient()
     return renderHook(useBoard, {
-      wrapper: ({ children }: { children: ReactNode }) =>
-        createElement(QueryClientProvider, { client }, children),
+      wrapper: ({ children }: { children: ReactNode }) => createElement(QueryClientProvider, { client }, children),
     })
   }
 

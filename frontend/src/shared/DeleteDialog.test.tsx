@@ -9,9 +9,7 @@ test('asks before deleting (R17)', async () => {
   const close = vi.fn()
   render(<DeleteDialog name="Website rebuild" refusal={null} onConfirm={confirm} onClose={close} />)
 
-  expect(screen.getByRole('dialog', { name: 'Delete Website rebuild?' })).toHaveTextContent(
-    "This can't be undone.",
-  )
+  expect(screen.getByRole('dialog', { name: 'Delete Website rebuild?' })).toHaveTextContent("This can't be undone.")
   expect(confirm).not.toHaveBeenCalled()
 
   await userEvent.click(screen.getByRole('button', { name: 'Cancel' }))
@@ -23,7 +21,7 @@ test('asks before deleting (R17)', async () => {
 })
 
 test('when blocked, gives the reason and the linked records, with no delete button (R18)', () => {
-  const reason = 'Northwind can\'t be deleted yet. It has 2 deals. Move or delete them first.'
+  const reason = "Northwind can't be deleted yet. It has 2 deals. Move or delete them first."
   render(
     <DeleteDialog name="Northwind" refusal={reason} onConfirm={vi.fn()} onClose={vi.fn()}>
       <p>Linked deal</p>

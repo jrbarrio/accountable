@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
-import { useForm } from 'react-hook-form'
+import { useEffect, useRef, useState, type BaseSyntheticEvent, type KeyboardEvent } from 'react'
+import { useForm, useWatch } from 'react-hook-form'
 
 import { api } from '../../shared/client'
 import { atMost, Field, Form, FormActions, formStyles, yearError } from '../../shared/Form'
@@ -42,18 +42,18 @@ export function ActivityForm({ parent, activity, focus, onDone }: Props) {
     handleSubmit,
     reset,
     resetField,
-    watch,
     setValue,
     setFocus,
     getValues,
     getFieldState,
+    control,
     formState,
   } = useForm<Values>({ defaultValues: startingValues(activity) })
   const [logged, setLogged] = useState(0)
   // Read while rendering: the form library only tracks the state that rendering asks for
   const timeChanged = !!formState.dirtyFields.when
-  const type = watch('type')
-  const followUp = watch('follow_up_date')
+  const type = useWatch({ control, name: 'type' })
+  const followUp = useWatch({ control, name: 'follow_up_date' })
 
   useEffect(() => {
     if (focus) setFocus('description')
@@ -72,15 +72,13 @@ export function ActivityForm({ parent, activity, focus, onDone }: Props) {
   }, [activity, getFieldState, getValues, resetField])
 
   const save = useSave((input: ActivityInput) =>
-    activity
-      ? api(`/activities/${activity.id}`, 'PUT', input)
-      : api('/activities', 'POST', { ...input, ...parent }),
+    activity ? api(`/activities/${activity.id}`, 'PUT', input) : api('/activities', 'POST', { ...input, ...parent }),
   )
 
   // Ctrl+Enter gets past the disabled button, and can repeat before the button is even disabled
   const sending = useRef(false)
 
-  const submit = handleSubmit((values) => {
+  const send = (values: Values) => {
     if (sending.current) return
     sending.current = true
     // An untouched time means "now", however long the page has been open.
@@ -106,7 +104,10 @@ export function ActivityForm({ parent, activity, focus, onDone }: Props) {
         },
       },
     )
-  })
+  }
+
+  // Only when the form is submitted does the form library call `send`, and so read the ref
+  const submit = (event?: BaseSyntheticEvent) => handleSubmit(send)(event)
 
   const saveOnCtrlEnter = (event: KeyboardEvent) => {
     if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) {
@@ -118,7 +119,8 @@ export function ActivityForm({ parent, activity, focus, onDone }: Props) {
   const label = `Log ${ACTIVITY_TYPES[type].name.toLowerCase()}`
 
   return (
-    <div onKeyDown={saveOnCtrlEnter}>
+    // Only catches the keys pressed in the controls inside, which are what take the keyboard
+    <div role="presentation" onKeyDown={saveOnCtrlEnter}>
       <Form onSubmit={submit}>
         <fieldset className={styles.types}>
           <legend className="visually-hidden">Type</legend>
@@ -153,9 +155,7 @@ export function ActivityForm({ parent, activity, focus, onDone }: Props) {
                     if (!v) return 'Choose a date and time.'
                     return (
                       yearError(v) ??
-                      (!timeChanged ||
-                        new Date(v).getTime() <= Date.now() + 60_000 ||
-                        "This can't be in the future.")
+                      (!timeChanged || new Date(v).getTime() <= Date.now() + 60_000 || "This can't be in the future.")
                     )
                   },
                 })}

@@ -1,19 +1,37 @@
 {
   "name": "accountable",
   "private": true,
-  "workspaces": ["frontend"],
-  "engines": { "node": ">=24.15" },
+  "workspaces": [
+    "frontend"
+  ],
+  "engines": {
+    "node": ">=24.15"
+  },
   "scripts": {
     "postinstall": "uv sync",
     "dev": "concurrently --kill-others --names api,web \"uv run --offline uvicorn app.main:create_app --factory --reload --reload-dir backend --port 8000\" \"npm run dev --workspace frontend\"",
     "seed": "uv run --offline -m app.seed",
     "test": "concurrently --raw --max-processes 1 npm:test:backend npm:test:frontend npm:test:e2e",
-    "test:backend": "uv run pytest",
+    "test:backend": "uv run pytest --cov --cov-report=term-missing:skip-covered",
     "test:frontend": "npm run test --workspace frontend",
-    "test:e2e": "playwright test --config e2e/playwright.config.ts --forbid-only"
+    "test:e2e": "playwright test --config e2e/playwright.config.ts --forbid-only",
+    "format": "concurrently --raw --max-processes 1 \"prettier --write frontend\" \"uv run ruff format backend\"",
+    "check:format": "concurrently --raw --max-processes 1 \"prettier --check frontend\" \"uv run ruff format --check backend\"",
+    "check:lint": "concurrently --raw --max-processes 1 \"eslint --max-warnings 0 frontend\" \"uv run ruff check backend\"",
+    "check:types": "concurrently --raw --max-processes 1 \"npm run typecheck --workspace frontend\" \"uv run ty check backend\"",
+    "check:secrets": "concurrently --raw --max-processes 1 \"gitleaks dir . --no-banner --redact\" \"gitleaks git . --no-banner --redact\"",
+    "check:quick": "concurrently --prefix none --max-processes 1 npm:check:format npm:check:lint npm:check:types npm:check:secrets npm:test:backend npm:test:frontend",
+    "check": "concurrently --prefix none --max-processes 1 npm:check:format npm:check:lint npm:check:types npm:check:secrets npm:test"
   },
   "devDependencies": {
+    "@eslint/js": "^9.39.5",
     "@playwright/test": "^1.65.2",
-    "concurrently": "^10.1.0"
+    "concurrently": "^10.1.0",
+    "eslint": "^9.39.5",
+    "eslint-plugin-jsx-a11y": "^6.10.2",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "prettier": "^3.10.2",
+    "typescript": "6.0.3",
+    "typescript-eslint": "^8.75.0"
   }
 }

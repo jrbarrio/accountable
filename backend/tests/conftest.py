@@ -1,15 +1,14 @@
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 
 import pytest
-from fastapi.testclient import TestClient
-
 from app.crm import rules
 from app.db import Database, database_path, metadata
 from app.main import create_app
+from fastapi.testclient import TestClient
 
 # Fixed, so late deals, follow-ups and months don't depend on when the tests run.
 TODAY = date(2026, 12, 8)
-NOW = datetime(2026, 12, 8, 12, 0, tzinfo=timezone.utc)
+NOW = datetime(2026, 12, 8, 12, 0, tzinfo=UTC)
 
 
 @pytest.fixture(autouse=True)
@@ -79,9 +78,7 @@ class Records:
         return self.client.get(f"/api/{kind}/{record['id']}").json()
 
     def move(self, deal, stage, position=0):
-        return self.client.post(
-            f"/api/deals/{deal['id']}/move", json={"stage": stage, "position": position}
-        )
+        return self.client.post(f"/api/deals/{deal['id']}/move", json={"stage": stage, "position": position})
 
     def edit_deal(self, deal, **changes):
         """The edit form: the deal's own values with some changed."""

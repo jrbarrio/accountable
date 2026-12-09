@@ -4,10 +4,11 @@ The docs are reorganized for future changes. `docs/spec.md` describes the whole 
 
 ## Run
 
-Needs Node 24.15 or later, uv and, for the tests, Chrome.
+Needs Node 24.15 or later, uv and, for the tests, Chrome. The checks also need gitleaks (`brew install gitleaks`, or `winget install -e --id Gitleaks.Gitleaks` on Windows).
 
 - `npm install` once, then `npm run dev` and open http://localhost:5173
-- `npm test` runs the backend, frontend and end-to-end tests. It runs all three even if one fails, and rejects a leftover `.only`. It never touches your data.
+- `npm test` runs the backend, frontend and end-to-end tests. It runs all three even if one fails, and rejects a leftover `.only`. It never touches your data. The backend and frontend unit tests fail below 80% coverage.
+- `npm run check` runs every check and `npm test`. `npm run check:quick` skips the end-to-end tests, and `npm run format` fixes the formatting.
 - `npm run seed` replaces your data with the sample data, after saving a dated backup.
 
 ## Your data
@@ -76,8 +77,22 @@ Nits:
 4. A page left open showed an old time in the activity "When" box, but saved the current one. The box now keeps up with the clock until you change it.
 5. Text with half an emoji in it, or `NaN`, gave a 500 error. The input was refused, but the reply repeated it and failed. The reply no longer repeats it.
 
+## Checks (Dec 9, 2026)
+
+`npm run check` is added, and passes. Nothing was loosened to get there. Prettier and ruff use a line width of 120, as the code already did.
+
+What the first run found, all fixed:
+
+- Formatting: 25 frontend files and 17 backend files.
+- ruff: 18 findings, mostly import order and `datetime.UTC`, and unused variables in two tests.
+- ty: 11 type errors. The totals and monthly figures are now typed, `DealIn` and `DealUpdate` share a base instead of one overriding the other's fields, and a few tests now check that a backup was made before using it.
+- ESLint: `ContactForm`, `DealForm` and `OrganizationForm` were over the complexity limit of 15, so their starting values and the deal form's two pop-ups moved into small functions. A pipeline card with a click handler on a plain element is now a link stretched over the card, with the same drag guard. `ActivityForm` reads its form with `useWatch`, which the hooks rules need, and no longer reads a ref while rendering.
+- Frontend unit test coverage was 33%, since the screens were only tried in the browser. 111 new tests, on a stand-in backend in `frontend/src/test-utils.tsx`, take it to 98% of lines and 94% of branches. The backend was already at 98%.
+
 ## Still open
 
+- `typescript-eslint` doesn't support TypeScript 7 yet. The root `package.json` holds TypeScript 6.0.3 for ESLint alone, and `frontend` keeps 7.0.2 for `tsc` and the build. Drop the root one once typescript-eslint supports 7.
+- The checks cover `frontend/` and `backend/`. The TypeScript in `e2e/` isn't formatted, linted or type checked.
 - Not tried on Mac or Windows (R39).
 - Before deploying, add the real host name to `HOSTS` in `backend/app/main.py`.
 - Your own run through the app (success criterion 9 in `docs/changes/mvp/intent.md`).

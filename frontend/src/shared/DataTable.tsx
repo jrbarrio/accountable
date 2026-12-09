@@ -93,9 +93,7 @@ export function DataTable<T extends { id: number }>(props: Props<T>) {
   const [params, setParams] = useSearchParams()
   const navigate = useNavigate()
   const query = params.get('q') ?? ''
-  const sorting: SortingState = [
-    { id: params.get('sort') ?? defaultSort, desc: params.get('dir') === 'desc' },
-  ]
+  const sorting: SortingState = [{ id: params.get('sort') ?? defaultSort, desc: params.get('dir') === 'desc' }]
 
   const setParam = (values: Record<string, string>) => {
     setParams(

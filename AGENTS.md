@@ -19,7 +19,15 @@ Code is grouped by business area: `backend/app/crm/` and `frontend/src/crm/`. A 
 
 `npm test` runs all the backend, frontend and end-to-end tests, and fails if any fail. It needs Chrome.
 
+## Checks
+
+`npm run check` runs Prettier and ESLint on the frontend, `ruff format` and `ruff check` on the backend, `tsc` and `ty`, gitleaks, and `npm test` with at least 80% unit test coverage. It fails if any of them fail. It needs Chrome and gitleaks.
+
+`npm run check:quick` is the same without the end-to-end tests, and `npm run format` fixes the formatting.
+
+Fix what a check finds. Never loosen a rule, and ask first if one doesn't suit the project.
+
 ## Finishing work
 
-Run `npm test` and fix any failures.
+Run `npm run check` and fix any failures.
 Update `docs/STATUS.md` when you finish a piece of work

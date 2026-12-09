@@ -11,8 +11,7 @@ const total = (stage: StageTotal['stage'], count: number, value: number): StageT
   expected: 0,
 })
 
-const show = (totals: StageTotal[]) =>
-  render(<StageBar totals={totals} label={(t, share) => `${t.stage} ${share}%`} />)
+const show = (totals: StageTotal[]) => render(<StageBar totals={totals} label={(t, share) => `${t.stage} ${share}%`} />)
 
 describe('the stage bar (R28, R35)', () => {
   test('has a labelled part for each stage with deals, sized by value', () => {

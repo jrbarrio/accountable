@@ -18,11 +18,7 @@ test('stages sort in pipeline order, not alphabetically (R8)', () => {
 
 test('statuses sort as lead, qualified, customer (R8)', () => {
   const shuffled: Status[] = ['customer', 'lead', 'qualified']
-  expect(shuffled.sort((a, b) => compare(statusRank(a), statusRank(b)))).toEqual([
-    'lead',
-    'qualified',
-    'customer',
-  ])
+  expect(shuffled.sort((a, b) => compare(statusRank(a), statusRank(b)))).toEqual(['lead', 'qualified', 'customer'])
 })
 
 test('each stage has its usual probability (R19)', () => {

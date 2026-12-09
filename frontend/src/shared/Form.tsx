@@ -6,11 +6,7 @@ type FieldProps = {
   label: string
   error?: string
   hint?: string
-  children: (control: {
-    id: string
-    'aria-invalid': boolean
-    'aria-describedby': string | undefined
-  }) => ReactNode
+  children: (control: { id: string; 'aria-invalid': boolean; 'aria-describedby': string | undefined }) => ReactNode
 }
 
 /** A labelled control with its error underneath. */

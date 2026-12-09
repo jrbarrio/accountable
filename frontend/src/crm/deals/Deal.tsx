@@ -22,9 +22,7 @@ export function Deal() {
 
   if (!data || error?.status === 404) return <RecordState id={id} what="deal" error={error} />
 
-  const organization = (
-    <Link to={`/organizations/${data.organization_id}`}>{data.organization_name}</Link>
-  )
+  const organization = <Link to={`/organizations/${data.organization_id}`}>{data.organization_name}</Link>
 
   return (
     <>
@@ -65,13 +63,7 @@ export function Deal() {
 
       {dialog === 'edit' && <DealForm deal={data} onClose={close} />}
       {dialog === 'delete' && (
-        <DeleteRecord
-          kind="deals"
-          id={id}
-          name={data.name}
-          onClose={close}
-          onDeleted={() => navigate('/deals')}
-        />
+        <DeleteRecord kind="deals" id={id} name={data.name} onClose={close} onDeleted={() => navigate('/deals')} />
       )}
     </>
   )

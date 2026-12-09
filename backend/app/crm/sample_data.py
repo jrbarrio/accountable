@@ -4,7 +4,7 @@ Dates are worked out from the moment of loading, so the data always looks curren
 """
 
 import calendar
-from datetime import date, datetime, time, timedelta, timezone
+from datetime import UTC, date, datetime, time, timedelta
 
 from sqlalchemy import insert
 
@@ -194,15 +194,13 @@ def load(connection, now: datetime) -> None:
             activities,
             type=kind,
             description=description,
-            happened_at=happened.astimezone(timezone.utc).replace(tzinfo=None),
+            happened_at=happened.astimezone(UTC).replace(tzinfo=None),
             **values,
         )
 
     organization_ids, domains = {}, {}
     for name, domain, industry, notes in ORGANIZATIONS:
-        organization_ids[name] = add(
-            organizations, name=name, website=domain, industry=industry, notes=notes
-        )
+        organization_ids[name] = add(organizations, name=name, website=domain, industry=industry, notes=notes)
         domains[name] = domain
 
     contact_ids, employers = {}, {}
@@ -247,14 +245,11 @@ def load(connection, now: datetime) -> None:
         )
         if moved_ago is not None:
             before = rules.OPEN_STAGES[rules.OPEN_STAGES.index(stage) - 1]
-            log("stage", rules.stage_entry(before, stage), on - timedelta(days=moved_ago), 11,
-                deal_id=deal_id)
+            log("stage", rules.stage_entry(before, stage), on - timedelta(days=moved_ago), 11, deal_id=deal_id)
 
-    closed = [(*deal, "won") for deal in WON_DEALS]
+    closed = [(*deal, "won", "negotiation") for deal in WON_DEALS]
     closed += [(*deal[:4], "lost", deal[4]) for deal in LOST_DEALS]
-    for record in closed:
-        name, contact, value, (months_ago, day), stage = record[:5]
-        lost_from = record[5] if stage == "lost" else "negotiation"
+    for name, contact, value, (months_ago, day), stage, lost_from in closed:
         closed_on = _month_date(on, months_ago, day)
         deal_id = add_deal(
             name,
@@ -269,11 +264,7 @@ def load(connection, now: datetime) -> None:
         log("stage", rules.stage_entry(lost_from, stage), closed_on, 16, deal_id=deal_id)
 
     for kind, subject, days_ago, hour, description, follow_up_in, done in ACTIVITIES:
-        parent = (
-            {"deal_id": deal_ids[subject]}
-            if subject in deal_ids
-            else {"contact_id": contact_ids[subject]}
-        )
+        parent = {"deal_id": deal_ids[subject]} if subject in deal_ids else {"contact_id": contact_ids[subject]}
         log(
             kind,
             description,

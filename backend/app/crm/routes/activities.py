@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from fastapi import APIRouter, HTTPException
 from sqlalchemy import delete, insert, update
@@ -15,7 +15,7 @@ def _stored_time(happened_at: datetime) -> datetime:
     # A minute's grace for a form filled in "now".
     if happened_at > rules.now() + timedelta(minutes=1):
         raise HTTPException(422, "An activity can't have happened in the future.")
-    return happened_at.astimezone(timezone.utc).replace(tzinfo=None)
+    return happened_at.astimezone(UTC).replace(tzinfo=None)
 
 
 def _one(connection, activity_id: int) -> dict:
@@ -30,7 +30,7 @@ def log_activity(data: schemas.ActivityIn, database: DatabaseDep):
     with database.write() as connection:
         if data.contact_id is not None:
             queries.get_or_404(connection, contacts, data.contact_id, "Contact")
-        else:
+        elif data.deal_id is not None:
             queries.get_or_404(connection, deals, data.deal_id, "Deal")
         values = data.model_dump() | {"happened_at": _stored_time(data.happened_at)}
         result = connection.execute(insert(activities).values(values))
@@ -46,9 +46,7 @@ def edit_activity(activity_id: schemas.Id, data: schemas.ActivityUpdate, databas
         values = data.model_dump() | {"happened_at": _stored_time(data.happened_at)}
         if data.follow_up_date != activity["follow_up_date"]:
             values["done"] = False  # a new date is a new thing to do
-        connection.execute(
-            update(activities).where(activities.c.id == activity_id).values(values)
-        )
+        connection.execute(update(activities).where(activities.c.id == activity_id).values(values))
         return _one(connection, activity_id)
 
 
@@ -57,9 +55,7 @@ def mark_done(activity_id: schemas.Id, data: schemas.ActivityDone, database: Dat
     with database.write() as connection:
         if _one(connection, activity_id)["follow_up_date"] is None:
             raise HTTPException(422, "This activity has no follow-up.")
-        connection.execute(
-            update(activities).where(activities.c.id == activity_id).values(done=data.done)
-        )
+        connection.execute(update(activities).where(activities.c.id == activity_id).values(done=data.done))
         return _one(connection, activity_id)
 
 

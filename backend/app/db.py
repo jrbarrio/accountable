@@ -38,9 +38,7 @@ class Database:
         self.path = path
         path.parent.mkdir(parents=True, exist_ok=True)
         # autocommit=False makes every change, tables included, part of a transaction.
-        self.engine = create_engine(
-            URL.create("sqlite", database=str(path)), connect_args={"autocommit": False}
-        )
+        self.engine = create_engine(URL.create("sqlite", database=str(path)), connect_args={"autocommit": False})
         event.listen(self.engine, "connect", _enforce_foreign_keys)
         self._writing = threading.Lock()
 

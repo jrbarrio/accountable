@@ -13,14 +13,15 @@ type Props = {
   onSaved?: (saved: Organization) => void
 }
 
+function startingValues(organization: Organization | undefined, initialName: string): OrganizationInput {
+  if (!organization) return { name: initialName, website: '', industry: '', notes: '' }
+  const { name, website, industry, notes } = organization
+  return { name, website, industry, notes }
+}
+
 export function OrganizationForm({ organization, initialName = '', onClose, onSaved }: Props) {
   const { register, handleSubmit, formState } = useForm<OrganizationInput>({
-    defaultValues: {
-      name: organization?.name ?? initialName,
-      website: organization?.website ?? '',
-      industry: organization?.industry ?? '',
-      notes: organization?.notes ?? '',
-    },
+    defaultValues: startingValues(organization, initialName),
   })
   const save = useSave((values: OrganizationInput) =>
     organization

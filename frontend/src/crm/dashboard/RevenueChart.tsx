@@ -1,13 +1,4 @@
-import {
-  Area,
-  CartesianGrid,
-  ComposedChart,
-  Line,
-  ReferenceDot,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from 'recharts'
+import { Area, CartesianGrid, ComposedChart, Line, ReferenceDot, Tooltip, XAxis, YAxis } from 'recharts'
 
 import { money, shortMoney } from '../../shared/format'
 import type { Dashboard } from '../types'
@@ -23,9 +14,7 @@ export function RevenueChart({ months }: { months: Dashboard['months'] }) {
   const current = points[points.length - 1]
   const peak = points.reduce((best, point) => (point.value > best.value ? point : best))
   // The best month and this month are named on the chart. The rest show on hover.
-  const named: Point[] = [peak, current].filter(
-    (point, index, all) => point.value > 0 && all.indexOf(point) === index,
-  )
+  const named: Point[] = [peak, current].filter((point, index, all) => point.value > 0 && all.indexOf(point) === index)
   const falling = current.value < points[points.length - 2].value
 
   return (
