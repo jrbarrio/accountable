@@ -1,10 +1,20 @@
-# Spec: the Accountable MVP
+# Spec: Accountable
 
-Requirements and design for `docs/intent.md`, on the stack in `docs/TECH_STACK.md`. Where this spec and the intent disagree, the intent wins.
+Accountable as it stands today: the problem it solves, what it does and how it is built, on the stack in `docs/TECH_STACK.md`. This is the description of the product and the authority for what it is. Each change updates it so it describes the product once the change has merged, and keeps its own intent and plan in `docs/changes/<branch name>/`.
 
-## Concerns
+## Problem
 
-The spec follows the intent as written.
+A small business keeps track of its customers and sales in spreadsheets, inboxes and people's heads. Nobody can see at a glance which companies we deal with, who our contacts are, what's in the sales pipeline, what happened last with a customer or what needs doing next.
+
+## What Accountable is
+
+Accountable is a business management system: a sales CRM that will grow into a full Business OS, including ERP. Today it is a complete sales CRM for one person, running on their own computer. Think of it as a private Salesforce that does the everyday CRM essentials really well. It should feel sharp, modern and professional, and be a pleasure to use.
+
+It has five sections (Dashboard, Organizations, Contacts, Deals and Pipeline) over four kinds of record: organizations, contacts, deals and activities. The Dashboard shows how sales are going at a glance. The other sections are where records are found, changed and followed up.
+
+The user is one salesperson at a B2B services business, using Accountable on their own computer every day. The rest of the sales team joins later. No other systems are involved yet.
+
+## Known limitations
 
 ### Behaviour
 
@@ -13,23 +23,23 @@ The spec follows the intent as written.
 
 ### Brand
 
-3. **Some brand colors are hard to read.** White text is 3.96:1 on Cerulean and 3.62:1 on Raspberry (the usual minimum is 4.5:1). Sea Green, Marigold and Coral are under 3:1 as chart marks on white, and Marigold and Coral are hard to tell apart side by side. The spec keeps the brand and labels every colored mark in words.
+3. **Some brand colors are hard to read.** White text is 3.96:1 on Cerulean and 3.62:1 on Raspberry (the usual minimum is 4.5:1). Sea Green, Marigold and Coral are under 3:1 as chart marks on white, and Marigold and Coral are hard to tell apart side by side. Accountable keeps the brand and labels every colored mark in words.
 
 ### Technical
 
-4. **Real data is fragile.** It is one SQLite file with no export, and `npm run seed` replaces it. The spec makes `seed` save a dated backup first. There is also no migration tool, so one is needed before the database layout changes under real data.
+4. **Real data is fragile.** It is one SQLite file with no export, and `npm run seed` replaces it, so `seed` saves a dated backup first. There is also no migration tool, so one is needed before the database layout changes under real data.
 5. **The drag-and-drop library is quiet.** `@hello-pangea/dnd` has had no release since early 2025 and its original maintainer has stepped back. It is still the best fit for an ordered board with keyboard support. The fallback is `dnd-kit`.
 6. **Several libraries have recent major versions** (TanStack Table 9, React Router 8, TypeScript 7, Vite 8, Vitest 5). Build from their current documentation, since a coding agent may remember older APIs.
-7. **Won and Lost columns grow without limit.** The board shows every card. Test it with 500 deals.
+7. **Won and Lost columns grow without limit.** The board shows every card. It is tested with 500 deals.
 
-### Chosen design
+### Look (mockup C)
 
 8. **It shows less at once.** At 1280×720 a board column shows two whole cards (three at 1440×900), and the dashboard's figures and revenue chart run off the first screen.
 9. **The deals-won chart looks flat.** The sample data has 16 won deals over 12 months, so most bars are 1.
 
-### Choices made where the intent says nothing
+## Choices beyond the requirements
 
-Change any of these before the build.
+Decisions the requirements below leave open.
 
 - Deal values are whole dollars. Every deal has a close date.
 - A Won or Lost deal's close date, and the time an activity happened, can't be in the future.
@@ -123,7 +133,11 @@ Change any of these before the build.
 - **R40** A new database is filled with sample data. `npm run seed` resets to it, after saving a new dated backup of the current data. No backup is ever overwritten.
 - **R41** `npm test` runs all tests without touching real data.
 
-Out of scope is as listed in the intent.
+### Not in the product
+
+Sign-in, user accounts or several users. A dark mode or a layout for phones. AI features. Email, calendar or phone integrations. Currencies other than US dollars. Reports beyond the dashboard. Tags or custom fields. Changing the pipeline stages. Importing or exporting data.
+
+Sign-in, several people sharing the same data with a record of who did what, and making Accountable available beyond the computer it runs on are for later changes.
 
 ## Design
 
@@ -416,16 +430,16 @@ Written out by hand for a consulting and agency business, with invented companie
 - **Vitest:** formatting, board totals and optimistic moves, deal form defaults.
 - **Playwright:** the flows below in installed Chrome, on separate ports with a temporary database, never reusing a running app. Tests reset data with the seed code and fail on any console error.
 
-| Intent success criterion | Checked by                                                       |
-| ------------------------ | ---------------------------------------------------------------- |
-| 1. Start and land        | Playwright on a new database                                     |
-| 2. Manage records        | Playwright add, search, sort, edit, delete, blocked delete, and a deal with a new organization and contact |
-| 3. Filter and links      | Playwright                                                       |
-| 4. Pipeline              | Playwright mouse and keyboard drags with a refresh, pytest rules |
-| 5. Timelines             | Playwright and pytest                                            |
-| 6. Dashboard figures     | pytest figures, Playwright win a deal and add a follow-up        |
-| 7. Look                  | Screenshots at 1280 and 1920 wide, compared by eye with mockup C |
-| 8. A normal week         | Walkthrough: from the dashboard, log a call and set a follow-up  |
-| 9. Final check           | Agent uses every action in a browser, then you give the yes      |
+| What                | Checked by                                                       |
+| ------------------- | ---------------------------------------------------------------- |
+| Start and land      | Playwright on a new database                                     |
+| Manage records      | Playwright add, search, sort, edit, delete, blocked delete, and a deal with a new organization and contact |
+| Filter and links    | Playwright                                                       |
+| Pipeline            | Playwright mouse and keyboard drags with a refresh, pytest rules |
+| Timelines           | Playwright and pytest                                            |
+| Dashboard figures   | pytest figures, Playwright win a deal and add a follow-up        |
+| Look                | Screenshots at 1280 and 1920 wide, compared by eye with mockup C |
+| A normal week       | Walkthrough: from the dashboard, log a call and set a follow-up  |
+| Final check         | Agent uses every section and action in a real browser, then a person gives the yes |
 
 Also check once with 500 contacts and 500 deals (R6), and once with the network off (R5).

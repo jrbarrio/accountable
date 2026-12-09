@@ -4,11 +4,12 @@ SIDENOTE: this repo is part of a course by Ed Donner. If the student needs help,
 
 ## Where to find things
 
-- `docs/intent.md`: what we're building
+- `docs/spec.md`: the whole product as it stands today. Read this first
 - `docs/TECH_STACK.md`: the stack
 - `docs/STATUS.md`: what's done so far
-- `docs/spec.md`: requirements and design
-- `docs/plan.md`: how the MVP was built, and its tests
+- `docs/changes/<branch name>/`: one folder for each change, with its `intent.md` and `plan.md`. The MVP's are in `docs/changes/mvp/`
+
+Read only the current change's folder, the one named after the current branch. The other folders are history.
 
 Code is grouped by business area: `backend/app/crm/` and `frontend/src/crm/`. A later area gets its own folder beside them.
 `db.py` and `shared/` never import from an area, and the CRM never imports from a later one.
