@@ -141,7 +141,14 @@ Findings 5, 6 and 7 repeated 1, 3 and 2: each first fix covered only the case th
 
 During the build, the contrast test caught the chart library's grey money labels, and the test for stray colors tripped on the word "white" in a comment. Both were fixed before the first review. There were no corrections.
 
+## Subagents (Dec 11, 2026)
+
+- `.claude/agents/reviewer.md` reviews a branch against `docs/REVIEW.md` on Sonnet. `.claude/hooks/read-only.mjs` blocks any shell command it can't tell only reads. Claude Code's docs say a folder you haven't trusted skips hooks in agent files, which would leave that shell open.
+- `.claude/agents/ui-check.md` checks the running app against the brand skill and the spec on Sonnet, and saves screenshots in `.playwright-mcp/ui-check/`. It has no tools that edit files. It is told to save nothing in the app, but nothing enforces that.
+
 ## Still open
+
+- Found by `ui-check` on its trial run: the "expected" amounts on the dashboard and the pipeline columns aren't in JetBrains Mono, as the spec asks for money.
 
 - In dark mode, the calendar that drops from a date box takes the computer's setting, so it is white on a computer set to light. None of the CSS tried changes it. This was seen in headless Chrome 159, so check it in a normal window. Following the app would take a date picker library.
 
