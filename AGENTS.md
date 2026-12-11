@@ -32,6 +32,7 @@ Fix what a check finds. Never loosen a rule, and ask first if one doesn't suit t
 ## Finishing work
 
 Run `npm run check` and fix any failures.
+Describe new behavior in `docs/spec.md`, including what happens when something fails and each limit the plan accepts.
 Update `docs/STATUS.md` when you finish a piece of work
 
 At Deploy, after the review fixes and before the merge, follow `docs/IMPROVE.md`.

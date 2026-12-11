@@ -121,7 +121,9 @@
 }
 
 .card.lifted {
-  box-shadow: 0 10px 24px color-mix(in srgb, var(--midnight) 22%, transparent);
+  box-shadow:
+    0 0 0 1px var(--edge),
+    0 10px 24px color-mix(in srgb, var(--midnight) 22%, transparent);
 }
 
 .value {

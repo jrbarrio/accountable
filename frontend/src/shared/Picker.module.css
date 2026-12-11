@@ -44,7 +44,9 @@
   padding: 4px;
   background: var(--panel);
   border-radius: var(--radius-control);
+  /* The edge, which only dark mode has, covers the grid ring */
   box-shadow:
+    0 0 0 1px var(--edge),
     0 0 0 1px var(--grid),
     0 8px 24px color-mix(in srgb, var(--midnight) 18%, transparent);
 }

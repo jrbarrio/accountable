@@ -105,7 +105,7 @@ What the first run found, all fixed:
 
 ## Dark mode (Dec 11, 2026)
 
-Built to `docs/changes/dark-mode/plan.md`: a button at the top right of every screen switches mode, and the browser remembers it. `npm run check` passes, with 147 backend, 169 frontend and 71 end-to-end tests. Light mode was compared with 30 screenshots taken before the change, and no pixel differed. The dashboard and pipeline in both modes are in `docs/changes/dark-mode/`.
+Built to `docs/changes/dark-mode/plan.md`: a button at the top right of every screen switches mode, and the browser remembers it. `npm run check` passes, with 147 backend, 186 frontend and 72 end-to-end tests. Light mode was compared with 30 screenshots taken before the change, and no pixel differed. The dashboard and pipeline in both modes are in `docs/changes/dark-mode/`.
 
 Where the build differs from the plan:
 
@@ -113,6 +113,29 @@ Where the build differs from the plan:
 - The Lead badge's text follows the mode, since its fill is dark in dark mode. Qualified and Customer stay Midnight.
 - The chart library sets three light colors of its own: the revenue chart's money labels and hover dot, and the outline of a hovered bar. Each now takes a token.
 - The calendar that drops from a date box doesn't follow the app's mode. See below.
+- A dragged card has the faint edge too, since it is the same color as the cards it passes over.
+
+Every screen and dialog was then used in dark mode in a headed Chrome, driven by a script against a throwaway database: 52 states, with no text under 4.5:1 and no console errors beyond the refusals and failures the script caused on purpose.
+
+### Review findings
+
+From the review of this branch against `docs/REVIEW.md`. All fixed.
+
+Important:
+
+1. A dragged pipeline card had no visible edge in dark mode, so it ran into the cards under it. It has one now, with a test.
+
+Nits:
+
+2. The test for stray colors let `crimson`, `tomato` and `gold` through, and failed on words such as "the red flag". It now knows every CSS color name and looks only where a color can be written, with tests of its own.
+3. The spec didn't say what happens with storage blocked, give the dark values for grid lines, stripes, the drop target and the edge, or say that the Lead badge's text follows the mode. It does now.
+4. The plan's walk through every screen and dialog wasn't recorded. It is done, as above.
+
+A second review found three more nits, all fixed:
+
+5. A dropdown list's edge was the grid color in dark mode, not the edge color. It is the edge color now, with a test.
+6. The spec didn't say that an open tab keeps its mode until reloaded, or that each address has its own choice. It does now.
+7. The test for stray colors let `solid red` and gradients through. It catches them now, with tests of its own.
 
 ## Still open
 

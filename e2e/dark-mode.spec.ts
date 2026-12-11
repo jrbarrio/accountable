@@ -210,7 +210,21 @@ test('dialogs, pickers, chart tooltips and messages follow the mode (R3)', async
   await expect(dialog).toHaveCSS('box-shadow', EDGE)
   await expect(dialog.getByLabel('Expected close')).toHaveCSS('color-scheme', 'dark')
   await dialog.getByRole('combobox', { name: 'Organization' }).click()
-  await expect(page.getByRole('listbox').locator('..')).toHaveCSS('background-color', DARK.panel)
+  const menu = page.getByRole('listbox').locator('..')
+  await expect(menu).toHaveCSS('background-color', DARK.panel)
+  await expect(menu).toHaveCSS('box-shadow', EDGE)
+})
+
+test('a dragged card has an edge, which sets it apart from the cards under it (R3)', async ({ page }) => {
+  await page.goto('/pipeline')
+  await toDark(page).click()
+  const card = page.getByRole('region', { name: 'New', exact: true }).locator('article').first()
+
+  await card.focus()
+  await page.keyboard.press('Space')
+  await expect(card).toHaveCSS('position', 'fixed')
+  await expect(card).toHaveCSS('box-shadow', EDGE)
+  await page.keyboard.press('Escape')
 })
 
 test('all text on every screen is at least 4.5:1 in dark mode (R3)', async ({ page }) => {

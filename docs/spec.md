@@ -56,7 +56,7 @@ Decisions the requirements below leave open.
 - Both servers listen on this computer only, since there is no sign-in, and the API answers only to the names `localhost` and `127.0.0.1`. The web server serves the frontend and its libraries, nothing else from the repo. Web pages from other addresses can't read or change the data.
 - Names and other short fields hold up to 200 characters, notes and activity descriptions up to 5,000, a deal's value is at most $1,000,000,000,000, and no date is before 1900. The form says so beside the field.
 - Giving a follow-up a new date marks it not done.
-- The light or dark choice belongs to the browser, not the data, so `npm run seed` and restoring a backup leave it alone.
+- The light or dark choice belongs to one address in one browser, not to the data, so `npm run seed` and restoring a backup leave it alone. A tab that is already open keeps its mode until it is reloaded. If the browser blocks storage, the app starts light, and a switch lasts until a reload.
 
 ## Requirements
 
@@ -307,11 +307,16 @@ The layout, type and brand colors are the same as in light mode. These change:
 | Raspberry text                                                            | `#C63B5C`            | `#FF7896`                  |
 | Raspberry tint                                                            | `#FDE5EB`            | `#3A101C`                  |
 | Marigold tint                                                             | `#FFF6E5`            | `#33260A`                  |
+| Grid lines, hover fills and the Lead badge                                | `#E3EAEC`            | `#14323D`                  |
+| Table row stripes                                                         | `#F7F9FA`            | `#08171D`                  |
+| Where a dragged card can drop                                             | `#DCF8F0`            | `#05352A`                  |
+| Edge round what floats above the page                                     | none                 | `#1E4653`                  |
 
-- Text on Sea Green, Marigold, Coral and grey stays Midnight, and text on Cerulean and Raspberry stays white.
+- Text on Sea Green, Marigold, Coral and Lost's grey stays Midnight, and text on Cerulean and Raspberry stays white. The Lead badge's fill turns dark, so its text follows the mode.
+- The chart library's own greys, on the money labels and round a hovered bar, become the muted text and grid colors.
 - All dark mode text is at least 4.5:1, except white on Cerulean and Raspberry.
 - Charts, dialogs, menus, messages, date boxes, checkboxes and scrollbars all follow the mode. The calendar that drops from a date box is Chrome's own, and takes the computer's light or dark setting rather than the app's.
-- Shadows don't show on black, so dialogs, menus and chart tooltips have a faint 1px edge.
+- Shadows don't show on black, so dialogs, menus, chart tooltips and a dragged card have a faint 1px edge.
 
 ### Dashboard
 
@@ -465,7 +470,7 @@ Written out by hand for a consulting and agency business, with invented companie
 | Timelines           | Playwright and pytest                                            |
 | Dashboard figures   | pytest figures, Playwright win a deal and add a follow-up        |
 | Look                | Screenshots at 1280 and 1920 wide in both modes, light compared by eye with mockup C |
-| Dark mode           | Playwright toggle, reload and first paint, dialogs, messages and charts, and text contrast on every screen; screenshots of dashboard and pipeline |
+| Dark mode           | Playwright toggle, reload and first paint, dialogs, menus, messages, charts and a dragged card, and text contrast on every screen; screenshots of dashboard and pipeline |
 | A normal week       | Walkthrough: from the dashboard, log a call and set a follow-up  |
 | Final check         | Agent uses every section and action in a real browser, then a person gives the yes |
 
