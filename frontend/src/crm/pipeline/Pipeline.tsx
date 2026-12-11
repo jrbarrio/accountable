@@ -17,7 +17,7 @@ export function Pipeline() {
     return (
       <>
         <h1>Pipeline</h1>
-        {isError && <p role="alert">Couldn't load deals. Check that Accountable is still running, then reload.</p>}
+        {isError && <p role="alert">Couldn't load deals. Check your connection, then reload.</p>}
       </>
     )
   }

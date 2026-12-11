@@ -3,8 +3,9 @@ from datetime import UTC
 from fastapi import APIRouter, HTTPException
 from sqlalchemy import bindparam, delete, insert, select, update
 
+from app.auth import PersonDep
 from app.crm import queries, rules, schemas
-from app.crm.tables import activities, contacts, deals, organizations
+from app.crm.tables import activities, adding, contacts, deals, organizations
 from app.db import DatabaseDep
 
 router = APIRouter(prefix="/deals")
@@ -63,11 +64,13 @@ def _place(connection, deal_id: int, stage: str, position: int) -> None:
     _save_order(connection, order)
 
 
-def _win(connection, contact_id: int) -> None:
-    connection.execute(update(contacts).where(contacts.c.id == contact_id).values(status="customer"))
+def _win(connection, contact_id: int, person: str) -> None:
+    """The contact becomes a customer, which changes nothing for one who already is."""
+    to_win = update(contacts).where(contacts.c.id == contact_id, contacts.c.status != "customer")
+    connection.execute(to_win.values(status="customer", changed_by=person))
 
 
-def _stage_changed(connection, deal_id: int, old: str, new: str, contact_id: int) -> None:
+def _stage_changed(connection, deal_id: int, old: str, new: str, contact_id: int, person: str) -> None:
     """Everything that follows from a deal reaching another stage, apart from its own fields."""
     _save_order(connection, _column(connection, old, without=deal_id))  # close the gap it left
     connection.execute(
@@ -76,10 +79,11 @@ def _stage_changed(connection, deal_id: int, old: str, new: str, contact_id: int
             type="stage",
             description=rules.stage_entry(old, new),
             happened_at=rules.now().astimezone(UTC).replace(tzinfo=None),
+            **adding(person),
         )
     )
     if new == "won":
-        _win(connection, contact_id)
+        _win(connection, contact_id, person)
 
 
 @router.get("", response_model=list[schemas.Deal])
@@ -89,16 +93,16 @@ def list_deals(database: DatabaseDep):
 
 
 @router.post("", response_model=schemas.Deal, status_code=201)
-def add_deal(data: schemas.DealIn, database: DatabaseDep):
+def add_deal(data: schemas.DealIn, database: DatabaseDep, person: PersonDep):
     with database.write() as connection:
         _check_contact(connection, data.organization_id, data.contact_id)
         _check_close_date(data.stage, data.close_date)
         history = {"last_open_stage": rules.first_open_stage(data.stage), "position": 0}
-        result = connection.execute(insert(deals).values(data.model_dump() | history))
+        result = connection.execute(insert(deals).values(data.model_dump() | history | adding(person)))
         deal_id = result.inserted_primary_key[0]
         _place(connection, deal_id, data.stage, 0)
         if data.stage == "won":
-            _win(connection, data.contact_id)
+            _win(connection, data.contact_id, person)
         return _one(connection, deal_id)
 
 
@@ -114,7 +118,7 @@ def get_deal(deal_id: schemas.Id, database: DatabaseDep):
 
 
 @router.put("/{deal_id}", response_model=schemas.Deal)
-def edit_deal(deal_id: schemas.Id, data: schemas.DealUpdate, database: DatabaseDep):
+def edit_deal(deal_id: schemas.Id, data: schemas.DealUpdate, database: DatabaseDep, person: PersonDep):
     with database.write() as connection:
         deal = _one(connection, deal_id)
         moved = data.stage != deal["stage"]
@@ -131,25 +135,29 @@ def edit_deal(deal_id: schemas.Id, data: schemas.DealUpdate, database: DatabaseD
         changes = data.model_dump(exclude_none=True)
         if moved:
             changes |= rules.stage_change(deal, data.stage, rules.today(), data.probability, data.close_date)
-        _check_close_date(data.stage, changes.get("close_date", deal["close_date"]))
-        connection.execute(update(deals).where(deals.c.id == deal_id).values(changes))
+        close_date = changes.get("close_date", deal["close_date"])
+        # A saved date is left as it is: someone further east may have set it, and it is still tomorrow here.
+        closing = rules.is_open(deal["stage"]) and not rules.is_open(data.stage)
+        if closing or close_date != deal["close_date"]:
+            _check_close_date(data.stage, close_date)
+        connection.execute(update(deals).where(deals.c.id == deal_id).values(changes | {"changed_by": person}))
         if moved:
             _place(connection, deal_id, data.stage, 0)
-            _stage_changed(connection, deal_id, deal["stage"], data.stage, data.contact_id)
+            _stage_changed(connection, deal_id, deal["stage"], data.stage, data.contact_id, person)
         return _one(connection, deal_id)
 
 
 @router.post("/{deal_id}/move", response_model=schemas.Deal)
-def move_deal(deal_id: schemas.Id, data: schemas.DealMove, database: DatabaseDep):
+def move_deal(deal_id: schemas.Id, data: schemas.DealMove, database: DatabaseDep, person: PersonDep):
     """A card dropped on the board: another column, or another place in the same one."""
     with database.write() as connection:
         deal = _one(connection, deal_id)
         if data.stage != deal["stage"]:
             if rules.is_open(data.stage):
                 _check_contact(connection, deal["organization_id"], deal["contact_id"], reopening=True)
-            changes = rules.stage_change(deal, data.stage, rules.today())
+            changes = rules.stage_change(deal, data.stage, rules.today()) | {"changed_by": person}
             connection.execute(update(deals).where(deals.c.id == deal_id).values(changes))
-            _stage_changed(connection, deal_id, deal["stage"], data.stage, deal["contact_id"])
+            _stage_changed(connection, deal_id, deal["stage"], data.stage, deal["contact_id"], person)
         _place(connection, deal_id, data.stage, data.position)
         return _one(connection, deal_id)
 

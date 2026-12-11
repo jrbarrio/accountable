@@ -1,8 +1,9 @@
 from fastapi import APIRouter, HTTPException
 from sqlalchemy import delete, func, insert, select, update
 
+from app.auth import PersonDep
 from app.crm import queries, rules, schemas
-from app.crm.tables import contacts, deals, organizations
+from app.crm.tables import adding, contacts, deals, organizations
 from app.db import DatabaseDep
 
 router = APIRouter(prefix="/organizations")
@@ -43,16 +44,17 @@ def list_organizations(database: DatabaseDep):
                 row,
                 contact_count=people.get(row["id"], 0),
                 open_deals=pipeline.get(row["id"], (0, 0))[0],
-                open_value=pipeline.get(row["id"], (0, 0))[1],
+                # Postgres gives the sum of 64-bit values as a Decimal
+                open_value=int(pipeline.get(row["id"], (0, 0))[1]),
             )
             for row in rows
         ]
 
 
 @router.post("", response_model=schemas.Organization, status_code=201)
-def add_organization(data: schemas.OrganizationIn, database: DatabaseDep):
+def add_organization(data: schemas.OrganizationIn, database: DatabaseDep, person: PersonDep):
     with database.write() as connection:
-        result = connection.execute(insert(organizations).values(data.model_dump()))
+        result = connection.execute(insert(organizations).values(data.model_dump() | adding(person)))
         return queries.get_or_404(connection, organizations, result.inserted_primary_key[0], "Organization")
 
 
@@ -69,10 +71,13 @@ def get_organization(organization_id: schemas.Id, database: DatabaseDep):
 
 
 @router.put("/{organization_id}", response_model=schemas.Organization)
-def edit_organization(organization_id: schemas.Id, data: schemas.OrganizationIn, database: DatabaseDep):
+def edit_organization(
+    organization_id: schemas.Id, data: schemas.OrganizationIn, database: DatabaseDep, person: PersonDep
+):
     with database.write() as connection:
         queries.get_or_404(connection, organizations, organization_id, "Organization")
-        connection.execute(update(organizations).where(organizations.c.id == organization_id).values(data.model_dump()))
+        values = data.model_dump() | {"changed_by": person}
+        connection.execute(update(organizations).where(organizations.c.id == organization_id).values(values))
         return queries.get_or_404(connection, organizations, organization_id, "Organization")
 
 

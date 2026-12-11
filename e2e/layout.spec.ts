@@ -8,9 +8,9 @@ const SIZES = [
   { width: 1920, height: 1080 },
 ]
 
-test('a long pasted link wraps inside the dashboard lists (R3)', async ({ page }) => {
+test('a long pasted link wraps inside the dashboard lists (R3)', async ({ page, api }) => {
   const link = `https://example.com/${'proposal'.repeat(20)}`
-  await page.request.post('/api/activities', {
+  await api.post('/api/activities', {
     data: {
       type: 'email',
       description: link,
@@ -32,12 +32,12 @@ test('a long pasted link wraps inside the dashboard lists (R3)', async ({ page }
   ).toBeLessThanOrEqual(0)
 })
 
-test('a long pasted link leaves the delete button inside "Can\'t delete yet" (R3, R18)', async ({ page }) => {
+test('a long pasted link leaves the delete button inside "Can\'t delete yet" (R3, R18)', async ({ page, api }) => {
   const link = `https://example.com/${'proposal'.repeat(20)}`
   const contact = await (
-    await page.request.post('/api/contacts', { data: { name: 'Robin Vale', organization_id: 1, status: 'lead' } })
+    await api.post('/api/contacts', { data: { name: 'Robin Vale', organization_id: 1, status: 'lead' } })
   ).json()
-  await page.request.post('/api/activities', {
+  await api.post('/api/activities', {
     data: { type: 'email', description: link, happened_at: new Date().toISOString(), contact_id: contact.id },
   })
   await page.goto(`/contacts/${contact.id}`)
@@ -56,12 +56,15 @@ test('a long pasted link leaves the delete button inside "Can\'t delete yet" (R3
 const VIEWS = SIZES.flatMap((size) => (['light', 'dark'] as const).map((mode) => ({ size, mode })))
 
 for (const { size, mode } of VIEWS) {
-  test(`every screen fits ${size.width} wide in ${mode} mode, with a screenshot of each (R3)`, async ({ page }) => {
+  test(`every screen fits ${size.width} wide in ${mode} mode, with a screenshot of each (R3)`, async ({
+    page,
+    api,
+  }) => {
     await page.setViewportSize(size)
     // As if chosen before: the app reads it as each page loads
     await page.addInitScript((chosen) => localStorage.setItem('accountable-mode', chosen), mode)
     const id = async (kind: string, name: string) => {
-      const records = await (await page.request.get(`/api/${kind}`)).json()
+      const records = await (await api.get(`/api/${kind}`)).json()
       return records.find((record: any) => record.name === name).id
     }
     const screens: [string, string, string][] = [
@@ -75,11 +78,9 @@ for (const { size, mode } of VIEWS) {
       ['pipeline', '/pipeline', 'Where the open value sits'],
     ]
 
-    for (const [name, address, sign] of screens) {
-      await page.goto(address)
-      await expect(page.getByText(sign, { exact: true }).first()).toBeVisible()
-      const offered = mode === 'light' ? 'dark' : 'light'
-      await expect(page.getByRole('button', { name: `Switch to ${offered} mode` })).toBeVisible()
+    /** Nothing makes the page scroll sideways. Takes a screenshot to look at. */
+    const fits = async (name: string) => {
+      await expect(page.locator('html')).toHaveAttribute('data-mode', mode)
       await page.evaluate(() => document.fonts.ready)
       const overflow = await page.evaluate(
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
@@ -91,6 +92,13 @@ for (const { size, mode } of VIEWS) {
       })
     }
 
+    for (const [name, address, sign] of screens) {
+      await page.goto(address)
+      await expect(page.getByText(sign, { exact: true }).first()).toBeVisible()
+      await expect(page.getByRole('button', { name: 'Your menu' })).toBeVisible()
+      await fits(name)
+    }
+
     // Still on the pipeline: only the card lists scroll, and no column is cramped
     const down = await page.evaluate(
       () => document.documentElement.scrollHeight - document.documentElement.clientHeight,
@@ -99,5 +107,16 @@ for (const { size, mode } of VIEWS) {
     for (const column of await page.locator('main section').all()) {
       expect((await column.boundingBox())!.width).toBeGreaterThanOrEqual(180)
     }
+
+    await page.goto('/')
+    await page.getByRole('button', { name: 'Your menu' }).click()
+    const menu = (await page.getByRole('menu').boundingBox())!
+    expect(menu.x + menu.width).toBeLessThanOrEqual(size.width)
+    expect(menu.y + menu.height).toBeLessThanOrEqual(size.height)
+    await fits('menu')
+
+    await page.getByRole('menuitem', { name: 'Sign out' }).click()
+    await expect(page.getByRole('button', { name: 'Sign in' })).toBeVisible()
+    await fits('sign-in')
   })
 }

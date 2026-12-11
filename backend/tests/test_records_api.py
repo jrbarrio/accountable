@@ -1,6 +1,8 @@
+import os
+
 import pytest
 from app.crm.tables import contacts, deals, organizations
-from app.db import Database, database_path
+from app.db import Database
 from sqlalchemy import delete
 from sqlalchemy.exc import IntegrityError
 
@@ -146,7 +148,7 @@ def test_a_deleted_record_id_is_not_used_again(client, records):
 def test_the_database_itself_refuses_to_orphan_a_record(records, table):
     """R18"""
     records.deal(records.contact(records.organization()))
-    database = Database(database_path())
+    database = Database(os.environ["DATABASE_URL"])
     with pytest.raises(IntegrityError), database.write() as connection:
         connection.execute(delete(table))
     database.close()
@@ -155,7 +157,7 @@ def test_the_database_itself_refuses_to_orphan_a_record(records, table):
 def test_the_database_refuses_to_delete_a_deal_with_activities(records):
     """R18"""
     records.activity(deal=records.deal(records.contact(records.organization())))
-    database = Database(database_path())
+    database = Database(os.environ["DATABASE_URL"])
     with pytest.raises(IntegrityError), database.write() as connection:
         connection.execute(delete(deals))
     database.close()

@@ -5,6 +5,9 @@ export type Status = 'lead' | 'qualified' | 'customer'
 export type LoggedType = 'note' | 'call' | 'email'
 export type Kind = 'organizations' | 'contacts' | 'deals'
 
+/** The email addresses of who added something and who last changed it. Null for the sample data. */
+export type Authored = { added_by: string | null; changed_by: string | null }
+
 /** The longest text the API takes */
 export const SHORT_TEXT = 200
 export const LONG_TEXT = 5000
@@ -18,7 +21,7 @@ export type OrganizationInput = {
   notes: string
 }
 
-export type Organization = OrganizationInput & { id: number }
+export type Organization = OrganizationInput & Authored & { id: number }
 
 export type OrganizationRow = Organization & {
   contact_count: number
@@ -41,7 +44,7 @@ export type ContactInput = {
   job_title: string
 }
 
-export type Contact = ContactInput & { id: number; organization_name: string }
+export type Contact = ContactInput & Authored & { id: number; organization_name: string }
 
 export type ContactDetail = Contact & {
   deals: Deal[]
@@ -59,18 +62,19 @@ export type DealInput = {
   close_date: string
 }
 
-export type Deal = DealInput & {
-  id: number
-  organization_name: string
-  contact_name: string
-  /** Where the contact works now, which may differ on a Won or Lost deal */
-  contact_organization_id: number
-  contact_organization_name: string
-  expected_revenue: number
-  previous_close_date: string | null
-  is_late: boolean
-  position: number
-}
+export type Deal = DealInput &
+  Authored & {
+    id: number
+    organization_name: string
+    contact_name: string
+    /** Where the contact works now, which may differ on a Won or Lost deal */
+    contact_organization_id: number
+    contact_organization_name: string
+    expected_revenue: number
+    previous_close_date: string | null
+    is_late: boolean
+    position: number
+  }
 
 export type DealDetail = Deal & { activities: Activity[]; delete_refusal: string | null }
 
@@ -81,7 +85,7 @@ export type ActivityInput = {
   follow_up_date: string | null
 }
 
-export type Activity = {
+export type Activity = Authored & {
   id: number
   contact_id: number | null
   contact_name: string | null
@@ -108,4 +112,13 @@ export type Dashboard = {
   funnel: { stage: Stage; value: number }[]
   recent: Activity[]
   follow_ups: Activity[]
+}
+
+/** What the search finds of one kind: the first few matches, and how many there are in all */
+export type Matches<T> = { total: number; matches: T[] }
+
+export type SearchResults = {
+  organizations: Matches<{ id: number; name: string; industry: string }>
+  contacts: Matches<{ id: number; name: string; organization_name: string }>
+  deals: Matches<{ id: number; name: string; organization_name: string; stage: Stage }>
 }

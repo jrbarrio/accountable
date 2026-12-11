@@ -14,9 +14,7 @@ export function Dashboard() {
   const { data, isError } = useDashboard()
 
   if (!data) {
-    return isError ? (
-      <p role="alert">Couldn't load the dashboard. Check that Accountable is still running, then reload.</p>
-    ) : null
+    return isError ? <p role="alert">Couldn't load the dashboard. Check your connection, then reload.</p> : null
   }
 
   return (

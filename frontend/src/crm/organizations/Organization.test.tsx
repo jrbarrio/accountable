@@ -33,6 +33,19 @@ describe('an organization’s page (R16)', () => {
     expect(within(section('Deals')).getByText('Proposal')).toBeInTheDocument()
   })
 
+  test('ends its details with who added it and who last changed it (R45)', async () => {
+    fakeApi({
+      'GET /organizations/1': detail({ added_by: 'jane.okafor@acme.example', changed_by: 'sam_lee@acme.example' }),
+    })
+    renderApp('/organizations/1')
+
+    const details = await screen.findByRole('region', { name: 'Details' })
+    const rows = within(details)
+      .getAllByRole('term')
+      .map((term) => term.parentElement!.textContent)
+    expect(rows.slice(-2)).toEqual(['Added byJane Okafor', 'Last changed bySam Lee'])
+  })
+
   test('keeps a website that already has its scheme, and dashes what is empty', async () => {
     fakeApi({ 'GET /organizations/1': detail({ website: 'http://plain.example', industry: '', notes: '' }) })
     renderApp('/organizations/1')

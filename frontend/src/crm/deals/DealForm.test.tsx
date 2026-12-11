@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen, within } from '@testing-library/react'
+import { cleanup, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 
@@ -17,6 +17,8 @@ const person = (id: number, name: string, organization_id: number): Contact => (
   email: '',
   phone: '',
   job_title: '',
+  added_by: null,
+  changed_by: null,
 })
 
 // Jane has moved from Northwind (1) to Contoso (2).
@@ -43,6 +45,8 @@ const WON_DEAL: Deal = {
   previous_close_date: '2027-02-01',
   is_late: false,
   position: 0,
+  added_by: null,
+  changed_by: null,
 }
 
 beforeEach(() => {
@@ -104,6 +108,40 @@ describe('the deal form', () => {
     expect(field('Expected close')).toHaveValue('2027-02-01')
     await chooseStage('Won')
     expect(field('Closed')).toHaveValue('2026-11-02')
+  })
+
+  test('saves a close date again that a teammate further east set, still tomorrow here (R48)', async () => {
+    const tomorrow = addDays(today(), 1)
+    const sent = vi.fn()
+    vi.stubGlobal('fetch', async (url: string, init?: RequestInit) => {
+      if (init?.method === 'PUT') sent(JSON.parse(String(init.body)))
+      return Response.json(url.endsWith('/contacts') ? CONTACTS : ORGANIZATIONS)
+    })
+    show({ ...WON_DEAL, close_date: tomorrow })
+
+    await userEvent.clear(field('Name'))
+    await userEvent.type(field('Name'), 'Website relaunch')
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }))
+
+    await vi.waitFor(() => expect(sent).toHaveBeenCalledOnce())
+    expect(sent.mock.calls[0][0]).toMatchObject({ name: 'Website relaunch', close_date: tomorrow })
+  })
+
+  test('refuses a new close date that is in the future, and one saved on a deal still open (R21)', async () => {
+    const tomorrow = addDays(today(), 1)
+    show({ ...WON_DEAL, close_date: today() })
+    await userEvent.clear(field('Closed'))
+    await userEvent.type(field('Closed'), tomorrow)
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }))
+    expect(await screen.findByText("This date can't be in the future.")).toBeInTheDocument()
+
+    cleanup()
+    show({ ...WON_DEAL, stage: 'negotiation', probability: 75, close_date: tomorrow })
+    await chooseStage('Won')
+    await userEvent.clear(field('Closed'))
+    await userEvent.type(field('Closed'), tomorrow)
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }))
+    expect(await screen.findByText("This date can't be in the future.")).toBeInTheDocument()
   })
 
   test("lists the organization's people, and a closed deal's contact who moved (R14)", async () => {

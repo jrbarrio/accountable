@@ -6,7 +6,7 @@ import { ActivityForm } from '../activities/ActivityForm'
 import { Timeline } from '../activities/Timeline'
 import { useDeal } from '../api'
 import { DeleteRecord } from '../DeleteRecord'
-import { Details, RecordHeader, recordStyles, RecordState, Section } from '../Record'
+import { authorship, Details, RecordHeader, recordStyles, RecordState, Section } from '../Record'
 import { LateBadge, StageBadge } from '../StageBadge'
 import { isOpen } from '../stages'
 import { contactLabel } from './dealFields'
@@ -48,6 +48,7 @@ export function Deal() {
               [isOpen(data.stage) ? 'Expected close' : 'Closed', formatDate(data.close_date)],
               ['Organization', organization],
               ['Main contact', <Link to={`/contacts/${data.contact_id}`}>{contactLabel(data)}</Link>],
+              ...authorship(data),
             ]}
           />
         </Section>

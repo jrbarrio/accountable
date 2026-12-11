@@ -36,6 +36,18 @@ describe('a deal’s page (R16)', () => {
     expect(within(section('Timeline')).getByText('Moved from Qualified to Proposal')).toBeInTheDocument()
   })
 
+  test('shows the sample data as nobody’s, until someone changes it (R45)', async () => {
+    fakeApi({ 'GET /deals/1': detail({ changed_by: 'jane.okafor@acme.example' }) })
+    renderApp('/deals/1')
+
+    const details = await screen.findByRole('region', { name: 'Details' })
+    const rows = within(details)
+      .getAllByRole('term')
+      .map((term) => term.parentElement!.textContent)
+    expect(rows.slice(-2)).toEqual(['Added bySample data', 'Last changed byJane Okafor'])
+    expect(within(section('Timeline')).getByRole('listitem')).toHaveTextContent('Sample data')
+  })
+
   test('a late deal says so', async () => {
     fakeApi({ 'GET /deals/1': detail({ is_late: true, close_date: '2026-11-01' }) })
     renderApp('/deals/1')

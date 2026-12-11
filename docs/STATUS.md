@@ -2,20 +2,40 @@ The MVP in `docs/changes/mvp/plan.md` is built, all phases, and on `main`.
 
 The docs are reorganized for future changes. `docs/spec.md` summarizes the whole product as it stands today and indexes the detail, one file for each area in `docs/specs/`. Each change keeps its `intent.md` and `plan.md` in `docs/changes/<branch name>/`. The MVP's are in `docs/changes/mvp/`.
 
-On the `multi-user` branch the spec already describes sign-in, search, the user menu and deploying to Render. None of it is planned or built yet, so the app still runs as below.
+## Multi-user (Dec 11, 2026)
+
+The `multi-user` branch builds `docs/changes/multi-user/plan.md`, in three phases. All three are built and pass `npm run check`: 287 backend, 254 frontend and 91 end-to-end tests, with 99% backend and 97% frontend coverage. Every unit test runs in under a second. The slowest is the navigation test in `App.test.tsx`, at 0.77 to 0.88 s, so it has the least room. The checks by hand against Supabase haven't been done.
+
+- Phase 1, sign-in and the database: everyone signs in through Supabase, the data is in Postgres with the tables made by migrations, records and activities show who added them, and `render.yaml` describes the service. `npm run check` passed, with 272 backend, 232 frontend and 78 end-to-end tests.
+- Phase 2, search: a box in the top bar finds any organization, contact or deal by part of its name. `npm run check` passed, with 287 backend, 243 frontend and 82 end-to-end tests, and the slowest unit test took 0.73 s.
+- Phase 3, the user menu: the button with your initials holds the theme (Light, Dark or System) and "Sign out". It replaces the dark mode button, and a theme chosen with that button carries over. `ui-check` now opens `npm run dev:test`.
+
+`npm run dev:test` was tried in phase 1. After phase 3, `npm run build` then `npm start`, on a temporary SQLite database with made-up Supabase settings, served the app and a record's address, and refused `/api` without a sign-in.
+
+Left for you:
+
+1. Set up the Supabase project and `.env` as in `docs/specs/setup.md`, and check them with `uv run course/check_supabase.py`.
+2. Read `backend/app/migrations/versions/0001_first_tables.py`. It runs on your database the first time the app starts there, and editing it afterwards changes nothing there.
+3. Run `npm run dev` on an empty Supabase database and sign in. The sample data should appear, and a record you add should show your name.
+4. Run `npm run build`, then `npm start`. Sign in at http://localhost:8000 and save a deal at $1,000,000,000,000.
+5. Check that the publishable key alone can't read a table or sign anyone up. The two commands are under "By hand, by you" in the plan.
 
 ## Run
 
-Needs Node 24.15 or later, uv and, for the tests, Chrome. The checks also need gitleaks (`brew install gitleaks`, or `winget install -e --id Gitleaks.Gitleaks` on Windows).
+Needs Node 24.15 or later, uv, a Supabase project with its three settings in `.env` (`docs/specs/setup.md`) and, for the tests, Chrome. The checks also need gitleaks (`brew install gitleaks`, or `winget install -e --id Gitleaks.Gitleaks` on Windows).
 
-- `npm install` once, then `npm run dev` and open http://localhost:5173
-- `npm test` runs the backend, frontend and end-to-end tests. It runs all three even if one fails, and rejects a leftover `.only`. It never touches your data. The backend and frontend unit tests fail below 80% coverage.
+- `npm install` once, then `npm run dev` and open http://localhost:5173. It shows and changes the data in `DATABASE_URL`, which on Supabase is your team's real data.
+- `npm run dev:test` runs the app on a temporary database with a stand-in for Supabase, at http://localhost:5373. It prints the account to sign in with.
+- `npm run build`, then `npm start`, serves the app at http://localhost:8000 as Render does.
+- `npm test` runs the backend, frontend and end-to-end tests. It runs all three even if one fails, and rejects a leftover `.only`. It never touches your data or Supabase, and needs no `.env`. The backend and frontend unit tests fail below 80% coverage. A failed browser test keeps its trace in your computer's temporary folder, and prints where.
 - `npm run check` runs every check and `npm test`. `npm run check:quick` skips the end-to-end tests, and `npm run format` fixes the formatting.
-- `npm run seed` replaces your data with the sample data, after saving a dated backup.
+- `npm run seed` replaces the data in a SQLite database with the sample data, after saving a dated backup. It refuses any other database.
 
 ## Your data
 
-It is in `backend/data/accountable.db`. To restore a backup, stop the app and copy the `accountable.backup-<date>.db` you want, from the same folder, over `accountable.db`.
+It is wherever `DATABASE_URL` points. On Supabase's free plan there are no backups, and Accountable has no export. The data from before sign-in, in `backend/data/accountable.db`, isn't moved to Supabase.
+
+For a SQLite database, restore a backup by stopping the app and copying the `accountable.backup-<date>.db` you want, from the same folder, over the database file.
 
 ## Review findings (Dec 8, 2026)
 
@@ -109,7 +129,7 @@ CI leaves out the end-to-end tests to make each run quicker, so a push can pass 
 
 ## Dark mode (Dec 11, 2026)
 
-Built to `docs/changes/dark-mode/plan.md`: a button at the top right of every screen switches mode, and the browser remembers it. `npm run check` passes, with 147 backend, 186 frontend and 72 end-to-end tests. Light mode was compared with 30 screenshots taken before the change, and no pixel differed. The dashboard and pipeline in both modes are in `docs/changes/dark-mode/`.
+Built to `docs/changes/dark-mode/plan.md`: a button at the top right of every screen switches mode, and the browser remembers it (the user menu has since replaced the button). `npm run check` passes, with 147 backend, 186 frontend and 72 end-to-end tests. Light mode was compared with 30 screenshots taken before the change, and no pixel differed. The dashboard and pipeline in both modes are in `docs/changes/dark-mode/`.
 
 Where the build differs from the plan:
 
@@ -148,7 +168,7 @@ During the build, the contrast test caught the chart library's grey money labels
 ## Subagents (Dec 11, 2026)
 
 - `.claude/agents/reviewer.md` reviews a branch against `docs/REVIEW.md` on Sonnet. `.claude/hooks/read-only.mjs` blocks any shell command it can't tell only reads. Claude Code's docs say a folder you haven't trusted skips hooks in agent files, which would leave that shell open.
-- `.claude/agents/ui-check.md` checks the running app against the brand skill and the spec on Sonnet, and saves screenshots in `.playwright-mcp/ui-check/`. It has no tools that edit files. It is told to save nothing in the app, but nothing enforces that.
+- `.claude/agents/ui-check.md` checks the running app against the brand skill and the spec on Sonnet, and saves screenshots in `.playwright-mcp/ui-check/`. It has no tools that edit files. It is told to save nothing in the app, but nothing enforces that. It now signs in to `npm run dev:test`, and hasn't been run since that change.
 
 ## Still open
 
@@ -161,7 +181,6 @@ During the build, the contrast test caught the chart library's grey money labels
 - `typescript-eslint` doesn't support TypeScript 7 yet. The root `package.json` holds TypeScript 6.0.3 for ESLint alone, and `frontend` keeps 7.0.2 for `tsc` and the build. Drop the root one once typescript-eslint supports 7.
 - The checks cover `frontend/` and `backend/`. The TypeScript in `e2e/` and the scripts in `.claude/hooks/` aren't formatted, linted or type checked.
 - Not tried on Mac or Windows (R39).
-- Before deploying, add the real host name to `HOSTS` in `backend/app/main.py`.
+- Nothing has been deployed to Render. `render.yaml` names the `frankfurt` region: change it before creating the service if your Supabase project is elsewhere, since the region can't be changed afterwards.
 - Your own run through the app (success criterion 9 in `docs/changes/mvp/intent.md`).
-- There is no database migration tool. Add one before the first table change after the MVP.
 - The dashboard and pipeline were matched to mockup C in `docs/mockups/` at 1440 wide. Board cards stay 4px narrower, which keyboard dragging needs. Known limitations are at the end of each file in `docs/specs/`.

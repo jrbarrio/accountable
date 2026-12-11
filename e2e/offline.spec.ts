@@ -1,9 +1,9 @@
 import { expect, keyboardDrag, test } from './fixtures'
 
-test('saving carries on when the browser says it is offline (R4, R5)', async ({ page }) => {
+test('saving carries on when the browser says it is offline (R4)', async ({ page }) => {
   await page.goto('/pipeline')
   await expect(page.locator('article').first()).toBeVisible()
-  // What the browser announces when Wi-Fi goes off. The server on this computer still answers.
+  // What the browser announces when Wi-Fi goes off. The servers on this computer still answer.
   await page.evaluate(() => window.dispatchEvent(new Event('offline')))
 
   const card = page.locator('article', { hasText: 'Booking journey redesign' })
@@ -20,7 +20,7 @@ test('saving carries on when the browser says it is offline (R4, R5)', async ({ 
   await expect(timeline).toContainText('Moved from New to Qualified')
 })
 
-test('every section works with the internet blocked, in the brand fonts (R5)', async ({ page, context }) => {
+test('the tests need no internet, and the brand fonts come with the app (R5)', async ({ page, context }) => {
   const outside: string[] = []
   await context.route('**/*', (route) => {
     const url = route.request().url()

@@ -11,7 +11,7 @@ Part of [the spec](../spec.md). The settings, and what happens when the app star
 ## The service
 
 - Render builds it with `npm install` and `npm run build`, then starts FastAPI on the port Render gives it.
-- An address outside `/api` that isn't a built file returns the app, so a record's address can be opened or reloaded. An unknown `/api` address is a 404. Nothing else from the repo is served.
+- A browser opening an address outside `/api` that isn't a built file gets the app, so a record's address can be opened or reloaded. Any other request for something that isn't a built file is a 404, and so is an unknown `/api` address. Nothing else from the repo is served. With nothing built, only the API is served.
 - Besides `localhost` and `127.0.0.1`, the app answers only to its onrender.com name, which Render gives it in `RENDER_EXTERNAL_HOSTNAME`.
 - Render serves it over HTTPS and checks at `/` that it is up.
 - There are no API documentation pages and no `/openapi.json`.
@@ -24,5 +24,6 @@ Part of [the spec](../spec.md). The settings, and what happens when the app star
 
 ## Known limitations
 
+- **Database connections are few.** Render and your own `npm run dev` share the Supabase session pooler's, and each holds up to 5.
 - **The free server sleeps.** After 15 minutes without a visit, the next one waits about a minute while Render wakes it. R6 doesn't cover that wait.
 - **A free Supabase project pauses** after a week of little use. Nobody can sign in until it is restored from Supabase's dashboard.

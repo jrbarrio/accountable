@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test'
+import type { APIRequestContext, Page } from '@playwright/test'
 
 import { expect, keyboardDrag, test } from './fixtures'
 
@@ -13,8 +13,8 @@ const region = (page: Page, name: string) => page.getByRole('region', { name, ex
 const sections = (page: Page) => page.getByRole('navigation', { name: 'Sections' })
 
 /** The headline figures worked out from the deals themselves */
-async function fromDeals(page: Page) {
-  const deals: any[] = await (await page.request.get('/api/deals')).json()
+async function fromDeals(api: APIRequestContext) {
+  const deals: any[] = await (await api.get('/api/deals')).json()
   const now = new Date()
   const monthNumber = (date: string) => Number(date.slice(0, 4)) * 12 + Number(date.slice(5, 7)) - 1
   const thisMonth = now.getFullYear() * 12 + now.getMonth()
@@ -36,8 +36,8 @@ test.beforeEach(async ({ page }) => {
   await expect(region(page, 'Recent activity')).toBeVisible()
 })
 
-test('every figure matches the deals (R33, R35, R36, R37)', async ({ page }) => {
-  const expected = await fromDeals(page)
+test('every figure matches the deals (R33, R35, R36, R37)', async ({ page, api }) => {
+  const expected = await fromDeals(api)
   for (const label of LABELS) await expect(figure(page, label)).toHaveText(expected[label])
 
   const bar = region(page, 'Open pipeline by stage').getByRole('listitem')
@@ -93,9 +93,9 @@ test('the funnel tapers, with each band beside its stage (R36)', async ({ page }
   }
 })
 
-test('changes show without a reload (R38)', async ({ page }) => {
+test('changes show without a reload (R38)', async ({ page, api }) => {
   await page.evaluate(() => ((window as any).sameDocument = true))
-  const before = await fromDeals(page)
+  const before = await fromDeals(api)
 
   await region(page, 'Overdue').getByRole('checkbox', { name: 'Done: Send the revised quote' }).click()
   await expect(region(page, 'Overdue').getByRole('listitem')).toHaveCount(2)
@@ -107,7 +107,7 @@ test('changes show without a reload (R38)', async ({ page }) => {
   await keyboardDrag(page, page.locator('article', { hasText: 'Ordering app build' }), ['ArrowRight'])
   await sections(page).getByRole('link', { name: 'Dashboard' }).click()
 
-  const after = await fromDeals(page)
+  const after = await fromDeals(api)
   expect(after['Won this month']).not.toBe(before['Won this month'])
   for (const label of LABELS) await expect(figure(page, label)).toHaveText(after[label])
   await expect(region(page, 'Recent activity').getByRole('listitem').first()).toContainText(
@@ -132,8 +132,8 @@ test('from a follow-up, log a call and set the next one (R32, R37, R38)', async 
   await expect(region(page, 'Overdue').getByRole('listitem')).toHaveCount(2)
 })
 
-test('with no data it shows zeros and plain messages (R38)', async ({ page }) => {
-  const months = (await (await page.request.get('/api/dashboard')).json()).months
+test('with no data it shows zeros and plain messages (R38)', async ({ page, api }) => {
+  const months = (await (await api.get('/api/dashboard')).json()).months
   await page.route('**/api/dashboard', (route) =>
     route.fulfill({
       json: {

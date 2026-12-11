@@ -92,6 +92,20 @@ describe('the dashboard (R33–R38)', () => {
     expect(within(recent).getByText('Stage')).toBeInTheDocument()
   })
 
+  test('recent activity says who added each entry (R45)', async () => {
+    fakeApi({
+      'GET /dashboard': dashboard({
+        recent: [activity({ id: 1, added_by: 'jane.okafor@acme.example' }), activity({ id: 2 })],
+      }),
+    })
+    renderApp('/')
+
+    const recent = await screen.findByRole('region', { name: 'Recent activity' })
+    const [first, second] = within(recent).getAllByRole('listitem')
+    expect(first).toHaveTextContent('Jane Okafor · Jane Okafor')
+    expect(second).toHaveTextContent('Jane Okafor · Sample data')
+  })
+
   test('with nothing logged, says so', async () => {
     fakeApi({ 'GET /dashboard': dashboard() })
     renderApp('/')

@@ -1,0 +1,21 @@
+# The web service on Render's free plan (docs/specs/deployment.md)
+services:
+  - type: web
+    name: accountable
+    runtime: python
+    plan: free
+    # The region nearest the Supabase project's, since every request waits on the database
+    region: frankfurt
+    buildCommand: npm install && npm run build
+    startCommand: uv run --no-sync uvicorn app.main:create_app --factory --host 0.0.0.0 --port $PORT
+    healthCheckPath: /
+    envVars:
+      - key: NODE_VERSION
+        value: '26'
+      # Entered in Render's dashboard, never written here
+      - key: DATABASE_URL
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_PUBLISHABLE_KEY
+        sync: false

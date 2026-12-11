@@ -3,7 +3,9 @@ import type { ReactNode } from 'react'
 
 import type { ApiError } from '../shared/client'
 import { NotFound } from '../shared/NotFound'
+import { recordedBy } from '../shared/people'
 import styles from './Record.module.css'
+import type { Authored } from './types'
 
 type HeaderProps = {
   title: string
@@ -43,7 +45,7 @@ export function RecordState({ id, what, error }: { id: number; what: string; err
   if (error) {
     return (
       <p role="alert" className="panel">
-        Couldn't load this {what}. Check that Accountable is still running, then reload.
+        Couldn't load this {what}. Check your connection, then reload.
       </p>
     )
   }
@@ -62,6 +64,12 @@ export function Section({ title, action, children }: { title: string; action?: R
     </section>
   )
 }
+
+/** The rows every record's details end with */
+export const authorship = (record: Authored): [string, ReactNode][] => [
+  ['Added by', recordedBy(record.added_by)],
+  ['Last changed by', recordedBy(record.changed_by)],
+]
 
 /** Labelled values; empty ones show a dash. */
 export function Details({ items }: { items: [string, ReactNode][] }) {

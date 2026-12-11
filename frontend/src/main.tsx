@@ -9,11 +9,12 @@ import { BrowserRouter } from 'react-router'
 
 import App from './App'
 import { ApiError } from './shared/client'
+import { SessionProvider } from './shared/session'
 import { Toasts } from './shared/toasts'
 
 const queryClient = new QueryClient({
   defaultOptions: {
-    // The server is on this computer, so losing the internet is no reason to hold a request back.
+    // Sent even when the browser says it's offline, so a save fails at once rather than waiting to be sent.
     queries: {
       networkMode: 'always',
       // Asking again won't change a "not found" or a refusal.
@@ -30,7 +31,9 @@ createRoot(document.getElementById('root')!).render(
       {/* Address changes apply at once, so a search box kept in the address types normally */}
       <BrowserRouter useTransitions={false}>
         <Toasts>
-          <App />
+          <SessionProvider>
+            <App />
+          </SessionProvider>
         </Toasts>
       </BrowserRouter>
     </QueryClientProvider>

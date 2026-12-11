@@ -1,6 +1,9 @@
+import { join } from 'node:path'
+
 import type { Page } from '@playwright/test'
 
-import { choose, expect, test } from './fixtures'
+import { choose, expect, signIn, test } from './fixtures'
+import { ROOT } from './settings'
 
 const LIGHT = { page: 'rgb(240, 244, 245)', panel: 'rgb(255, 255, 255)' }
 const DARK = { page: 'rgb(4, 35, 46)', panel: 'rgb(0, 0, 0)' }
@@ -10,8 +13,27 @@ const GRID = 'rgb(20, 50, 61)'
 /** The faint 1px line round what floats above the page */
 const EDGE = /rgb\(30, 70, 83\) 0px 0px 0px 1px/
 
-const toDark = (page: Page) => page.getByRole('button', { name: 'Switch to dark mode' })
-const toLight = (page: Page) => page.getByRole('button', { name: 'Switch to light mode' })
+const menuButton = (page: Page) => page.getByRole('button', { name: 'Your menu' })
+const themeChoice = (page: Page, name: string) => page.getByRole('menuitemradio', { name })
+const searchBox = (page: Page) => page.getByRole('combobox', { name: 'Search organizations, contacts and deals' })
+const signInButton = (page: Page) => page.getByRole('button', { name: 'Sign in' })
+
+type Theme = 'Light' | 'Dark' | 'System'
+
+/** Opens the menu, picks a theme and closes the menu again */
+async function chooseTheme(page: Page, theme: Theme) {
+  await menuButton(page).click()
+  await themeChoice(page, theme).click()
+  await expect(themeChoice(page, theme)).toBeChecked()
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('menu')).toBeHidden()
+}
+
+async function signOut(page: Page) {
+  await menuButton(page).click()
+  await page.getByRole('menuitem', { name: 'Sign out' }).click()
+  await expect(signInButton(page)).toBeVisible()
+}
 
 /** The page color, and a panel's */
 async function expectColors(page: Page, colors: typeof LIGHT) {
@@ -104,36 +126,58 @@ function faintText(page: Page) {
   })
 }
 
-test('starts light, and the toggle turns the page and panels dark and back (R3)', async ({ page }) => {
+test('starts light, and the menu turns the page and panels dark and back (R3)', async ({ page }) => {
   await page.goto('/')
   await expectColors(page, LIGHT)
+  await menuButton(page).click()
+  await expect(themeChoice(page, 'Light')).toBeChecked()
+  await page.keyboard.press('Escape')
 
-  await toDark(page).click()
+  await chooseTheme(page, 'Dark')
   await expectColors(page, DARK)
 
-  await toLight(page).click()
+  await chooseTheme(page, 'Light')
   await expectColors(page, LIGHT)
 })
 
-test('the choice is still there after a reload (R3)', async ({ page }) => {
+test('each choice in the menu is still there, and ticked, after a reload (R3)', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' })
   await page.goto('/')
-  await toDark(page).click()
-  await page.reload()
-  await expectColors(page, DARK)
 
-  await toLight(page).click()
-  await page.reload()
-  await expectColors(page, LIGHT)
-  await expect(toDark(page)).toBeVisible()
+  for (const [theme, colors] of [
+    ['Dark', DARK],
+    ['Light', LIGHT],
+    ['System', DARK],
+  ] as const) {
+    await chooseTheme(page, theme)
+    await page.reload()
+    await expectColors(page, colors)
+    await menuButton(page).click()
+    await expect(themeChoice(page, theme)).toBeChecked()
+    await page.keyboard.press('Escape')
+  }
 })
 
-test('every screen has the toggle and stays dark (R1, R3)', async ({ page }) => {
+test('System follows the device, as it is set and as it changes (R3)', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' })
+  await page.goto('/')
+  await expectColors(page, LIGHT) // Light is the default, whatever the device says
+
+  await chooseTheme(page, 'System')
+  await expectColors(page, DARK)
+  await page.emulateMedia({ colorScheme: 'light' })
+  await expectColors(page, LIGHT)
+  await page.emulateMedia({ colorScheme: 'dark' })
+  await expectColors(page, DARK)
+})
+
+test('every screen has the menu and stays dark (R1, R3, R44)', async ({ page }) => {
   const dark = async () => {
-    await expect(toLight(page)).toBeVisible()
+    await expect(menuButton(page)).toHaveCSS('background-color', DARK.panel)
     await expect(page.locator('body')).toHaveCSS('background-color', DARK.page)
   }
   await page.goto('/')
-  await toDark(page).click()
+  await chooseTheme(page, 'Dark')
 
   const sections = page.getByRole('navigation', { name: 'Sections' })
   for (const name of ['Organizations', 'Contacts', 'Deals', 'Pipeline', 'Dashboard']) {
@@ -152,19 +196,84 @@ test('every screen has the toggle and stays dark (R1, R3)', async ({ page }) => 
   await dark()
 })
 
-test('a reload in dark mode is dark before the app runs (R3)', async ({ page, expectedErrors }) => {
-  expectedErrors.push(/Failed to load resource/)
+for (const { theme, device, colors } of [
+  { theme: 'Light', device: 'dark', colors: LIGHT },
+  { theme: 'Dark', device: 'light', colors: DARK },
+  { theme: 'System', device: 'dark', colors: DARK },
+  { theme: 'System', device: 'light', colors: LIGHT },
+] as const) {
+  test(`${theme} on a device set to ${device} is right before the app runs (R3)`, async ({ page, expectedErrors }) => {
+    expectedErrors.push(/Failed to load resource/)
+    await page.emulateMedia({ colorScheme: device })
+    await page.goto('/')
+    await chooseTheme(page, theme)
+
+    // The built app's script
+    await page.route('**/assets/*.js', (route) => route.abort())
+    await page.reload()
+
+    await expect(page.locator('#root')).toBeEmpty()
+    await expect(page.locator('body')).toHaveCSS('background-color', colors.page)
+  })
+}
+
+test('the menu and search results follow the mode, with text at least 4.5:1 (R3, R44, R47)', async ({ page }) => {
   await page.goto('/')
-  await toDark(page).click()
+  await expect(menuButton(page)).toHaveCSS('background-color', LIGHT.panel)
+  await chooseTheme(page, 'Dark')
 
-  await page.route('**/src/main.tsx', (route) => route.abort())
-  await page.reload()
+  await menuButton(page).click()
+  const menu = page.getByRole('menu')
+  await expect(menu).toHaveCSS('background-color', DARK.panel)
+  await expect(menu).toHaveCSS('box-shadow', EDGE)
+  await page.getByRole('menuitem', { name: 'Sign out' }).hover()
+  expect.soft(await faintText(page), 'menu').toEqual([])
+  await page.screenshot({ path: join(ROOT, 'test-results/screenshots/menu-dark.png') })
+  await page.keyboard.press('Escape')
 
-  await expect(page.locator('#root')).toBeEmpty()
-  await expect(page.locator('body')).toHaveCSS('background-color', DARK.page)
+  await searchBox(page).fill('war')
+  await expect(page.getByRole('option')).toHaveCount(3)
+  const results = page.getByRole('listbox').locator('..')
+  await expect(results).toHaveCSS('background-color', DARK.panel)
+  await expect(results).toHaveCSS('box-shadow', EDGE)
+  await page.getByRole('option').last().hover()
+  expect.soft(await faintText(page), 'search results').toEqual([])
+  await page.screenshot({ path: join(ROOT, 'test-results/screenshots/search-dark.png') })
+
+  await searchBox(page).fill('zzz')
+  await expect(page.getByText('No matches for “zzz”.')).toBeVisible()
+  expect.soft(await faintText(page), 'no matches').toEqual([])
 })
 
-test('with storage blocked, it starts light and the toggle still works (R3)', async ({ page }) => {
+test('the sign-in screen follows the theme, and System follows the device there too (R3)', async ({
+  page,
+  expectedErrors,
+}) => {
+  expectedErrors.push(/status of 400/)
+  await page.goto('/')
+  await chooseTheme(page, 'System')
+  await signOut(page)
+  await expectColors(page, LIGHT)
+
+  await page.emulateMedia({ colorScheme: 'dark' })
+  await expectColors(page, DARK)
+  await page.reload()
+  await expect(signInButton(page)).toBeVisible()
+  await expectColors(page, DARK)
+  await page.evaluate(() => document.fonts.ready)
+  expect.soft(await faintText(page), 'sign-in screen').toEqual([])
+  await page.screenshot({ path: join(ROOT, 'test-results/screenshots/sign-in-dark.png') })
+
+  // With a field's error and a refusal showing
+  await signInButton(page).click()
+  await expect(page.getByText('Enter your email.')).toBeVisible()
+  expect.soft(await faintText(page), 'empty fields').toEqual([])
+  await signIn(page, { email: 'ada.fenwick@acme.example', password: 'not-the-password' })
+  await expect(page.getByRole('alert')).toBeVisible()
+  expect.soft(await faintText(page), 'wrong password').toEqual([])
+})
+
+test('with storage blocked, it starts light and the menu still works (R3)', async ({ page }) => {
   await page.addInitScript(() => {
     Object.defineProperty(window, 'localStorage', {
       get() {
@@ -173,16 +282,19 @@ test('with storage blocked, it starts light and the toggle still works (R3)', as
     })
   })
   await page.goto('/')
+  // With no saved sign-in to read, the app asks for one
+  await signIn(page)
+  await expect(menuButton(page)).toBeVisible()
   await expectColors(page, LIGHT)
 
-  await toDark(page).click()
+  await chooseTheme(page, 'Dark')
   await expectColors(page, DARK)
 })
 
 test('dialogs, pickers, chart tooltips and messages follow the mode (R3)', async ({ page, expectedErrors }) => {
   expectedErrors.push(/status of 500/)
   await page.goto('/')
-  await toDark(page).click()
+  await chooseTheme(page, 'Dark')
 
   const revenue = page.getByRole('region', { name: 'Revenue won by month', exact: true })
   await revenue.locator('.recharts-area-dots circle').nth(8).hover()
@@ -217,7 +329,7 @@ test('dialogs, pickers, chart tooltips and messages follow the mode (R3)', async
 
 test('a dragged card has an edge, which sets it apart from the cards under it (R3)', async ({ page }) => {
   await page.goto('/pipeline')
-  await toDark(page).click()
+  await chooseTheme(page, 'Dark')
   const card = page.getByRole('region', { name: 'New', exact: true }).locator('article').first()
 
   await card.focus()
@@ -227,11 +339,11 @@ test('a dragged card has an edge, which sets it apart from the cards under it (R
   await page.keyboard.press('Escape')
 })
 
-test('all text on every screen is at least 4.5:1 in dark mode (R3)', async ({ page }) => {
+test('all text on every screen is at least 4.5:1 in dark mode (R3)', async ({ page, api }) => {
   await page.goto('/')
-  await toDark(page).click()
+  await chooseTheme(page, 'Dark')
   const id = async (kind: string, name: string) => {
-    const records = await (await page.request.get(`/api/${kind}`)).json()
+    const records = await (await api.get(`/api/${kind}`)).json()
     return records.find((record: any) => record.name === name).id
   }
   const screens: [string, string][] = [
@@ -260,7 +372,7 @@ test('text in dialogs, pickers, tooltips and messages is at least 4.5:1 in dark 
 }) => {
   expectedErrors.push(/status of 500/, /status of 409/)
   await page.goto('/')
-  await toDark(page).click()
+  await chooseTheme(page, 'Dark')
 
   const won = page.getByRole('region', { name: 'Deals won by month', exact: true })
   await won.locator('.recharts-bar-rectangle').nth(8).hover()

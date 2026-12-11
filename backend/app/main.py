@@ -1,26 +1,44 @@
 import json
+import logging
+import os
 from contextlib import asynccontextmanager
 from pathlib import Path
-from typing import cast
+from typing import Annotated, cast
 
-from fastapi import FastAPI, Request, Response
+from fastapi import Depends, FastAPI, Header, HTTPException, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
+from fastapi.responses import JSONResponse
+from sqlalchemy.exc import OperationalError
+from sqlalchemy.exc import TimeoutError as PoolTimeout
 
-from app import seed
+from app import auth, seed, settings
 from app.crm import routes as crm
-from app.db import Database, database_path
+from app.crm import rules
+from app.db import Database
 
-# There is no sign-in, so only requests addressed to this computer are answered. Otherwise a
-# website could point its own name here and read the data (DNS rebinding).
-HOSTS = ["localhost", "127.0.0.1"]
+logger = logging.getLogger("uvicorn.error")
+
+BUILT_APP = Path(__file__).resolve().parents[2] / "frontend" / "dist"
+
+
+def _hosts() -> list[str]:
+    """The names the app answers to. Otherwise a website could point its own name here (DNS rebinding)."""
+    render = os.environ.get("RENDER_EXTERNAL_HOSTNAME")  # its onrender.com name, when it runs there
+    return ["localhost", "127.0.0.1", *([render] if render else [])]
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    seed.fill_if_new(app.state.database)
+    app.state.supabase.check_sign_ups_are_off()
+    seed.prepare(app.state.database)
     yield
     app.state.database.close()
+
+
+# async, so that the time zone it sets reaches the route, which runs on another thread
+async def in_senders_time_zone(x_time_zone: Annotated[str | None, Header()] = None) -> None:
+    rules.use_time_zone(x_time_zone)
 
 
 def invalid_input(request: Request, error: Exception) -> Response:
@@ -36,11 +54,43 @@ def invalid_input(request: Request, error: Exception) -> Response:
     return Response(json.dumps({"detail": problems}), 422, media_type="application/json")
 
 
-def create_app(path: Path | None = None) -> FastAPI:
+def database_unreachable(request: Request, error: Exception) -> Response:
+    logger.error("The database can't be reached: %s", error)
+    return JSONResponse({"detail": "Couldn't reach the database. Try again shortly."}, 503)
+
+
+def no_such_address():
+    raise HTTPException(404, "Not found.")
+
+
+def _serve_built_app(app: FastAPI) -> None:
+    """The built frontend, and nothing else from the repo. Its own pages' addresses all get the app."""
+    folder = Path(os.environ.get("FRONTEND_DIST") or BUILT_APP)
+    if (folder / "index.html").is_file():
+        app.frontend("/", directory=folder, fallback="index.html")
+    else:
+        logger.info("No built app in %s, so only the API is served.", folder)
+
+
+def create_app() -> FastAPI:
+    database_url, supabase_url, publishable_key = settings.required(
+        "DATABASE_URL", "SUPABASE_URL", "SUPABASE_PUBLISHABLE_KEY"
+    )
     # No documentation pages: they run scripts from the internet at the same address as the data.
-    app = FastAPI(title="Accountable", lifespan=lifespan, docs_url=None, redoc_url=None)
-    app.state.database = Database(path or database_path())
-    app.add_middleware(TrustedHostMiddleware, allowed_hosts=HOSTS)
+    app = FastAPI(title="Accountable", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
+    app.state.database = Database(database_url)
+    app.state.supabase = auth.Supabase(supabase_url, publishable_key)
+    app.add_middleware(TrustedHostMiddleware, allowed_hosts=_hosts())
     app.add_exception_handler(RequestValidationError, invalid_input)
-    app.include_router(crm.router)
+    app.add_exception_handler(OperationalError, database_unreachable)
+    app.add_exception_handler(PoolTimeout, database_unreachable)
+    app.include_router(crm.router, dependencies=[Depends(auth.signed_in), Depends(in_senders_time_zone)])
+    # Otherwise the built app would be the answer to an address under /api that leads nowhere
+    app.add_api_route(
+        "/api/{address:path}",
+        no_such_address,
+        methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
+        include_in_schema=False,
+    )
+    _serve_built_app(app)
     return app

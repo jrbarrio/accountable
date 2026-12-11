@@ -1,16 +1,21 @@
+import { tmpdir } from 'node:os'
+import path from 'node:path'
+
 import { defineConfig } from '@playwright/test'
 
 import type { Options } from './fixtures'
-import { API_PORT, ROOT, TEST_DB, WEB_PORT } from './settings'
+import { ADA, API_PORT, MARCO, SETTINGS, STAND_IN_PORT } from './settings'
 
 export default defineConfig<Options>({
   testDir: '.',
-  outputDir: '../test-results',
+  // Traces hold the stand-in's tokens, and a killed run leaves them unzipped. Outside the repo, they
+  // can't fail its secrets check.
+  outputDir: path.join(tmpdir(), 'accountable-test-results'),
   // One database, so one test at a time.
   workers: 1,
   reporter: 'list',
   use: {
-    baseURL: `http://localhost:${WEB_PORT}`,
+    baseURL: `http://localhost:${API_PORT}`,
     channel: 'chrome',
     viewport: { width: 1280, height: 720 },
     trace: 'retain-on-failure',
@@ -22,17 +27,22 @@ export default defineConfig<Options>({
   ],
   webServer: [
     {
-      command: 'node start-backend.mjs',
-      url: `http://127.0.0.1:${API_PORT}/openapi.json`,
-      env: { ACCOUNTABLE_DB: TEST_DB, API_PORT },
+      command: 'node supabase-stand-in.mjs',
+      url: `${SETTINGS.SUPABASE_URL}/auth/v1/.well-known/jwks.json`,
+      env: {
+        STAND_IN_PORT,
+        SUPABASE_PUBLISHABLE_KEY: SETTINGS.SUPABASE_PUBLISHABLE_KEY,
+        STAND_IN_ACCOUNTS: JSON.stringify([ADA, MARCO]),
+      },
       reuseExistingServer: false,
     },
     {
-      command: 'npm run dev --workspace frontend',
-      cwd: ROOT,
-      url: `http://localhost:${WEB_PORT}`,
-      env: { API_PORT, WEB_PORT, VITE_CACHE_DIR: 'node_modules/.vite-e2e' },
+      command: 'node start-backend.mjs',
+      url: `http://127.0.0.1:${API_PORT}/`,
+      env: { ...SETTINGS, API_PORT },
       reuseExistingServer: false,
+      // It builds the frontend first
+      timeout: 120_000,
     },
   ],
 })

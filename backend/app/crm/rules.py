@@ -1,7 +1,9 @@
 """The sales rules: stages, what a change of stage does, and the figures worked from deals."""
 
-from datetime import UTC, date, datetime
+from contextvars import ContextVar
+from datetime import UTC, date, datetime, tzinfo
 from typing import TypedDict
+from zoneinfo import ZoneInfo
 
 OPEN_STAGES = ("new", "qualified", "proposal", "negotiation")
 CLOSED_STAGES = ("won", "lost")
@@ -18,9 +20,22 @@ USUAL_PROBABILITY = {
 }
 
 
+# Of the person whose request is being answered
+_time_zone: ContextVar[tzinfo] = ContextVar("time_zone", default=UTC)
+
+
+def use_time_zone(name: str | None) -> None:
+    """From here on, take today as it is in this time zone, or in UTC if there is no such one."""
+    try:
+        zone = ZoneInfo(name) if name else UTC
+    except (KeyError, ValueError, OSError):  # unknown, or not a time zone's name at all
+        zone = UTC
+    _time_zone.set(zone)
+
+
 def today() -> date:
-    """The computer's local date. Everything that needs "today" asks here."""
-    return date.today()
+    """The date where the person asking is. Everything that needs "today" asks here."""
+    return now().astimezone(_time_zone.get()).date()
 
 
 def now() -> datetime:

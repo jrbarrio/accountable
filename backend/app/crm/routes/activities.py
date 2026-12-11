@@ -3,8 +3,9 @@ from datetime import UTC, datetime, timedelta
 from fastapi import APIRouter, HTTPException
 from sqlalchemy import delete, insert, update
 
+from app.auth import PersonDep
 from app.crm import queries, rules, schemas
-from app.crm.tables import activities, contacts, deals
+from app.crm.tables import activities, adding, contacts, deals
 from app.db import DatabaseDep
 
 router = APIRouter(prefix="/activities")
@@ -26,24 +27,24 @@ def _one(connection, activity_id: int) -> dict:
 
 
 @router.post("", response_model=schemas.Activity, status_code=201)
-def log_activity(data: schemas.ActivityIn, database: DatabaseDep):
+def log_activity(data: schemas.ActivityIn, database: DatabaseDep, person: PersonDep):
     with database.write() as connection:
         if data.contact_id is not None:
             queries.get_or_404(connection, contacts, data.contact_id, "Contact")
         elif data.deal_id is not None:
             queries.get_or_404(connection, deals, data.deal_id, "Deal")
-        values = data.model_dump() | {"happened_at": _stored_time(data.happened_at)}
+        values = data.model_dump() | {"happened_at": _stored_time(data.happened_at)} | adding(person)
         result = connection.execute(insert(activities).values(values))
         return _one(connection, result.inserted_primary_key[0])
 
 
 @router.put("/{activity_id}", response_model=schemas.Activity)
-def edit_activity(activity_id: schemas.Id, data: schemas.ActivityUpdate, database: DatabaseDep):
+def edit_activity(activity_id: schemas.Id, data: schemas.ActivityUpdate, database: DatabaseDep, person: PersonDep):
     with database.write() as connection:
         activity = _one(connection, activity_id)
         if activity["type"] == "stage":
             raise HTTPException(409, "Stage entries can't be edited. You can delete them.")
-        values = data.model_dump() | {"happened_at": _stored_time(data.happened_at)}
+        values = data.model_dump() | {"happened_at": _stored_time(data.happened_at), "changed_by": person}
         if data.follow_up_date != activity["follow_up_date"]:
             values["done"] = False  # a new date is a new thing to do
         connection.execute(update(activities).where(activities.c.id == activity_id).values(values))
@@ -51,11 +52,12 @@ def edit_activity(activity_id: schemas.Id, data: schemas.ActivityUpdate, databas
 
 
 @router.put("/{activity_id}/done", response_model=schemas.Activity)
-def mark_done(activity_id: schemas.Id, data: schemas.ActivityDone, database: DatabaseDep):
+def mark_done(activity_id: schemas.Id, data: schemas.ActivityDone, database: DatabaseDep, person: PersonDep):
     with database.write() as connection:
         if _one(connection, activity_id)["follow_up_date"] is None:
             raise HTTPException(422, "This activity has no follow-up.")
-        connection.execute(update(activities).where(activities.c.id == activity_id).values(done=data.done))
+        done = update(activities).where(activities.c.id == activity_id)
+        connection.execute(done.values(done=data.done, changed_by=person))
         return _one(connection, activity_id)
 
 

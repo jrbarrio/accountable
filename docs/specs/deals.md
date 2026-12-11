@@ -65,7 +65,7 @@ In `PUT /api/deals/{id}`, `probability` and `close_date` are optional: left out,
 
 - Deal values are whole dollars. Every deal has a close date.
 - A Won or Lost deal's close date, and the time an activity happened, can't be in the future.
-- Only a close date that is being changed is checked. A saved one is accepted as it is, even if a teammate further east set it and it is still tomorrow for you.
+- A close date is checked when it is changed, and whenever an open deal is closed, so winning with a future date is refused even if it is the saved expected one. Otherwise a saved date is accepted as it is, even if a teammate further east set it and it is still tomorrow for you.
 - A Won or Lost deal whose contact has moved can't be reopened until it has a contact at its organization.
 - An organization or contact added from inside the deal form is kept even if the deal is cancelled.
 - Expected revenue is rounded to whole dollars for each deal, then added up, so totals always agree.

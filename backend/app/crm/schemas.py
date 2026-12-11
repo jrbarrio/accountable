@@ -3,7 +3,16 @@
 from datetime import UTC, date, datetime
 from typing import Annotated, Literal
 
-from pydantic import AfterValidator, AwareDatetime, BaseModel, ConfigDict, Field, model_validator
+from pydantic import (
+    AfterValidator,
+    AwareDatetime,
+    BaseModel,
+    ConfigDict,
+    Field,
+    StringConstraints,
+    field_validator,
+    model_validator,
+)
 
 Stage = Literal["new", "qualified", "proposal", "negotiation", "won", "lost"]
 Status = Literal["lead", "qualified", "customer"]
@@ -24,8 +33,23 @@ Moment = Annotated[AwareDatetime, Field(ge=datetime(1900, 1, 1, tzinfo=UTC))]
 UtcDateTime = Annotated[datetime, AfterValidator(lambda d: d if d.tzinfo else d.replace(tzinfo=UTC))]
 
 
+def _no_nul(value):
+    """Refuses text with a NUL character, which Postgres can't hold."""
+    if isinstance(value, str) and "\0" in value:
+        raise ValueError("Text can't contain a NUL character.")
+    return value
+
+
+# What is typed in the top bar's search box
+SearchText = Annotated[
+    str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200), AfterValidator(_no_nul)
+]
+
+
 class Input(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True, extra="forbid")
+
+    _text_can_be_stored = field_validator("*")(_no_nul)
 
 
 class OrganizationIn(Input):
@@ -90,7 +114,14 @@ class ActivityDone(Input):
     done: bool
 
 
-class Organization(BaseModel):
+class Recorded(BaseModel):
+    """Who added a record and who last changed it, as email addresses. Neither is set on sample data."""
+
+    added_by: str | None
+    changed_by: str | None
+
+
+class Organization(Recorded):
     id: int
     name: str
     website: str
@@ -104,7 +135,7 @@ class OrganizationRow(Organization):
     open_value: int
 
 
-class Contact(BaseModel):
+class Contact(Recorded):
     id: int
     organization_id: int
     organization_name: str
@@ -115,7 +146,7 @@ class Contact(BaseModel):
     status: Status
 
 
-class Deal(BaseModel):
+class Deal(Recorded):
     id: int
     name: str
     organization_id: int
@@ -134,7 +165,7 @@ class Deal(BaseModel):
     position: int
 
 
-class Activity(BaseModel):
+class Activity(Recorded):
     id: int
     contact_id: int | None
     contact_name: str | None
@@ -194,3 +225,33 @@ class Dashboard(BaseModel):
     funnel: list[FunnelStage]
     recent: list[Activity]
     follow_ups: list[Activity]
+
+
+class OrganizationMatch(BaseModel):
+    id: int
+    name: str
+    industry: str
+
+
+class ContactMatch(BaseModel):
+    id: int
+    name: str
+    organization_name: str
+
+
+class DealMatch(BaseModel):
+    id: int
+    name: str
+    organization_name: str
+    stage: Stage
+
+
+class Matches[Match](BaseModel):
+    total: int  # how many there are, which may be more than are listed
+    matches: list[Match]
+
+
+class SearchResults(BaseModel):
+    organizations: Matches[OrganizationMatch]
+    contacts: Matches[ContactMatch]
+    deals: Matches[DealMatch]

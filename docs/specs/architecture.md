@@ -12,6 +12,7 @@ render.yaml               the Render service
 backend/
   app/
     main.py               builds the app, adds each area's routes, serves the built frontend
+    settings.py           reads the settings from the environment and .env
     db.py                 connection, shared table registry, backup
     auth.py               checks the token, and says who is asking
     seed.py               fills a new database, and npm run seed
@@ -57,7 +58,7 @@ All rules live in the backend and each save runs in one transaction. Saves happe
 
 ## API errors
 
-Errors: 401 without a valid sign-in, 404 for a missing record, 422 for invalid input, 409 when a rule blocks the change (linked records, a contact's organization, reopening a deal whose contact has moved, editing a stage entry), and 503 when the database or Supabase can't be reached. A 409 or a 503 carries a plain sentence that the app shows as it is. Text that Postgres can't hold (a NUL character) is invalid input.
+Errors: 401 without a valid sign-in, 404 for a missing record, 422 for invalid input, 409 when a rule blocks the change (linked records, a contact's organization, reopening a deal whose contact has moved, editing a stage entry), and 503 when the database or Supabase can't be reached. A 409 or a 503 carries a plain sentence, which the app shows as it is when it refuses a save. A page that fails to load says "Couldn't load …" instead ([records.md](records.md)). Text that Postgres can't hold (a NUL character) is invalid input.
 
 ## Backend
 

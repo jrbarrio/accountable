@@ -149,7 +149,7 @@ export function DataTable<T extends { id: number }>(props: Props<T>) {
 
   const [one, many] = noun
   let message = ''
-  if (failed) message = `Couldn't load ${many}. Check that Accountable is still running, then reload.`
+  if (failed) message = `Couldn't load ${many}. Check your connection, then reload.`
   else if (!rows) message = 'Loading…'
   else if (rows.length === 0) message = `No ${many} yet. Add your first ${one}.`
   else if (visible?.length === 0) message = `No ${many} match your search.`

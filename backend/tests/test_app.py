@@ -1,8 +1,13 @@
 """What holds for the whole API, whichever record is asked for."""
 
 import pytest
+from app.db import Database
+from app.main import create_app
+from fastapi.testclient import TestClient
+from sqlalchemy.exc import OperationalError
 
 TOO_BIG = 10**20  # more than SQLite's integers hold
+UNREACHABLE = "postgresql://postgres.ref:secret@127.0.0.1:1/postgres"  # nothing listens on port 1
 
 ORGANIZATION = {"name": "x"}
 CONTACT = {"name": "x", "status": "lead", "organization_id": 1}
@@ -33,7 +38,53 @@ def test_the_api_refuses_any_other_host_name(client, host):
     assert client.get("/api/organizations").json() == []
 
 
-@pytest.mark.parametrize("page", ["/docs", "/redoc"])
+def test_on_render_the_api_answers_to_its_onrender_name_too(token, monkeypatch):
+    """R49"""
+    monkeypatch.setenv("RENDER_EXTERNAL_HOSTNAME", "accountable-x1.onrender.com")
+    headers = {"Authorization": f"Bearer {token()}"}
+    with TestClient(create_app(), base_url="https://accountable-x1.onrender.com", headers=headers) as client:
+        assert client.get("/api/organizations").status_code == 200
+        assert client.get("/api/organizations", headers={"host": "localhost"}).status_code == 200
+        assert client.get("/api/organizations", headers={"host": "someone-else.onrender.com"}).status_code == 400
+
+
+@pytest.mark.parametrize(
+    "method, path, body", [("GET", "/api/dashboard", None), ("POST", "/api/organizations", ORGANIZATION)]
+)
+def test_an_unreachable_database_is_said_to_be_unreachable(client, method, path, body):
+    client.app.state.database = Database(UNREACHABLE)
+    response = client.request(method, path, json=body)
+    assert (response.status_code, response.json()) == (
+        503,
+        {"detail": "Couldn't reach the database. Try again shortly."},
+    )
+
+
+def test_the_app_stops_when_the_database_cannot_be_reached_at_the_start(monkeypatch):
+    monkeypatch.setenv("DATABASE_URL", UNREACHABLE)
+    with pytest.raises(OperationalError), TestClient(create_app()):
+        pass
+
+
+NUL = "a\x00b"
+
+
+@pytest.mark.parametrize(
+    "method, path, body",
+    [
+        ("POST", "/api/organizations", {"name": NUL}),
+        ("PUT", "/api/organizations/1", {"name": "x", "notes": NUL}),
+        ("POST", "/api/contacts", CONTACT | {"email": NUL}),
+        ("POST", "/api/deals", DEAL | {"name": NUL}),
+        ("POST", "/api/activities", ACTIVITY | {"contact_id": 1, "description": NUL}),
+    ],
+)
+def test_text_that_postgres_cannot_hold_is_invalid_input(client, records, method, path, body):
+    records.contact(records.organization())
+    assert client.request(method, path, json=body).status_code == 422
+
+
+@pytest.mark.parametrize("page", ["/docs", "/redoc", "/openapi.json"])
 def test_there_are_no_documentation_pages(client, page):
     """They would run scripts from the internet at the same address as the data."""
     assert client.get(page).status_code == 404

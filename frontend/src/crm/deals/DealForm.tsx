@@ -211,9 +211,10 @@ export function DealForm({ deal, initial, onClose }: Props) {
                 {...register('close_date', {
                   validate: (v) => {
                     if (!v) return 'Choose a date.'
-                    return (
-                      yearError(v) ?? (isOpen(getValues('stage')) || v <= now || "This date can't be in the future.")
-                    )
+                    // A teammate further east may have saved a date that is still tomorrow here
+                    const asSaved = deal && !isOpen(deal.stage) && v === deal.close_date
+                    const allowed = isOpen(getValues('stage')) || asSaved || v <= now
+                    return yearError(v) ?? (allowed || "This date can't be in the future.")
                   },
                 })}
               />

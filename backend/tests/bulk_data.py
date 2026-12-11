@@ -1,6 +1,6 @@
 """Tops a test database up to 500 contacts and 500 deals, for the speed test (R6).
 
-ACCOUNTABLE_DB=path/to/test.db uv run --offline backend/tests/bulk_data.py
+DATABASE_URL=sqlite:///path/to/test.db uv run --offline backend/tests/bulk_data.py
 """
 
 import os
@@ -10,7 +10,7 @@ from datetime import timedelta
 
 from app.crm import rules
 from app.crm.tables import contacts, deals, organizations
-from app.db import Database, database_path
+from app.db import Database
 from sqlalchemy import func, insert, select, update
 
 TOTAL = 500
@@ -66,9 +66,11 @@ def top_up(connection) -> None:
 
 
 def main() -> None:
-    if not os.environ.get("ACCOUNTABLE_DB"):
-        sys.exit("Set ACCOUNTABLE_DB to a test database. This is never for your own data.")
-    database = Database(database_path())
+    # From the environment alone, so never the team's database that the settings file names
+    url = os.environ.get("DATABASE_URL", "")
+    if not url.startswith("sqlite:///"):
+        sys.exit("Set DATABASE_URL to a SQLite test database. This is never for your own data.")
+    database = Database(url)
     with database.write() as connection:
         top_up(connection)
     database.close()

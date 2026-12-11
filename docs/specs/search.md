@@ -28,6 +28,7 @@ Part of [the spec](../spec.md). The search box in each table is separate, and is
 - Each group shows up to 5, in name order, then "3 more" or however many are left. Type more to narrow them.
 - Under each name: an organization's industry, a contact's organization, a deal's organization and stage.
 - The first result is highlighted. The arrow keys move, and Enter or a click opens the record's page, clears the box and closes the list. Escape or a click elsewhere closes it.
+- Enter with no result to open, as while it still says "Searching…", closes the list and keeps the text. Clicking the box shows the results again.
 - While waiting: "Searching…". No match: "No matches for “zzz”." Failure: "Couldn't search. Check your connection, then try again."
 - A late reply to earlier typing never replaces newer results.
 

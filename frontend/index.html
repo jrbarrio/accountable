@@ -9,11 +9,18 @@
     />
     <title>Accountable</title>
     <script>
-      // Applies the saved mode before anything is drawn, so a reload in dark mode doesn't flash light
-      try {
-        if (localStorage.getItem('accountable-mode') === 'dark') document.documentElement.dataset.mode = 'dark'
-      } catch {
-        // Storage is blocked, so the app starts light
+      // Applies the saved theme before anything is drawn, so a reload in dark mode doesn't flash light.
+      // shared/theme.ts takes over once the app has loaded.
+      {
+        let theme = 'light'
+        try {
+          theme = localStorage.getItem('accountable-mode') || theme
+        } catch {
+          // Storage is blocked, so the app starts light
+        }
+        const dark = theme === 'dark' || (theme === 'system' && matchMedia('(prefers-color-scheme: dark)').matches)
+        document.documentElement.dataset.theme = theme
+        document.documentElement.dataset.mode = dark ? 'dark' : 'light'
       }
     </script>
     <!-- Linked here, not imported by the app, so the page has its color before the app's script runs -->

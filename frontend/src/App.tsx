@@ -9,8 +9,11 @@ import { Deals } from './crm/deals/Deals'
 import { Organization } from './crm/organizations/Organization'
 import { Organizations } from './crm/organizations/Organizations'
 import { Pipeline } from './crm/pipeline/Pipeline'
-import { ModeToggle } from './shared/ModeToggle'
+import { SearchBox } from './crm/search/SearchBox'
 import { NotFound } from './shared/NotFound'
+import { useSession } from './shared/session'
+import { SignIn } from './shared/SignIn'
+import { UserMenu } from './shared/UserMenu'
 
 const SECTIONS = [
   ['/', 'Dashboard'],
@@ -21,7 +24,20 @@ const SECTIONS = [
 ]
 
 export default function App() {
+  const { status, ended } = useSession()
   const { pathname } = useLocation()
+
+  if (status === 'loading') return <p className={`muted ${styles.notice}`}>Loading…</p>
+  if (status === 'unreachable') {
+    return (
+      <p role="alert" className={styles.notice}>
+        Couldn't reach Accountable. Check your connection, then reload.
+      </p>
+    )
+  }
+  // The address stays, so signing in lands on the page that was asked for
+  if (status === 'signed-out') return <SignIn ended={ended} />
+
   return (
     <>
       <header className={styles.top}>
@@ -33,7 +49,10 @@ export default function App() {
             </NavLink>
           ))}
         </nav>
-        <ModeToggle className={styles.mode} />
+        <div className={styles.tools}>
+          <SearchBox />
+          <UserMenu />
+        </div>
       </header>
       {/* Keyed by address, so one record's open dialogs never carry over to the next */}
       <main className={styles.main} key={pathname}>

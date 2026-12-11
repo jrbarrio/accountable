@@ -7,7 +7,7 @@ import { ContactForm } from '../contacts/ContactForm'
 import { DealForm } from '../deals/DealForm'
 import { DealList } from '../deals/DealList'
 import { DeleteRecord } from '../DeleteRecord'
-import { Details, RecordHeader, recordStyles, RecordState, Section } from '../Record'
+import { authorship, Details, RecordHeader, recordStyles, RecordState, Section } from '../Record'
 import { StatusBadge } from '../StageBadge'
 import { OrganizationForm } from './OrganizationForm'
 
@@ -44,6 +44,7 @@ export function Organization() {
               ],
               ['Industry', data.industry],
               ['Notes', data.notes],
+              ...authorship(data),
             ]}
           />
         </Section>

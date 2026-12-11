@@ -39,11 +39,13 @@ Part of [the spec](../spec.md). The Supabase project is set up as in [setup.md](
 - The browser keeps the sign-in and renews it until the person signs out, so it survives a restart. If the browser blocks storage, it lasts until a reload.
 - Signing out signs out this browser, all its tabs, and clears the data they had loaded. It works even if Supabase can't be reached.
 - If the sign-in can't be renewed, or the API refuses it, the sign-in screen returns with "Your sign-in has ended. Sign in again." Anything typed in an open form is lost.
+- Losing the connection doesn't end a sign-in. If a saved one can't be renewed as the app opens because Supabase can't be reached, the app says "Couldn't reach Accountable. Check your connection, then reload." in place of the sign-in screen, and keeps the sign-in. "Loading…" shows for about half a minute first, while Supabase's client retries.
 
 ## The menu
 
-- The button is at the far right of the top bar: a white circle (black in dark mode) with the person's initials, labelled "Your menu".
+- The button is at the far right of the top bar: a white circle (black in dark mode) with the person's initials, labelled "Your menu". It has a thin grey ring while hovered or while the menu is open.
 - The menu shows the name and email address, then "Theme" with Light, Dark and System, the current one ticked, then "Sign out".
+- Choosing a theme applies it at once, moves the tick and leaves the menu open. Escape or a click elsewhere closes it.
 
 ## Names
 
@@ -63,19 +65,21 @@ Part of [the spec](../spec.md). The Supabase project is set up as in [setup.md](
 
 - Every `/api` route needs the person's Supabase access token, in `Authorization: Bearer`.
 - The backend checks the token's signature against the project's published keys, and that it comes from this project, hasn't expired and belongs to a signed-in person with an email address. Anything else gets 401, and so does the publishable key on its own.
-- The keys are fetched from Supabase and kept. If they can't be fetched, the API answers 503: "Couldn't check your sign-in. Try again shortly."
+- The signature may be ES256 or RS256, whichever the project's keys make, and 30 seconds is allowed for the two clocks to differ.
+- The keys are fetched from Supabase and kept for 10 minutes. If they can't be fetched, the API answers 503: "Couldn't check your sign-in. Try again shortly."
 - The browser is given only the project's address and publishable key. Accountable never uses the secret key.
 
 ## Choices beyond the requirements
 
 - Record pages show who last changed a record as well as who added it.
 - Signing out leaves the person's other browsers signed in.
-- The app won't start while the Supabase project lets anyone sign up. If Supabase can't be reached to ask, the app starts, and asks again next time.
+- The app won't start while the Supabase project lets anyone sign up. If Supabase can't be asked, because it can't be reached or refuses the publishable key, the app logs a warning and starts, and asks again next time.
 
 ## Known limitations
 
 - **Removing someone isn't immediate.** The backend checks tokens without asking Supabase, so a removed person can still get in until their token expires, up to an hour with Supabase's usual settings.
 - **Passwords can't be changed in Accountable.** Whoever adds a person sets their password.
+- **A longer Supabase outage stops everyone.** Supabase says not to keep its signing keys for over 10 minutes, so after that even people already signed in are told their sign-in can't be checked.
 - **Everyone can do everything,** including deleting any record.
 - **Names are only as good as the email address.** `jsmith@` shows as Jsmith.
 - **A sign-in has no time limit.** A browser left signed in stays that way.

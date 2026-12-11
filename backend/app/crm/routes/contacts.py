@@ -1,8 +1,9 @@
 from fastapi import APIRouter, HTTPException
 from sqlalchemy import delete, insert, or_, select, update
 
+from app.auth import PersonDep
 from app.crm import queries, rules, schemas
-from app.crm.tables import activities, contacts, deals, organizations
+from app.crm.tables import activities, adding, contacts, deals, organizations
 from app.db import DatabaseDep
 
 router = APIRouter(prefix="/contacts")
@@ -34,10 +35,10 @@ def list_contacts(database: DatabaseDep):
 
 
 @router.post("", response_model=schemas.Contact, status_code=201)
-def add_contact(data: schemas.ContactIn, database: DatabaseDep):
+def add_contact(data: schemas.ContactIn, database: DatabaseDep, person: PersonDep):
     with database.write() as connection:
         queries.get_or_404(connection, organizations, data.organization_id, "Organization")
-        result = connection.execute(insert(contacts).values(data.model_dump()))
+        result = connection.execute(insert(contacts).values(data.model_dump() | adding(person)))
         return _one(connection, result.inserted_primary_key[0])
 
 
@@ -62,7 +63,7 @@ def get_contact(contact_id: schemas.Id, database: DatabaseDep):
 
 
 @router.put("/{contact_id}", response_model=schemas.Contact)
-def edit_contact(contact_id: schemas.Id, data: schemas.ContactIn, database: DatabaseDep):
+def edit_contact(contact_id: schemas.Id, data: schemas.ContactIn, database: DatabaseDep, person: PersonDep):
     with database.write() as connection:
         contact = _one(connection, contact_id)
         queries.get_or_404(connection, organizations, data.organization_id, "Organization")
@@ -80,7 +81,8 @@ def edit_contact(contact_id: schemas.Id, data: schemas.ContactIn, database: Data
                     f"{contact['name']} is the main contact on {open_deals} open {noun}. "
                     f"Give {those} another contact first.",
                 )
-        connection.execute(update(contacts).where(contacts.c.id == contact_id).values(data.model_dump()))
+        values = data.model_dump() | {"changed_by": person}
+        connection.execute(update(contacts).where(contacts.c.id == contact_id).values(values))
         return _one(connection, contact_id)
 
 

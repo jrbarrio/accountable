@@ -29,6 +29,8 @@ const deal = (id: number, stage: Stage, value: number, probability: number): Dea
   previous_close_date: null,
   is_late: false,
   position: 0,
+  added_by: null,
+  changed_by: null,
 })
 
 const BOARD = [

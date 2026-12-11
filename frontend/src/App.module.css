@@ -33,8 +33,16 @@
   color: var(--on-ink);
 }
 
-.mode {
+.tools {
+  display: flex;
+  align-items: center;
+  gap: 16px;
   margin-left: auto;
+}
+
+.notice {
+  padding: 24px;
+  text-align: center;
 }
 
 .main {

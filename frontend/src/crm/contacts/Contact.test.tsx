@@ -46,6 +46,26 @@ describe('a contact’s page (R16)', () => {
     expect(within(section('Timeline')).getByText('Talked through the quote')).toBeInTheDocument()
   })
 
+  test('says who added the contact, changed them and added each entry (R45)', async () => {
+    fakeApi({
+      'GET /contacts/1': detail({
+        added_by: 'sam.lee@acme.example',
+        changed_by: 'ann.cole@acme.example',
+        activities: [activity({ added_by: 'mary-jane.smith@acme.example' }), FOLLOW_UP],
+      }),
+    })
+    renderApp('/contacts/1')
+
+    const details = await screen.findByRole('region', { name: 'Details' })
+    const rows = within(details)
+      .getAllByRole('term')
+      .map((term) => term.parentElement!.textContent)
+    expect(rows.slice(-2)).toEqual(['Added bySam Lee', 'Last changed byAnn Cole'])
+    const [first, second] = within(section('Timeline')).getAllByRole('listitem')
+    expect(first).toHaveTextContent('Mary-Jane Smith')
+    expect(second).toHaveTextContent('Sample data')
+  })
+
   test('with no job title, the subtitle is just the organization', async () => {
     fakeApi({ 'GET /contacts/1': detail({ job_title: '' }) })
     renderApp('/contacts/1')

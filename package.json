@@ -10,6 +10,9 @@
   "scripts": {
     "postinstall": "uv sync",
     "dev": "concurrently --kill-others --names api,web \"uv run --offline uvicorn app.main:create_app --factory --reload --reload-dir backend --port 8000\" \"npm run dev --workspace frontend\"",
+    "dev:test": "node e2e/dev-test.mjs",
+    "build": "npm run build --workspace frontend",
+    "start": "uv run --offline uvicorn app.main:create_app --factory --port 8000",
     "seed": "uv run --offline -m app.seed",
     "test": "concurrently --raw --max-processes 1 npm:test:backend npm:test:frontend npm:test:e2e",
     "test:backend": "uv run pytest --cov --cov-report=term-missing:skip-covered",

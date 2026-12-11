@@ -1,6 +1,6 @@
 import { describe, expect, test, vi } from 'vitest'
 
-import { fakeApi, refusal } from '../test-utils'
+import { auth, fakeApi, lostConnection, refusal, signedOut, TOKEN } from '../test-utils'
 import { api, ApiError } from './client'
 
 describe('talking to the backend', () => {
@@ -9,18 +9,33 @@ describe('talking to the backend', () => {
     expect(await api('/things')).toEqual([{ id: 1 }])
   })
 
-  test('sends a body as JSON, and nothing for a plain request', async () => {
+  test('sends the sign-in and the time zone with every request, and a body as JSON', async () => {
     const fetch = vi.fn(async () => Response.json({ id: 2 }))
     vi.stubGlobal('fetch', fetch)
+    const sent = { Authorization: `Bearer ${TOKEN}`, 'X-Time-Zone': 'America/Los_Angeles' }
 
     await api('/things')
     await api('/things', 'POST', { name: 'x' })
 
-    expect(fetch).toHaveBeenNthCalledWith(1, '/api/things', { method: 'GET', headers: undefined, body: undefined })
+    expect(fetch).toHaveBeenNthCalledWith(1, '/api/things', { method: 'GET', headers: sent, body: undefined })
     expect(fetch).toHaveBeenNthCalledWith(2, '/api/things', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { ...sent, 'Content-Type': 'application/json' },
       body: '{"name":"x"}',
+    })
+  })
+
+  test('with nobody signed in, no sign-in is sent', async () => {
+    signedOut()
+    const fetch = vi.fn(async () => Response.json([]))
+    vi.stubGlobal('fetch', fetch)
+
+    await api('/things')
+
+    expect(fetch).toHaveBeenCalledWith('/api/things', {
+      method: 'GET',
+      headers: { 'X-Time-Zone': 'America/Los_Angeles' },
+      body: undefined,
     })
   })
 
@@ -54,13 +69,28 @@ describe('when it goes wrong', () => {
     expect(await failure('/a')).toMatchObject({ status: 500, message: 'Something went wrong. Try again.' })
   })
 
-  test('when it cannot be reached, says to check that it is running', async () => {
+  const UNREACHABLE = "Couldn't reach Accountable. Check your connection, then try again."
+
+  test('when it cannot be reached, says to check the connection', async () => {
     vi.stubGlobal('fetch', async () => {
       throw new TypeError('Failed to fetch')
     })
-    expect(await failure('/a')).toMatchObject({
-      status: 0,
-      message: expect.stringContaining("Couldn't reach Accountable"),
-    })
+    expect(await failure('/a')).toMatchObject({ status: 0, message: UNREACHABLE })
+  })
+
+  test('a refused sign-in is ended, in this browser only', async () => {
+    fakeApi({ 'GET /a': refusal(401, 'Sign in to continue.') })
+    expect(await failure('/a')).toMatchObject({ status: 401 })
+    expect(auth.signOut).toHaveBeenCalledWith({ scope: 'local' })
+  })
+
+  test('a sign-in that cannot be renewed for want of a connection is kept, and nothing is sent', async () => {
+    auth.getSession.mockResolvedValue({ data: { session: null }, error: lostConnection() })
+    const { calls } = fakeApi({})
+
+    expect(await failure('/a')).toMatchObject({ status: 0, message: UNREACHABLE })
+
+    expect(calls).toEqual([])
+    expect(auth.signOut).not.toHaveBeenCalled()
   })
 })

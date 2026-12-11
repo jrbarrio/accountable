@@ -1,33 +1,125 @@
+import json
+import os
+import threading
+import time
 from datetime import UTC, date, datetime
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
+import jwt
 import pytest
+from app import seed, settings
 from app.crm import rules
-from app.db import Database, database_path, metadata
+from app.db import Database
 from app.main import create_app
+from cryptography.hazmat.primitives.asymmetric import ec
 from fastapi.testclient import TestClient
+from jwt.algorithms import ECAlgorithm
 
 # Fixed, so late deals, follow-ups and months don't depend on when the tests run.
 TODAY = date(2026, 12, 8)
 NOW = datetime(2026, 12, 8, 12, 0, tzinfo=UTC)
 
+PERSON = "jane.okafor@acme.example"
+PUBLISHABLE_KEY = "sb_publishable_test"
+KEY_ID = "test-key"
+SIGNING_KEY = ec.generate_private_key(ec.SECP256R1())
+PUBLISHED_KEY = ECAlgorithm.to_jwk(SIGNING_KEY.public_key(), as_dict=True) | {"kid": KEY_ID, "alg": "ES256"}
+
+
+class StandIn(ThreadingHTTPServer):
+    """Plays Supabase Auth: answers each path in `replies` with its JSON, and 404 to any other."""
+
+    replies: dict[str, object]
+
+    def __init__(self):
+        class Handler(BaseHTTPRequestHandler):
+            def do_GET(handler):
+                reply = self.replies.get(handler.path)
+                body = reply.encode() if isinstance(reply, str) else json.dumps(reply).encode()
+                handler.send_response(404 if reply is None else 200)
+                handler.send_header("Content-Length", str(len(body)))
+                handler.end_headers()
+                handler.wfile.write(body)
+
+            def log_message(handler, format, *args):
+                pass
+
+        super().__init__(("127.0.0.1", 0), Handler)
+        self.url = f"http://127.0.0.1:{self.server_address[1]}"
+
+
+@pytest.fixture(scope="session")
+def stand_in():
+    server = StandIn()
+    threading.Thread(target=server.serve_forever, kwargs={"poll_interval": 0.01}, daemon=True).start()
+    yield server
+    server.shutdown()
+    server.server_close()
+
+
+@pytest.fixture
+def supabase(stand_in):
+    """The stand-in, set up as a Supabase project should be."""
+    stand_in.replies = {
+        "/auth/v1/.well-known/jwks.json": {"keys": [PUBLISHED_KEY]},
+        "/auth/v1/settings": {"disable_signup": True},
+    }
+    return stand_in
+
 
 @pytest.fixture(autouse=True)
-def isolate(tmp_path, monkeypatch):
-    # Never the real database, whatever a test forgets.
-    monkeypatch.setenv("ACCOUNTABLE_DB", str(tmp_path / "accountable.db"))
-    monkeypatch.setattr(rules, "today", lambda: TODAY)
+def isolate(tmp_path, monkeypatch, supabase):
+    # Never the real database, project or .env, whatever a test forgets.
+    monkeypatch.setattr(settings, "ENV_FILE", tmp_path / ".env")
+    monkeypatch.setenv("DATABASE_URL", f"sqlite:///{tmp_path / 'accountable.db'}")
+    monkeypatch.setenv("SUPABASE_URL", supabase.url)
+    monkeypatch.setenv("SUPABASE_PUBLISHABLE_KEY", PUBLISHABLE_KEY)
+    monkeypatch.setenv("FRONTEND_DIST", str(tmp_path / "dist"))
+    monkeypatch.setenv("NO_PROXY", "127.0.0.1")
+    monkeypatch.delenv("RENDER_EXTERNAL_HOSTNAME", raising=False)
     monkeypatch.setattr(rules, "now", lambda: NOW)
 
 
 @pytest.fixture
-def client():
-    """The API over a database with tables and no records."""
-    database = Database(database_path())
+def token(supabase):
+    """Makes an access token as Supabase would. A claim set to None is left out."""
+
+    def make(email: str | None = PERSON, *, key=SIGNING_KEY, key_id=KEY_ID, **claims) -> str:
+        payload = {
+            "iss": f"{supabase.url}/auth/v1",
+            "aud": "authenticated",
+            "role": "authenticated",
+            "sub": "0b6f6e0a-5d4c-4f0e-9a39-2f0d1c7b9a10",
+            "email": email,
+            "is_anonymous": False,
+            "exp": int(time.time()) + 3600,
+        } | claims
+        payload = {name: value for name, value in payload.items() if value is not None}
+        return jwt.encode(payload, key, algorithm="ES256", headers={"kid": key_id})
+
+    return make
+
+
+@pytest.fixture
+def client(token):
+    """The API over a database with tables and no records, as a signed-in person."""
+    database = Database(os.environ["DATABASE_URL"])
     with database.write() as connection:
-        metadata.create_all(connection)
+        seed.migrate(connection)
     database.close()
-    with TestClient(create_app(), base_url="http://localhost") as client:
+    headers = {"Authorization": f"Bearer {token()}"}
+    with TestClient(create_app(), base_url="http://localhost", headers=headers) as client:
         yield client
+
+
+@pytest.fixture
+def sign_in_as(client, token):
+    """From here on, the client's requests come from this person."""
+
+    def sign_in(email: str) -> None:
+        client.headers["Authorization"] = f"Bearer {token(email)}"
+
+    return sign_in
 
 
 class Records:

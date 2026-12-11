@@ -4,6 +4,7 @@ import { Link } from 'react-router'
 
 import { formatDate, formatDateTime } from '../../shared/format'
 import { Modal } from '../../shared/Modal'
+import { recordedBy } from '../../shared/people'
 import type { Activity } from '../types'
 import styles from './Activities.module.css'
 import { ActivityForm } from './ActivityForm'
@@ -48,6 +49,8 @@ export function Timeline({ activities, showDeal }: Props) {
                       on <Link to={`/deals/${activity.deal_id}`}>{activity.deal_name}</Link>
                     </>
                   )}
+                  {' · '}
+                  {recordedBy(activity.added_by)}
                 </p>
                 {activity.follow_up_date && (
                   <div className={styles.due}>

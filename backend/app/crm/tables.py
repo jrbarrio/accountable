@@ -1,4 +1,5 @@
 from sqlalchemy import (
+    BigInteger,
     Boolean,
     CheckConstraint,
     Column,
@@ -18,10 +19,27 @@ from app.db import metadata
 
 ACTIVITY_TYPES = ("note", "call", "email", "stage")
 
+# 64 bits, as the ids the API accepts are. SQLite numbers rows itself only in an INTEGER column.
+BIG = BigInteger().with_variant(Integer, "sqlite")
+
 
 def _table(name: str, *columns) -> Table:
     # sqlite_autoincrement: a deleted record's id, and so its address, is never given to another.
-    return Table(name, metadata, Column("id", Integer, primary_key=True), *columns, sqlite_autoincrement=True)
+    return Table(
+        name,
+        metadata,
+        Column("id", BIG, primary_key=True),
+        *columns,
+        # Email addresses, empty for the sample data
+        Column("added_by", String),
+        Column("changed_by", String),
+        sqlite_autoincrement=True,
+    )
+
+
+def adding(person: str) -> dict[str, str]:
+    """Who added a new record, who is also the last to have changed it."""
+    return {"added_by": person, "changed_by": person}
 
 
 def _text(name: str) -> Column:
@@ -38,7 +56,7 @@ organizations = _table(
 
 contacts = _table(
     "contacts",
-    Column("organization_id", ForeignKey("organizations.id"), nullable=False, index=True),
+    Column("organization_id", BIG, ForeignKey("organizations.id"), nullable=False, index=True),
     Column("name", String, nullable=False),
     _text("email"),
     _text("phone"),
@@ -49,11 +67,11 @@ contacts.append_constraint(CheckConstraint(contacts.c.status.in_(STATUSES), name
 
 deals = _table(
     "deals",
-    Column("organization_id", ForeignKey("organizations.id"), nullable=False, index=True),
-    Column("contact_id", ForeignKey("contacts.id"), nullable=False, index=True),
+    Column("organization_id", BIG, ForeignKey("organizations.id"), nullable=False, index=True),
+    Column("contact_id", BIG, ForeignKey("contacts.id"), nullable=False, index=True),
     Column("name", String, nullable=False),
     Column("stage", String, nullable=False),
-    Column("value", Integer, nullable=False),
+    Column("value", BigInteger, nullable=False),
     Column("probability", Integer, nullable=False),
     Column("close_date", Date, nullable=False),
     Column("previous_close_date", Date),
@@ -67,8 +85,8 @@ deals.append_constraint(CheckConstraint(and_(deals.c.probability >= 0, deals.c.p
 
 activities = _table(
     "activities",
-    Column("contact_id", ForeignKey("contacts.id"), index=True),
-    Column("deal_id", ForeignKey("deals.id"), index=True),
+    Column("contact_id", BIG, ForeignKey("contacts.id"), index=True),
+    Column("deal_id", BIG, ForeignKey("deals.id"), index=True),
     Column("type", String, nullable=False),
     Column("description", Text, nullable=False),
     Column("happened_at", DateTime, nullable=False, index=True),  # UTC

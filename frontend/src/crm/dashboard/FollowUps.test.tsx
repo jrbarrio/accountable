@@ -20,6 +20,8 @@ const followUp = (status: Activity['follow_up_status'], about: Partial<Activity>
   follow_up_date: '2026-12-08',
   follow_up_status: status,
   done: false,
+  added_by: null,
+  changed_by: null,
   ...about,
 })
 

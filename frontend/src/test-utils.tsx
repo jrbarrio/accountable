@@ -7,7 +7,11 @@ import { vi } from 'vitest'
 
 import App from './App'
 import type { Activity, Contact, Dashboard, Deal, OrganizationRow } from './crm/types'
+import { SessionProvider } from './shared/session'
 import { Toasts } from './shared/toasts'
+
+// Tests are signed in unless they say otherwise
+export { auth, authChange, lostConnection, SIGNED_IN_AS, signedOut, TOKEN } from './test-supabase'
 
 export type Call = { method: string; path: string; body: unknown }
 
@@ -41,16 +45,21 @@ export function fakeApi(routes: Record<string, Route>) {
   return { calls, sent: (method: string, path: string) => calls.filter((c) => c.method === method && c.path === path) }
 }
 
-/** The whole app, opened at an address, the way main.tsx starts it. */
-export function renderApp(path = '/') {
-  const queryClient = new QueryClient({
+/** A client that asks once and never holds a request back */
+export const testQueryClient = () =>
+  new QueryClient({
     defaultOptions: { queries: { retry: false, networkMode: 'always' }, mutations: { networkMode: 'always' } },
   })
+
+/** The whole app, opened at an address, the way main.tsx starts it. */
+export function renderApp(path = '/', queryClient = testQueryClient()) {
   render(
     <QueryClientProvider client={queryClient}>
       <MemoryRouter initialEntries={[path]}>
         <Toasts>
-          <App />
+          <SessionProvider>
+            <App />
+          </SessionProvider>
         </Toasts>
       </MemoryRouter>
     </QueryClientProvider>,
@@ -67,6 +76,8 @@ export const organization = (about: Partial<OrganizationRow> = {}): Organization
   contact_count: 1,
   open_deals: 1,
   open_value: 20000,
+  added_by: null,
+  changed_by: null,
   ...about,
 })
 
@@ -79,6 +90,8 @@ export const contact = (about: Partial<Contact> = {}): Contact => ({
   email: 'jane@northwind.example',
   phone: '555-0100',
   job_title: 'Operations director',
+  added_by: null,
+  changed_by: null,
   ...about,
 })
 
@@ -99,6 +112,8 @@ export const deal = (about: Partial<Deal> = {}): Deal => ({
   previous_close_date: null,
   is_late: false,
   position: 0,
+  added_by: null,
+  changed_by: null,
   ...about,
 })
 
@@ -114,6 +129,8 @@ export const activity = (about: Partial<Activity> = {}): Activity => ({
   follow_up_date: null,
   follow_up_status: null,
   done: false,
+  added_by: null,
+  changed_by: null,
   ...about,
 })
 

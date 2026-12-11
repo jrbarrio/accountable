@@ -166,19 +166,23 @@ test('a deal added to a column starts at that stage, at the top (R27)', async ({
   await expect(heading(page, 'Proposal')).toContainText('$274,500')
 })
 
-test('reopening is refused when the contact has left, and the card goes back (R14)', async ({ page, expectedErrors }) => {
+test('reopening is refused when the contact has left, and the card goes back (R14)', async ({
+  page,
+  api,
+  expectedErrors,
+}) => {
   expectedErrors.push(REFUSED)
   // Move the contact of a won deal to another organization
-  const deals = await (await page.request.get('/api/deals')).json()
+  const deals = await (await api.get('/api/deals')).json()
   const busy = new Set(
     deals.filter((d: any) => !['won', 'lost'].includes(d.stage)).map((d: any) => d.contact_id),
   )
   const won = deals.find((d: any) => d.stage === 'won' && !busy.has(d.contact_id))
-  const contact = await (await page.request.get(`/api/contacts/${won.contact_id}`)).json()
-  const organizations = await (await page.request.get('/api/organizations')).json()
+  const contact = await (await api.get(`/api/contacts/${won.contact_id}`)).json()
+  const organizations = await (await api.get('/api/organizations')).json()
   const elsewhere = organizations.find((o: any) => o.name === 'Foxglove Trust')
   const { name, status, email, phone, job_title } = contact
-  const moved = await page.request.put(`/api/contacts/${contact.id}`, {
+  const moved = await api.put(`/api/contacts/${contact.id}`, {
     data: { name, status, email, phone, job_title, organization_id: elsewhere.id },
   })
   expect(moved.ok()).toBe(true)

@@ -1,6 +1,7 @@
 import { Link } from 'react-router'
 
 import { formatDay, toPlainDate } from '../../shared/format'
+import { recordedBy } from '../../shared/people'
 import { activityRecord, ACTIVITY_TYPES } from '../activities/kinds'
 import type { Activity } from '../types'
 import styles from './Dashboard.module.css'
@@ -16,7 +17,10 @@ export function RecentActivity({ activities }: { activities: Activity[] }) {
             <span className="muted">{ACTIVITY_TYPES[activity.type].name}</span>
             <div>
               <p>{activity.description}</p>
-              <Link to={record.path}>{record.name}</Link>
+              <p className={styles.source}>
+                <Link to={record.path}>{record.name}</Link>
+                <span className="muted"> · {recordedBy(activity.added_by)}</span>
+              </p>
             </div>
             <time className="num muted" dateTime={activity.happened_at}>
               {formatDay(toPlainDate(new Date(activity.happened_at)))}

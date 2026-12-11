@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process'
 
 import { expect, keyboardDrag, test } from './fixtures'
-import { ROOT, TEST_DB } from './settings'
+import { ROOT, SETTINGS } from './settings'
 
 const LIMIT = 2000
 
@@ -16,7 +16,7 @@ async function timed(label: string, action: () => Promise<unknown>) {
 test('500 contacts and 500 deals stay quick (R6)', async ({ page }) => {
   execFileSync('uv', ['run', '--offline', 'backend/tests/bulk_data.py'], {
     cwd: ROOT,
-    env: { ...process.env, ACCOUNTABLE_DB: TEST_DB },
+    env: { ...process.env, ...SETTINGS },
     stdio: 'pipe',
   })
 

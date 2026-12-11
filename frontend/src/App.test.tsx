@@ -1,14 +1,14 @@
 import { screen, within } from '@testing-library/react'
 import { describe, expect, test } from 'vitest'
 
-import { dashboard, fakeApi, renderApp } from './test-utils'
+import { dashboard, fakeApi, renderApp, signedOut } from './test-utils'
 
 describe('the app (R1)', () => {
   test('reaches every section from every screen, and marks the current one', async () => {
     fakeApi({ 'GET /dashboard': dashboard(), 'GET /organizations': [], 'GET /contacts': [], 'GET /deals': [] })
     const user = renderApp('/')
 
-    const sections = screen.getByRole('navigation', { name: 'Sections' })
+    const sections = await screen.findByRole('navigation', { name: 'Sections' })
     expect(
       within(sections)
         .getAllByRole('link')
@@ -26,7 +26,7 @@ describe('the app (R1)', () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'Pipeline' })).toBeInTheDocument()
   })
 
-  test.each([
+  const ADDRESSES = [
     '/',
     '/organizations',
     '/organizations/1',
@@ -36,11 +36,29 @@ describe('the app (R1)', () => {
     '/deals/1',
     '/pipeline',
     '/no/such/page',
-  ])('has the mode toggle at %s (R3)', (address) => {
+  ]
+
+  const searchBox = { name: 'Search organizations, contacts and deals' }
+
+  const menuButton = { name: 'Your menu' }
+
+  test.each(ADDRESSES)('has the search box and your menu at %s (R44, R47)', async (address) => {
     fakeApi({})
     renderApp(address)
 
-    expect(screen.getByRole('button', { name: 'Switch to dark mode' })).toBeInTheDocument()
+    expect(await screen.findByRole('combobox', searchBox)).toBeInTheDocument()
+    expect(screen.getByRole('button', menuButton)).toHaveTextContent('AM')
+  })
+
+  test.each(ADDRESSES)('shows only the sign-in screen at %s while signed out (R43)', async (address) => {
+    signedOut()
+    fakeApi({})
+    renderApp(address)
+
+    expect(await screen.findByRole('heading', { level: 2, name: 'Sign in' })).toBeInTheDocument()
+    expect(screen.queryByRole('navigation')).not.toBeInTheDocument()
+    expect(screen.queryByRole('combobox', searchBox)).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', menuButton)).not.toBeInTheDocument()
   })
 
   test('an address that leads nowhere says so, and offers the way back', async () => {

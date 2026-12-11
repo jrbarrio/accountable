@@ -1,18 +1,25 @@
+import os
 from datetime import UTC, datetime
+from pathlib import Path
 
 import pytest
 from app import seed
 from app.crm import rules, sample_data
 from app.crm.tables import activities, contacts, deals, organizations
-from app.db import Database, database_path, metadata
+from app.db import Database, metadata
 from app.main import create_app
 from fastapi.testclient import TestClient
-from sqlalchemy import Column, Integer, MetaData, Table, delete, func, insert, select, update
+from sqlalchemy import Column, Integer, MetaData, Table, delete, func, insert, make_url, select, update
 
 
 @pytest.fixture
-def path():
-    return database_path()  # conftest points this at a temporary folder
+def path() -> Path:
+    # conftest points this at a temporary folder
+    return Path(make_url(os.environ["DATABASE_URL"]).database or "")
+
+
+def open_database(path) -> Database:
+    return Database(f"sqlite:///{path}")
 
 
 def count(database, table) -> int:
@@ -21,7 +28,7 @@ def count(database, table) -> int:
 
 
 def names(path) -> list[str]:
-    database = Database(path)
+    database = open_database(path)
     with database.read() as connection:
         found = list(connection.scalars(select(organizations.c.name)))
     database.close()
@@ -32,13 +39,13 @@ def backups(path):
     return sorted(path.parent.glob("*.backup-*.db"), key=lambda p: p.stat().st_mtime_ns)
 
 
-def start_app(path) -> None:
-    with TestClient(create_app(path)):
+def start_app() -> None:
+    with TestClient(create_app()):
         pass
 
 
 def empty(path) -> None:
-    database = Database(path)
+    database = open_database(path)
     with database.write() as connection:
         for table in reversed(metadata.sorted_tables):
             connection.execute(delete(table))
@@ -46,7 +53,7 @@ def empty(path) -> None:
 
 
 def rename_all(path, name) -> None:
-    database = Database(path)
+    database = open_database(path)
     with database.write() as connection:
         connection.execute(update(organizations).values(name=name))
     database.close()
@@ -54,34 +61,34 @@ def rename_all(path, name) -> None:
 
 def test_a_new_database_is_filled_with_sample_data(path):
     """R40"""
-    start_app(path)
+    start_app()
     assert len(names(path)) == 12
 
 
 def test_an_emptied_database_stays_empty(path):
     """R40"""
-    start_app(path)
+    start_app()
     empty(path)
-    start_app(path)
+    start_app()
     assert names(path) == []
 
 
 def test_data_survives_restarting_the_app(path):
     """R4"""
-    start_app(path)
-    database = Database(path)
+    start_app()
+    database = open_database(path)
     with database.write() as connection:
         connection.execute(insert(organizations).values(name="Kept after restart"))
     database.close()
-    start_app(path)
+    start_app()
     assert "Kept after restart" in names(path)
 
 
 def test_seed_restores_the_sample_data_after_a_dated_backup(path):
     """R40"""
-    start_app(path)
+    start_app()
     rename_all(path, "Mine")
-    database = Database(path)
+    database = open_database(path)
     saved = seed.reset(database)
     database.close()
 
@@ -94,9 +101,9 @@ def test_seed_restores_the_sample_data_after_a_dated_backup(path):
 
 def test_running_seed_twice_keeps_both_backups(path):
     """R40: even within the same second, and the first still holds the original data."""
-    start_app(path)
+    start_app()
     rename_all(path, "Original")
-    database = Database(path)
+    database = open_database(path)
     first = seed.reset(database)
     second = seed.reset(database)
     database.close()
@@ -109,7 +116,7 @@ def test_running_seed_twice_keeps_both_backups(path):
 
 def test_seed_with_no_database_creates_one_and_no_backup(path):
     """R40"""
-    database = Database(path)
+    database = open_database(path)
     assert seed.reset(database) is None
     database.close()
     assert len(names(path)) == 12
@@ -120,7 +127,7 @@ def test_seed_rebuilds_tables_that_are_out_of_date(path):
     """R40: the backup keeps the old data."""
     old = MetaData()
     Table("organizations", old, Column("id", Integer, primary_key=True))
-    database = Database(path)
+    database = open_database(path)
     with database.write() as connection:
         old.create_all(connection)
         connection.execute(insert(old.tables["organizations"]).values(id=7))
@@ -128,7 +135,7 @@ def test_seed_rebuilds_tables_that_are_out_of_date(path):
 
     assert len(names(path)) == 12
     assert saved is not None
-    copy = Database(saved)
+    copy = open_database(saved)
     with copy.read() as connection:
         assert list(connection.scalars(select(old.tables["organizations"].c.id))) == [7]
     database.close()
@@ -136,14 +143,14 @@ def test_seed_rebuilds_tables_that_are_out_of_date(path):
 
 
 def test_a_failed_reset_leaves_the_data_as_it_was(path, monkeypatch):
-    start_app(path)
+    start_app()
     rename_all(path, "Mine")
 
     def fail(connection, now):
         raise RuntimeError("half way")
 
     monkeypatch.setattr(sample_data, "load", fail)
-    database = Database(path)
+    database = open_database(path)
     with pytest.raises(RuntimeError):
         seed.reset(database)
     database.close()
@@ -171,7 +178,7 @@ def test_every_constraint_and_index_has_a_name(path):
 )
 def test_sample_data_makes_sense_on_any_day(path, now):
     """R40"""
-    database = Database(path)
+    database = open_database(path)
     with database.write() as connection:
         metadata.create_all(connection)
         sample_data.load(connection, now)
@@ -216,3 +223,34 @@ def test_sample_data_makes_sense_on_any_day(path, now):
     assert set(all_contacts) - used_contacts
     assert {d["id"] for d in all_deals} - {a["deal_id"] for a in log}
     database.close()
+
+
+POSTGRES = "postgresql://postgres.ref:secret@127.0.0.1:1/postgres"  # nothing listens on port 1
+
+
+def test_seed_refuses_a_database_that_is_not_sqlite():
+    """R40: and it is refused before anything connects."""
+    with pytest.raises(seed.NotSqlite, match="nothing was changed"):
+        seed.reset(Database(POSTGRES))
+
+
+def test_the_seed_command_says_why_it_refuses(monkeypatch):
+    monkeypatch.setenv("DATABASE_URL", POSTGRES)
+    with pytest.raises(SystemExit) as stopped:
+        seed.main()
+    assert "isn't a SQLite file" in str(stopped.value.code)
+
+
+def test_the_seed_command_needs_only_the_database(path, monkeypatch, capsys):
+    monkeypatch.delenv("SUPABASE_URL")
+    monkeypatch.delenv("SUPABASE_PUBLISHABLE_KEY")
+    seed.main()
+    assert "Loaded the sample data" in capsys.readouterr().out
+    assert len(names(path)) == 12
+
+
+@pytest.mark.parametrize("url", ["backend/data/accountable.db", "mysql://someone:secret@host/db", "sqlite://"])
+def test_a_database_address_it_cannot_use_is_refused_without_repeating_it(url):
+    with pytest.raises(ValueError, match="DATABASE_URL must be") as refused:
+        Database(url)
+    assert "secret" not in str(refused.value)

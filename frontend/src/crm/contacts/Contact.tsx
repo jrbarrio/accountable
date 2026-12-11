@@ -6,7 +6,7 @@ import { Timeline } from '../activities/Timeline'
 import { useContact } from '../api'
 import { DealList } from '../deals/DealList'
 import { DeleteRecord } from '../DeleteRecord'
-import { Details, RecordHeader, recordStyles, RecordState, Section } from '../Record'
+import { authorship, Details, RecordHeader, recordStyles, RecordState, Section } from '../Record'
 import { StatusBadge } from '../StageBadge'
 import { ContactForm } from './ContactForm'
 
@@ -48,6 +48,7 @@ export function Contact() {
                 ['Phone', data.phone],
                 ['Job title', data.job_title],
                 ['Organization', organization],
+                ...authorship(data),
               ]}
             />
           </Section>
