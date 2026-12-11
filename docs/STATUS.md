@@ -103,7 +103,20 @@ What the first run found, all fixed:
 
 `docs/IMPROVE.md` is added, and `AGENTS.md` says to follow it at Deploy, after the review fixes and before the merge. `AGENTS.md` also says to note each correction in the change's `corrections.md`, and to read those from earlier changes too at Deploy.
 
+## Dark mode (Dec 11, 2026)
+
+Built to `docs/changes/dark-mode/plan.md`: a button at the top right of every screen switches mode, and the browser remembers it. `npm run check` passes, with 147 backend, 169 frontend and 71 end-to-end tests. Light mode was compared with 30 screenshots taken before the change, and no pixel differed. The dashboard and pipeline in both modes are in `docs/changes/dark-mode/`.
+
+Where the build differs from the plan:
+
+- The temporary comparison spec sat in `e2e/.cache/`, because the test backend empties `e2e/tmp/` as it starts.
+- The Lead badge's text follows the mode, since its fill is dark in dark mode. Qualified and Customer stay Midnight.
+- The chart library sets three light colors of its own: the revenue chart's money labels and hover dot, and the outline of a hovered bar. Each now takes a token.
+- The calendar that drops from a date box doesn't follow the app's mode. See below.
+
 ## Still open
+
+- In dark mode, the calendar that drops from a date box takes the computer's setting, so it is white on a computer set to light. None of the CSS tried changes it. This was seen in headless Chrome 159, so check it in a normal window. Following the app would take a date picker library.
 
 - A `.env` added with `git add -f` gets past the commit hook and CI, since `.gitleaks.toml` allows that path.
 - The `.env` hook reads a shell command as text, so one that builds the file name another way gets through.

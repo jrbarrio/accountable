@@ -121,7 +121,7 @@
 }
 
 .card.lifted {
-  box-shadow: 0 10px 24px rgb(7 59 76 / 22%);
+  box-shadow: 0 10px 24px color-mix(in srgb, var(--midnight) 22%, transparent);
 }
 
 .value {
@@ -143,7 +143,7 @@
 }
 
 .card h3 a {
-  color: var(--midnight);
+  color: var(--ink);
 }
 
 /* The card is grabbed, so its link keeps the card's cursor */

@@ -53,9 +53,13 @@ test('a long pasted link leaves the delete button inside "Can\'t delete yet" (R3
   expect(await rightEdge(button)).toBeLessThanOrEqual(await rightEdge(dialog))
 })
 
-for (const size of SIZES) {
-  test(`every screen fits ${size.width} wide, with a screenshot of each (R3)`, async ({ page }) => {
+const VIEWS = SIZES.flatMap((size) => (['light', 'dark'] as const).map((mode) => ({ size, mode })))
+
+for (const { size, mode } of VIEWS) {
+  test(`every screen fits ${size.width} wide in ${mode} mode, with a screenshot of each (R3)`, async ({ page }) => {
     await page.setViewportSize(size)
+    // As if chosen before: the app reads it as each page loads
+    await page.addInitScript((chosen) => localStorage.setItem('accountable-mode', chosen), mode)
     const id = async (kind: string, name: string) => {
       const records = await (await page.request.get(`/api/${kind}`)).json()
       return records.find((record: any) => record.name === name).id
@@ -74,13 +78,15 @@ for (const size of SIZES) {
     for (const [name, address, sign] of screens) {
       await page.goto(address)
       await expect(page.getByText(sign, { exact: true }).first()).toBeVisible()
+      const offered = mode === 'light' ? 'dark' : 'light'
+      await expect(page.getByRole('button', { name: `Switch to ${offered} mode` })).toBeVisible()
       await page.evaluate(() => document.fonts.ready)
       const overflow = await page.evaluate(
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
       )
       expect(overflow, `${name} scrolls sideways`).toBeLessThanOrEqual(0)
       await page.screenshot({
-        path: join(ROOT, `test-results/screenshots/${name}-${size.width}.png`),
+        path: join(ROOT, `test-results/screenshots/${name}-${size.width}-${mode}.png`),
         fullPage: true,
       })
     }

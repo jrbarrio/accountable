@@ -29,8 +29,8 @@
 }
 
 .types input:checked + span {
-  background: var(--midnight);
-  color: #fff;
+  background: var(--ink);
+  color: var(--on-ink);
 }
 
 .types input:focus-visible + span {
@@ -61,8 +61,8 @@
 }
 
 .shortcut[aria-pressed='true'] {
-  background: var(--midnight);
-  color: #fff;
+  background: var(--ink);
+  color: var(--on-ink);
 }
 
 .timeline {

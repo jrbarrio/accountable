@@ -13,6 +13,6 @@
 }
 
 .filter button[aria-pressed='true'] {
-  background: var(--midnight);
-  color: #fff;
+  background: var(--ink);
+  color: var(--on-ink);
 }

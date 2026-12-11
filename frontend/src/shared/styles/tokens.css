@@ -7,18 +7,32 @@
   --raspberry: #ef476f;
   --midnight: #073b4c;
   --grey: #9cb1b7;
+  --white: #ffffff;
+  --sea-mist: #cdd8db;
+
+  /* Page and panels */
   --page: #f0f4f5;
-  --panel: #ffffff;
+  --panel: var(--white);
+
+  /* Text, and the fills that stand out from the page, with the text on them */
+  --ink: var(--midnight);
+  --on-ink: var(--white);
 
   /* Darker shades, for text that has to be readable */
   --muted: #456c79;
   --link: #0f789b;
   --raspberry-ink: #c63b5c;
+  /* The chart library's own greys, kept while light: money labels and the outline of a hovered bar */
+  --axis: #666666;
+  --bar-outline: #cccccc;
 
   --raspberry-tint: #fde5eb;
   --marigold-tint: #fff6e5;
   --sea-tint: #dcf8f0;
   --grid: #e3eaec;
+  --stripe: #f7f9fa;
+  /* Outlines what floats above the page, where a shadow can't be seen */
+  --edge: transparent;
 
   --font-sans: 'Instrument Sans Variable', system-ui, sans-serif;
   --font-serif: 'Instrument Serif', Georgia, serif;
@@ -26,4 +40,27 @@
 
   --radius-panel: 16px;
   --radius-control: 8px;
+}
+
+:root[data-mode='dark'] {
+  /* Date boxes, checkboxes and scrollbars follow */
+  color-scheme: dark;
+
+  --page: #04232e;
+  --panel: #000000;
+  --ink: var(--sea-mist);
+  --on-ink: var(--midnight);
+
+  --muted: #8fa9b1;
+  --link: #4fb8da;
+  --raspberry-ink: #ff7896;
+  --axis: var(--muted);
+  --bar-outline: var(--grid);
+
+  --raspberry-tint: #3a101c;
+  --marigold-tint: #33260a;
+  --sea-tint: #05352a;
+  --grid: #14323d;
+  --stripe: #08171d;
+  --edge: #1e4653;
 }

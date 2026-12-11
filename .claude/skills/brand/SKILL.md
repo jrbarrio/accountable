@@ -26,12 +26,14 @@ The color scheme for this product:
 
 Use Sea Green, Marigold and Coral when three things sit side by side, such as pipeline stages or chart series. Add Cerulean fourth and Raspberry fifth.
 
-In the sales pipeline, the Won stage uses Midnight with white text, so Raspberry stays for alerts.
+In the sales pipeline, the Won stage uses Midnight with white text (Sea Mist with Midnight text in dark mode), so Raspberry stays for alerts.
 
 ## Surfaces
 
 - **Light mode**: page background `#F0F4F5`, white panels and cards
 - **Dark mode**: page background `#04232E`, black panels and cards
+
+In dark mode, whatever Midnight fills in light mode (such as the current section, selected buttons and messages) is Sea Mist with Midnight text. Text on the bright brand colors stays as it is. Shadows don't show on black, so layers that float above the page (dialogs, menus, chart tooltips) get a faint 1px edge.
 
 Panels are rounded with no outline. Sea Green and Marigold are too bright for small text, so darken them for headings and body copy on light backgrounds and lighten them on dark ones.
 

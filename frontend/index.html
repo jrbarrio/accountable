@@ -8,6 +8,17 @@
       href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='4' fill='%23073B4C'/><path d='M4 8.5l3 3 5-7' fill='none' stroke='%2306D6A0' stroke-width='2.2'/></svg>"
     />
     <title>Accountable</title>
+    <script>
+      // Applies the saved mode before anything is drawn, so a reload in dark mode doesn't flash light
+      try {
+        if (localStorage.getItem('accountable-mode') === 'dark') document.documentElement.dataset.mode = 'dark'
+      } catch {
+        // Storage is blocked, so the app starts light
+      }
+    </script>
+    <!-- Linked here, not imported by the app, so the page has its color before the app's script runs -->
+    <link rel="stylesheet" href="/src/shared/styles/tokens.css" />
+    <link rel="stylesheet" href="/src/shared/styles/base.css" />
   </head>
   <body>
     <div id="root"></div>

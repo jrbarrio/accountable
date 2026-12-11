@@ -310,7 +310,7 @@ The layout, type and brand colors are the same as in light mode. These change:
 
 - Text on Sea Green, Marigold, Coral and grey stays Midnight, and text on Cerulean and Raspberry stays white.
 - All dark mode text is at least 4.5:1, except white on Cerulean and Raspberry.
-- Charts, dialogs, menus, messages, date pickers and scrollbars all follow the mode.
+- Charts, dialogs, menus, messages, date boxes, checkboxes and scrollbars all follow the mode. The calendar that drops from a date box is Chrome's own, and takes the computer's light or dark setting rather than the app's.
 - Shadows don't show on black, so dialogs, menus and chart tooltips have a faint 1px edge.
 
 ### Dashboard
@@ -453,7 +453,7 @@ Written out by hand for a consulting and agency business, with invented companie
 ### Testing
 
 - **pytest:** stage rules, ordering, delete, organization-change and reopening blocks, calculations, dashboard figures, new-database seeding, dated backups, data surviving a restart.
-- **Vitest:** formatting, board totals and optimistic moves, deal form defaults.
+- **Vitest:** formatting, board totals and optimistic moves, deal form defaults, the mode toggle, contrast between the dark mode colors, and that only `tokens.css` names a color.
 - **Playwright:** the flows below in installed Chrome, on separate ports with a temporary database, never reusing a running app. Tests reset data with the seed code and fail on any console error.
 
 | What                | Checked by                                                       |
@@ -464,8 +464,8 @@ Written out by hand for a consulting and agency business, with invented companie
 | Pipeline            | Playwright mouse and keyboard drags with a refresh, pytest rules |
 | Timelines           | Playwright and pytest                                            |
 | Dashboard figures   | pytest figures, Playwright win a deal and add a follow-up        |
-| Look                | Screenshots at 1280 and 1920 wide, compared by eye with mockup C |
-| Dark mode           | Playwright toggle and reload, screenshots of dashboard and pipeline |
+| Look                | Screenshots at 1280 and 1920 wide in both modes, light compared by eye with mockup C |
+| Dark mode           | Playwright toggle, reload and first paint, dialogs, messages and charts, and text contrast on every screen; screenshots of dashboard and pipeline |
 | A normal week       | Walkthrough: from the dashboard, log a call and set a follow-up  |
 | Final check         | Agent uses every section and action in a real browser, then a person gives the yes |
 

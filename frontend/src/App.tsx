@@ -9,6 +9,7 @@ import { Deals } from './crm/deals/Deals'
 import { Organization } from './crm/organizations/Organization'
 import { Organizations } from './crm/organizations/Organizations'
 import { Pipeline } from './crm/pipeline/Pipeline'
+import { ModeToggle } from './shared/ModeToggle'
 import { NotFound } from './shared/NotFound'
 
 const SECTIONS = [
@@ -32,6 +33,7 @@ export default function App() {
             </NavLink>
           ))}
         </nav>
+        <ModeToggle className={styles.mode} />
       </header>
       {/* Keyed by address, so one record's open dialogs never carry over to the next */}
       <main className={styles.main} key={pathname}>

@@ -23,7 +23,7 @@ export function Funnel({ funnel }: { funnel: Dashboard['funnel'] }) {
           style={{ width: '100%', height: 500 }}
           margin={{ top: 0, right: 0, bottom: 0, left: 0 }}
         >
-          {/* The white edge is the gap between bands */}
+          {/* The edge, in the panel's color, is the gap between bands */}
           <Bands
             data={stages}
             dataKey="value"

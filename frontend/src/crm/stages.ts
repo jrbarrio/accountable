@@ -11,8 +11,8 @@ export const STAGES: readonly {
   { id: 'new', name: 'New', color: 'var(--sea)', ink: 'var(--midnight)', probability: 10 },
   { id: 'qualified', name: 'Qualified', color: 'var(--marigold)', ink: 'var(--midnight)', probability: 25 },
   { id: 'proposal', name: 'Proposal', color: 'var(--coral)', ink: 'var(--midnight)', probability: 50 },
-  { id: 'negotiation', name: 'Negotiation', color: 'var(--cerulean)', ink: '#fff', probability: 75 },
-  { id: 'won', name: 'Won', color: 'var(--midnight)', ink: '#fff', probability: 100 },
+  { id: 'negotiation', name: 'Negotiation', color: 'var(--cerulean)', ink: 'var(--white)', probability: 75 },
+  { id: 'won', name: 'Won', color: 'var(--ink)', ink: 'var(--on-ink)', probability: 100 },
   { id: 'lost', name: 'Lost', color: 'var(--grey)', ink: 'var(--midnight)', probability: 0 },
 ]
 

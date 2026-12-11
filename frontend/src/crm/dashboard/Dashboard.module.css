@@ -150,14 +150,16 @@ ul.stages li {
 .chart .chartValue text,
 .chart .chartValue tspan {
   font-weight: 600;
-  fill: var(--midnight);
+  fill: var(--ink);
 }
 
 .tooltip {
   padding: 8px 12px;
   background: var(--panel);
   border-radius: var(--radius-control);
-  box-shadow: 0 8px 24px rgb(7 59 76 / 18%);
+  box-shadow:
+    0 0 0 1px var(--edge),
+    0 8px 24px color-mix(in srgb, var(--midnight) 18%, transparent);
 }
 
 .tooltip p:last-child {

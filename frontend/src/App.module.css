@@ -19,7 +19,7 @@
 .top nav a {
   padding: 8px 16px;
   border-radius: 999px;
-  color: var(--midnight);
+  color: var(--ink);
   font-weight: 500;
   text-decoration: none;
 }
@@ -29,8 +29,12 @@
 }
 
 .top nav a[aria-current='page'] {
-  background: var(--midnight);
-  color: #fff;
+  background: var(--ink);
+  color: var(--on-ink);
+}
+
+.mode {
+  margin-left: auto;
 }
 
 .main {

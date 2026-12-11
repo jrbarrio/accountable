@@ -10,15 +10,16 @@ export function StageBadge({ stage }: { stage: Stage }) {
   )
 }
 
-const STATUS_COLORS: Record<Status, string> = {
-  lead: 'var(--grid)',
-  qualified: 'var(--marigold)',
-  customer: 'var(--sea)',
+const STATUS_COLORS: Record<Status, { background: string; color: string }> = {
+  // Grid is pale or dark with the mode, so its text follows. The brand fills keep theirs.
+  lead: { background: 'var(--grid)', color: 'var(--ink)' },
+  qualified: { background: 'var(--marigold)', color: 'var(--midnight)' },
+  customer: { background: 'var(--sea)', color: 'var(--midnight)' },
 }
 
 export function StatusBadge({ status }: { status: Status }) {
   return (
-    <span className="badge" style={{ background: STATUS_COLORS[status] }}>
+    <span className="badge" style={STATUS_COLORS[status]}>
       {statusName(status)}
     </span>
   )

@@ -26,6 +26,23 @@ describe('the app (R1)', () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'Pipeline' })).toBeInTheDocument()
   })
 
+  test.each([
+    '/',
+    '/organizations',
+    '/organizations/1',
+    '/contacts',
+    '/contacts/1',
+    '/deals',
+    '/deals/1',
+    '/pipeline',
+    '/no/such/page',
+  ])('has the mode toggle at %s (R3)', (address) => {
+    fakeApi({})
+    renderApp(address)
+
+    expect(screen.getByRole('button', { name: 'Switch to dark mode' })).toBeInTheDocument()
+  })
+
   test('an address that leads nowhere says so, and offers the way back', async () => {
     fakeApi({ 'GET /dashboard': dashboard() })
     const user = renderApp('/no/such/page')

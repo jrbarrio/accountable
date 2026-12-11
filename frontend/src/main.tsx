@@ -1,8 +1,6 @@
 import '@fontsource-variable/instrument-sans'
 import '@fontsource-variable/jetbrains-mono'
 import '@fontsource/instrument-serif'
-import './shared/styles/tokens.css'
-import './shared/styles/base.css'
 
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { StrictMode } from 'react'

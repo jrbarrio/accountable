@@ -46,7 +46,7 @@
   border-radius: var(--radius-control);
   box-shadow:
     0 0 0 1px var(--grid),
-    0 8px 24px rgb(7 59 76 / 18%);
+    0 8px 24px color-mix(in srgb, var(--midnight) 18%, transparent);
 }
 
 .list {

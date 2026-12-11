@@ -1,7 +1,7 @@
 .backdrop {
   position: fixed;
   inset: 0;
-  background: rgb(7 59 76 / 35%);
+  background: color-mix(in srgb, var(--midnight) 35%, transparent);
   transition: opacity 120ms;
 }
 
@@ -16,7 +16,9 @@
   padding: 24px;
   background: var(--panel);
   border-radius: var(--radius-panel);
-  box-shadow: 0 16px 48px rgb(7 59 76 / 25%);
+  box-shadow:
+    0 0 0 1px var(--edge),
+    0 16px 48px color-mix(in srgb, var(--midnight) 25%, transparent);
   transition:
     opacity 120ms,
     scale 120ms;

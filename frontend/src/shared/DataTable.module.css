@@ -25,7 +25,7 @@
 
 .search input {
   padding-left: 34px;
-  color: var(--midnight);
+  color: var(--ink);
 }
 
 .add {
@@ -78,7 +78,7 @@
 }
 
 .table tbody tr:nth-child(odd) td {
-  background: #f7f9fa;
+  background: var(--stripe);
 }
 
 .table tbody tr:hover td {

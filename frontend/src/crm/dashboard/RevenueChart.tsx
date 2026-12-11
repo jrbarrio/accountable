@@ -43,6 +43,8 @@ export function RevenueChart({ months }: { months: Dashboard['months'] }) {
             axisLine={false}
             tickLine={false}
             tickFormatter={shortMoney}
+            // The library sets this inline, out of the stylesheet's reach
+            tick={{ fill: 'var(--axis)' }}
             // Round steps above the best month, or an empty scale to $1,000
             domain={[0, peak.value > 0 ? 'auto' : 1000]}
           />
@@ -52,7 +54,9 @@ export function RevenueChart({ months }: { months: Dashboard['months'] }) {
             stroke="none"
             fill={COLOR}
             fillOpacity={0.1}
-            dot={{ r: 4, fill: COLOR, stroke: '#fff', strokeWidth: 2, fillOpacity: 1 }}
+            dot={{ r: 4, fill: COLOR, stroke: 'var(--panel)', strokeWidth: 2, fillOpacity: 1 }}
+            // The library's own ring round the hover dot doesn't follow the mode
+            activeDot={{ stroke: 'var(--panel)' }}
             isAnimationActive={false}
           />
           <Line dataKey="solid" {...line} />
