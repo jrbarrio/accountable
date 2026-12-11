@@ -47,7 +47,7 @@ Each part builds against these, so parts can be built at the same time.
 | `psycopg[binary]`            | A    | The Postgres driver. The binary build needs nothing else installed                           |
 | `alembic`                    | A    | R50 needs migrations, and the repo has no tool for them                                      |
 | `pyjwt[crypto]`              | A    | Checks token signatures, which isn't something to write ourselves                            |
-| `tzdata`, on Windows only    | A    | Windows has no time zone data for `zoneinfo`                                                 |
+| `tzdata`                     | A    | Windows has no time zone data, and other systems lack the old names Chrome sends             |
 | `python-dotenv`              | A    | Reads `.env`. `uvicorn[standard]` already installs it, so this only declares it              |
 | `@supabase/supabase-js`      | B    | Signs in, keeps the sign-in and renews it                                                    |
 

@@ -54,7 +54,7 @@ Code is grouped by business area, and the CRM is the first. A later area, such a
 
 All rules live in the backend and each save runs in one transaction. Saves happen one at a time across every running copy of the app, so a rule that has been checked can't be broken by another save before this one finishes. On Postgres each save first takes a lock that they all share.
 
-"Today" comes from one function in `crm/rules.py`, using the time zone the browser sends with each request in `X-Time-Zone`, such as `Europe/London`. If it is missing or unknown, the date is UTC's.
+"Today" comes from one function in `crm/rules.py`, using the time zone the browser sends with each request in `X-Time-Zone`, such as `Europe/London`. If it is missing, or isn't a time zone the app knows, the date is UTC's and nothing is logged. Chrome still sends some old names, such as `Asia/Calcutta` for India and `Europe/Kiev`, which a computer's own time zone data may lack. The `tzdata` package comes with the app on every system, so those names work.
 
 ## API errors
 
@@ -69,7 +69,7 @@ Errors: 401 without a valid sign-in, 404 for a missing record, 422 for invalid i
 | Postgres driver  | psycopg                                    |
 | Migrations       | Alembic                                    |
 | Checking tokens  | PyJWT, with `cryptography`                 |
-| Time zones       | `zoneinfo`, with `tzdata` for Windows      |
+| Time zones       | `zoneinfo`, with `tzdata`                  |
 
 ## Frontend
 

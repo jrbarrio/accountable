@@ -4,7 +4,7 @@ The docs are reorganized for future changes. `docs/spec.md` summarizes the whole
 
 ## Multi-user (Dec 11, 2026)
 
-The `multi-user` branch builds `docs/changes/multi-user/plan.md`, in three phases. All three are built and pass `npm run check`: 287 backend, 255 frontend and 94 end-to-end tests, with 99% backend and 98% frontend coverage. Every unit test runs in under a second. The slowest is the navigation test in `App.test.tsx`, at 0.77 to 0.88 s, so it has the least room. The live project's row level security and security advisors were checked on Dec 11 (below), but the other checks by hand haven't been done.
+The `multi-user` branch builds `docs/changes/multi-user/plan.md`, in three phases. All three are built and pass `npm run check`: 289 backend, 255 frontend and 94 end-to-end tests, with 99% backend and 98% frontend coverage. Every unit test runs in under a second. The slowest is the navigation test in `App.test.tsx`, at 0.77 to 0.88 s, so it has the least room. The live project's row level security and security advisors were checked on Dec 11 (below), but the other checks by hand haven't been done.
 
 - Phase 1, sign-in and the database: everyone signs in through Supabase, the data is in Postgres with the tables made by migrations, records and activities show who added them, and `render.yaml` describes the service. `npm run check` passed, with 272 backend, 232 frontend and 78 end-to-end tests.
 - Phase 2, search: a box in the top bar finds any organization, contact or deal by part of its name. `npm run check` passed, with 287 backend, 243 frontend and 82 end-to-end tests, and the slowest unit test took 0.73 s.
@@ -207,6 +207,17 @@ What the checks caught: nothing in this round. `npm run check` passed both times
 Also this round: the Supabase MCP server was registered with a placeholder project ref, in `~/.claude.json` outside the repo, so its sign-in was refused until the real ref was set. If it is refused again, look at the ref first.
 
 Repeated mistakes: a behavior or setting that the spec doesn't describe has now come up four times, in the third review (nit 4), the dark mode review (nits 3 and 6) and here (Important 1, nit 4). A spec statement that the code doesn't carry out came up in the fourth review (nit 3, the funnel) and here (nit 3). Unusual input or replies handled wrongly came up in the first review (nit 5), the fourth (nit 5) and here (nit 6). `AGENTS.md` and `docs/REVIEW.md` are reworded for each. No tool could catch them: only the settings could be found by a scan, and a test for that would break whenever the code reads its settings another way.
+
+## Independent review (Dec 11, 2026)
+
+`docs/INDEPENDENT_REVIEW.md` found two Important findings and five nits. Both Important findings are fixed, and `npm run check` passes with 289 backend, 255 frontend and 94 end-to-end tests.
+
+Important:
+
+1. Old time zone names that Chrome sends, such as `Asia/Calcutta` and `Europe/Kiev`, fell back to UTC on a computer whose time zone data lacks them, so "today" was a day off for part of each day. `tzdata` was installed on Windows only. It is now a dependency on every system, and a test sends both names. It failed before the change. `docs/specs/architecture.md` and the plan say so.
+2. `STAND_IN_PORT`, `STAND_IN_ACCOUNTS` and `NO_PROXY` were in no spec file. They are in `docs/specs/testing.md`, with the `TZ` that Vitest sets, which had the same gap.
+
+Nits, not fixed: no `Cache-Control` on the built app, so a browser may keep an old `index.html` after a deploy. A dropped connection can put a record's details in the log. Search sends a request for every keystroke and never cancels one. Any sign-in failure other than a wrong password says "Check your connection". Some migration tests check SQLAlchemy's exact output. Nits 3 to 6 of the review above are still open too.
 
 ## Still open
 

@@ -92,6 +92,19 @@ def test_without_a_time_zone_it_knows_the_date_is_utcs(client, at, zone):
     assert dashboard(client)["today"] == "2026-12-08"
 
 
+# Chrome still sends these old names for India and Ukraine, which a computer's own time zone data may lack
+OLD_NAMES = ["Asia/Calcutta", "Europe/Kiev"]
+
+
+@pytest.mark.parametrize("zone", OLD_NAMES)
+def test_the_old_names_browsers_still_send_are_known(client, records, jane, at, zone):
+    deal = records.deal(jane, close_date="2026-12-09")
+    at(EVENING_OF_THE_8TH, zone)
+
+    assert dashboard(client)["today"] == "2026-12-09"
+    assert records.edit_deal(deal, stage="won", close_date="2026-12-09").status_code == 200
+
+
 def test_one_persons_time_zone_does_not_carry_over_to_the_next(client, at):
     at(EVENING_OF_THE_8TH, TOKYO)
     assert dashboard(client)["today"] == "2026-12-09"
