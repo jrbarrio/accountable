@@ -18,6 +18,8 @@ Commands are npm scripts in a `package.json` at the repo root, with `frontend/` 
 
 The checks are Prettier and ESLint for the frontend (with the recommended TypeScript, React Hooks and accessibility rules), `ruff` for the backend, `tsc` and `ty` for types, a complexity limit of 15 per function, and gitleaks for secrets. gitleaks is installed on its own, not by `npm install`. Unit tests need at least 80% coverage.
 
+lefthook runs the formatting, lint, type and secret checks before each commit, and `npm install` sets it up. Claude Code's own hooks are in `.claude/`.
+
 `docs/STATUS.md` says how to run the app. `README.md` is the course's own guide, so leave it as it is.
 
 Testing will cover:

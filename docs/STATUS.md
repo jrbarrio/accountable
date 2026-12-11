@@ -89,10 +89,18 @@ What the first run found, all fixed:
 - ESLint: `ContactForm`, `DealForm` and `OrganizationForm` were over the complexity limit of 15, so their starting values and the deal form's two pop-ups moved into small functions. A pipeline card with a click handler on a plain element is now a link stretched over the card, with the same drag guard. `ActivityForm` reads its form with `useWatch`, which the hooks rules need, and no longer reads a ref while rendering.
 - Frontend unit test coverage was 33%, since the screens were only tried in the browser. 111 new tests, on a stand-in backend in `frontend/src/test-utils.tsx`, take it to 98% of lines and 94% of branches. The backend was already at 98%.
 
+## Hooks (Dec 11, 2026)
+
+- Before each commit, lefthook (`lefthook.yml`) formats the staged files, then runs lint, types and a gitleaks scan of what is staged. It skips the tests and takes about 3 seconds. `npm install` sets it up.
+- As Claude Code finishes a turn, `.claude/hooks/check-on-stop.mjs` runs `npm run check:quick` and sends a failure back to it, blocking once. It adds about 20 seconds to every turn.
+- `.claude/hooks/protect-env.mjs` blocks Claude Code from editing `.env`, and blocks any shell command that names it, reads included.
+
 ## Still open
 
+- A `.env` added with `git add -f` gets past the commit hook, since `.gitleaks.toml` allows that path.
+- The `.env` hook reads a shell command as text, so one that builds the file name another way gets through.
 - `typescript-eslint` doesn't support TypeScript 7 yet. The root `package.json` holds TypeScript 6.0.3 for ESLint alone, and `frontend` keeps 7.0.2 for `tsc` and the build. Drop the root one once typescript-eslint supports 7.
-- The checks cover `frontend/` and `backend/`. The TypeScript in `e2e/` isn't formatted, linted or type checked.
+- The checks cover `frontend/` and `backend/`. The TypeScript in `e2e/` and the scripts in `.claude/hooks/` aren't formatted, linted or type checked.
 - Not tried on Mac or Windows (R39).
 - Before deploying, add the real host name to `HOSTS` in `backend/app/main.py`.
 - Your own run through the app (success criterion 9 in `docs/changes/mvp/intent.md`).

@@ -1,0 +1,19 @@
+# The git hooks, set up by `npm install`. The tests are left to `npm run check`, so a commit stays quick.
+pre-commit:
+  # In order, so the checks see the formatted files. Every job runs, so one commit reports every failure.
+  jobs:
+    - name: format frontend
+      glob: 'frontend/*'
+      # Without the --, npx keeps --write for itself and Prettier only prints the result
+      run: npx --no -- prettier --write --ignore-unknown {staged_files}
+      stage_fixed: true
+    - name: format backend
+      glob: 'backend/*.py'
+      run: uv run --offline ruff format {staged_files}
+      stage_fixed: true
+    - name: lint
+      run: npm run check:lint
+    - name: types
+      run: npm run check:types
+    - name: secrets
+      run: gitleaks git --staged --no-banner --redact
