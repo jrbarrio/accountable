@@ -95,9 +95,13 @@ What the first run found, all fixed:
 - As Claude Code finishes a turn, `.claude/hooks/check-on-stop.mjs` runs `npm run check:quick` and sends a failure back to it, blocking once. It adds about 20 seconds to every turn.
 - `.claude/hooks/protect-env.mjs` blocks Claude Code from editing `.env`, and blocks any shell command that names it, reads included.
 
+## CI (Dec 11, 2026)
+
+`.github/workflows/ci.yml` runs one job, `check`, on every push to any branch. It scans the history with gitleaks first, then runs `npm run check` with the runner's Chrome, and uploads the Playwright report if the run fails. It adds no secrets. It hasn't run on GitHub yet.
+
 ## Still open
 
-- A `.env` added with `git add -f` gets past the commit hook, since `.gitleaks.toml` allows that path.
+- A `.env` added with `git add -f` gets past the commit hook and CI, since `.gitleaks.toml` allows that path.
 - The `.env` hook reads a shell command as text, so one that builds the file name another way gets through.
 - `typescript-eslint` doesn't support TypeScript 7 yet. The root `package.json` holds TypeScript 6.0.3 for ESLint alone, and `frontend` keeps 7.0.2 for `tsc` and the build. Drop the root one once typescript-eslint supports 7.
 - The checks cover `frontend/` and `backend/`. The TypeScript in `e2e/` and the scripts in `.claude/hooks/` aren't formatted, linted or type checked.
