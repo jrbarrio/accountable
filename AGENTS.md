@@ -33,6 +33,7 @@ Fix what a check finds. Never loosen a rule, and ask first if one doesn't suit t
 
 Run `npm run check` and fix any failures.
 Describe new behavior in `docs/spec.md`, including what happens when something fails and each limit the plan accepts.
+When you fix a review finding, look for other cases of the same mistake and fix those too.
 Update `docs/STATUS.md` when you finish a piece of work
 
 At Deploy, after the review fixes and before the merge, follow `docs/IMPROVE.md`.

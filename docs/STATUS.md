@@ -1,4 +1,4 @@
-The MVP in `docs/changes/mvp/plan.md` is built, all phases, and waiting for your review.
+The MVP in `docs/changes/mvp/plan.md` is built, all phases, and on `main`.
 
 The docs are reorganized for future changes. `docs/spec.md` describes the whole product as it stands today, and each change keeps its `intent.md` and `plan.md` in `docs/changes/<branch name>/`. The MVP's are in `docs/changes/mvp/`.
 
@@ -136,6 +136,10 @@ A second review found three more nits, all fixed:
 5. A dropdown list's edge was the grid color in dark mode, not the edge color. It is the edge color now, with a test.
 6. The spec didn't say that an open tab keeps its mode until reloaded, or that each address has its own choice. It does now.
 7. The test for stray colors let `solid red` and gradients through. It catches them now, with tests of its own.
+
+Findings 5, 6 and 7 repeated 1, 3 and 2: each first fix covered only the case the review named. `AGENTS.md` now says to look for the others.
+
+During the build, the contrast test caught the chart library's grey money labels, and the test for stray colors tripped on the word "white" in a comment. Both were fixed before the first review. There were no corrections.
 
 ## Still open
 
