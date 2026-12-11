@@ -38,9 +38,16 @@ export function Picker({ options, value, onChange, add, disabled, placeholder, .
         option.id === ADD || option.label.toLocaleLowerCase().includes(query.toLocaleLowerCase())
       }
       onInputValueChange={(text, details) => {
-        if (details.reason === 'input-change') typed.current = text
+        // Escape with the list closed would empty the field. It is left for the dialog to close on.
+        if (details.reason === 'escape-key') details.cancel()
+        else if (details.reason === 'input-change') typed.current = text
       }}
-      onValueChange={(option: Option | null) => {
+      onValueChange={(option: Option | null, details) => {
+        if (details.reason === 'escape-key') {
+          details.cancel()
+          details.allowPropagation()
+          return
+        }
         const name = typed.current.trim()
         typed.current = ''
         if (option?.id === ADD) add?.onAdd(name)

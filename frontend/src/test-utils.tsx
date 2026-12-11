@@ -162,3 +162,7 @@ export const dashboard = (about: Partial<Dashboard> = {}): Dashboard => ({
   follow_ups: [],
   ...about,
 })
+
+/** Finds a phrase held in more than one element, such as one with a figure in its own font */
+export const wholeText = (text: string) => (_: string, element: Element | null) =>
+  element?.textContent === text && [...element.children].every((child) => child.textContent !== text)

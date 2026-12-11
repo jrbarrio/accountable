@@ -56,7 +56,10 @@ export function Timeline({ activities, showDeal }: Props) {
                   <div className={styles.due}>
                     <DoneCheckbox activity={activity} />
                     <span className={activity.done ? styles.done : undefined}>
-                      Follow up {formatDate(activity.follow_up_date)}
+                      Follow up{' '}
+                      <time className="num" dateTime={activity.follow_up_date}>
+                        {formatDate(activity.follow_up_date)}
+                      </time>
                     </span>
                     {overdue && <span className="badge alert">Overdue</span>}
                     {dueToday && <span className="badge today">Today</span>}
@@ -76,7 +79,7 @@ export function Timeline({ activities, showDeal }: Props) {
                 )}
                 <button
                   type="button"
-                  className="icon-button"
+                  className="icon-button delete"
                   aria-label={`Delete activity: ${activity.description}`}
                   onClick={() => setDeleting(activity)}
                 >

@@ -18,7 +18,9 @@ export function DealList({ deals, showOrganization }: { deals: Deal[]; showOrgan
             {showOrganization && <p className="muted">{deal.organization_name}</p>}
             <p className="muted">
               <span className="num">{money(deal.value)}</span>, {isOpen(deal.stage) ? 'closes' : 'closed'}{' '}
-              {formatDate(deal.close_date)}
+              <time className="num" dateTime={deal.close_date}>
+                {formatDate(deal.close_date)}
+              </time>
             </p>
           </div>
           {deal.is_late ? <LateBadge /> : <span />}

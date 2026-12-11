@@ -47,7 +47,7 @@ export const monthTooltip =
     if (!active || !point) return null
     return (
       <div className={styles.tooltip}>
-        <p>{point.title}</p>
+        <p className="num">{point.title}</p>
         <p className="num">{value(point)}</p>
       </div>
     )

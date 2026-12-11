@@ -20,6 +20,9 @@ The brand skill (`.claude/skills/brand/SKILL.md`) takes priority over anything h
 - Shades derived for readable text: muted `#456C79`, green `#047E5E`, marigold `#8C6A26`, links `#0F789B`, raspberry `#C63B5C`.
 - Tints: raspberry `#FDE5EB` for late deals and overdue follow-ups, marigold `#FFF6E5` for follow-ups due today.
 - **Instrument Sans** for headings and text (14px body, 20px panel titles, 28px page titles). **JetBrains Mono** for money, numbers and dates. **Instrument Serif** in one place, the dashboard's opening sentence.
+- Money, percentages, dates and phone numbers are in JetBrains Mono inside a line of text too, such as "$11,300 expected". Counts written into a label, such as "6 deals" or "12 organizations", stay in Instrument Sans, as do badges. A date is never split over two lines.
+- Delete buttons are filled Raspberry on record pages and in the confirmation. The trash icons in tables, timelines and the "can't delete" dialog are drawn in the darker raspberry, as they sit straight on the panel.
+- A table's search box has a clear button in the muted color, in place of Chrome's blue one.
 - Panels have 16px corners and no outline. Controls have 8px corners, badges are pills. Spacing steps in 8px. No gradients, and no single-edge borders on panels or the page top.
 - Color is never the only signal: stages show their name, late deals say "Late".
 - White text on Cerulean or Raspberry is at least 14px semibold.

@@ -41,7 +41,9 @@ export function Dashboard() {
                   {stageInfo(stage).name}, {plural(count, 'deal')}
                 </span>
                 <strong className="num">{money(value)}</strong>
-                <span>{money(expected)} expected</span>
+                <span>
+                  <span className="num">{money(expected)}</span> expected
+                </span>
               </>
             )}
           />

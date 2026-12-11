@@ -55,7 +55,7 @@ export function Pipeline() {
               totals={stages}
               label={(total, share) => (
                 <span className={styles.share}>
-                  {stageInfo(total.stage).name} {share}%
+                  {stageInfo(total.stage).name} <span className="num">{share}%</span>
                 </span>
               )}
             />

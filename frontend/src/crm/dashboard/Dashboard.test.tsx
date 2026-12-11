@@ -1,7 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, test } from 'vitest'
 
-import { activity, dashboard, fakeApi, refusal, renderApp } from '../../test-utils'
+import { activity, dashboard, fakeApi, refusal, renderApp, wholeText } from '../../test-utils'
 
 const MONTHS = dashboard().months
 
@@ -58,7 +58,7 @@ describe('the dashboard (R33–R38)', () => {
     const pipeline = await screen.findByRole('region', { name: 'Open pipeline by stage' })
     expect(within(pipeline).getByText('Proposal, 2 deals')).toBeInTheDocument()
     expect(within(pipeline).getByText('$60,000')).toBeInTheDocument()
-    expect(within(pipeline).getByText('$30,000 expected')).toBeInTheDocument()
+    expect(within(pipeline).getByText(wholeText('$30,000 expected'))).toBeInTheDocument()
     expect(within(pipeline).getByText('New, 1 deal')).toBeInTheDocument()
     expect(within(pipeline).queryByText(/Qualified/)).not.toBeInTheDocument()
   })

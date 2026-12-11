@@ -45,7 +45,7 @@ export function Contact() {
             <Details
               items={[
                 ['Email', data.email && <a href={`mailto:${data.email}`}>{data.email}</a>],
-                ['Phone', data.phone],
+                ['Phone', data.phone && <span className="num">{data.phone}</span>],
                 ['Job title', data.job_title],
                 ['Organization', organization],
                 ...authorship(data),

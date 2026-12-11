@@ -49,7 +49,10 @@ export const DealCard = memo(function DealCard({ deal, index }: { deal: Deal; in
           </div>
           <div className={styles.when}>
             <span className="muted">
-              {isOpen(deal.stage) ? 'Closes' : 'Closed'} {formatDay(deal.close_date)}
+              {isOpen(deal.stage) ? 'Closes' : 'Closed'}{' '}
+              <time className="num" dateTime={deal.close_date}>
+                {formatDay(deal.close_date)}
+              </time>
             </span>
             {deal.is_late && <LateBadge />}
           </div>

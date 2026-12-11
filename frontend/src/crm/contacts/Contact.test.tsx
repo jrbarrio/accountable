@@ -2,7 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, test } from 'vitest'
 
 import { addDays, today } from '../../shared/format'
-import { activity, contact, deal, fakeApi, refusal, renderApp } from '../../test-utils'
+import { activity, contact, deal, fakeApi, refusal, renderApp, wholeText } from '../../test-utils'
 
 const CALL = activity({ id: 1, description: 'Talked through the quote' })
 const FOLLOW_UP = activity({
@@ -259,7 +259,7 @@ describe('what is already on the timeline', () => {
 
     const timeline = await screen.findByRole('region', { name: 'Timeline' })
     expect(within(timeline).getByText('Overdue')).toBeInTheDocument()
-    expect(within(timeline).getByText('Follow up Dec 1, 2026')).toBeInTheDocument()
+    expect(within(timeline).getByText(wholeText('Follow up Dec 1, 2026'))).toBeInTheDocument()
 
     await user.click(within(timeline).getByRole('checkbox', { name: 'Done: Sent the contract' }))
     await waitFor(() => expect(api.sent('PUT', '/activities/2/done')).toHaveLength(1))

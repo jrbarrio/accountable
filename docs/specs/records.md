@@ -63,6 +63,7 @@ Operations director at Northwind Logistics
 Add and edit open in a dialog, with errors shown beside each field.
 
 - Organization and contact pickers can be searched.
+- Escape closes an open list first, then the dialog on top, from a picker as from any other field. It never empties a picker.
 - Confirm: "Delete Website rebuild? This can't be undone."
 - Blocked: "Northwind Logistics can't be deleted yet. It has 3 contacts and 2 deals. Move or delete them first." The dialog lists them, with links, and delete buttons for activities.
 - Empty: "No deals yet. Add your first deal." or "No contacts match your search."

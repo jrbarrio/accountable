@@ -2,7 +2,7 @@ import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { beforeEach, describe, expect, test, vi } from 'vitest'
 
-import { contact, deal, fakeApi, organization, refusal, renderApp } from '../../test-utils'
+import { contact, deal, fakeApi, organization, refusal, renderApp, wholeText } from '../../test-utils'
 
 // Dragging needs a real browser's layout, and is tried there (e2e/pipeline.spec.ts). Here the
 // library is a stand-in that hands over what the board does when a card is dropped.
@@ -60,9 +60,10 @@ describe('the board (R25, R28)', () => {
     await screen.findByText('Booking portal')
     expect(['New', 'Qualified', 'Proposal', 'Negotiation', 'Won', 'Lost'].map((name) => column(name))).toHaveLength(6)
     expect(within(column('Proposal')).getByText('$50,000')).toBeInTheDocument()
-    expect(within(column('Proposal')).getByText('$25,000 expected')).toBeInTheDocument()
+    expect(within(column('Proposal')).getByText(wholeText('$25,000 expected'))).toBeInTheDocument()
     expect(within(column('Proposal')).getByText('2')).toBeInTheDocument()
-    expect(within(column('Qualified')).getByText('$0')).toBeInTheDocument()
+    // The total and the expected amount
+    expect(within(column('Qualified')).getAllByText('$0')).toHaveLength(2)
     expect(within(column('New')).getByText('1')).toBeInTheDocument()
   })
 
@@ -75,8 +76,8 @@ describe('the board (R25, R28)', () => {
     expect(totals).toHaveTextContent('$60,000')
     expect(screen.getByText('Expected revenue').closest('div')).toHaveTextContent('$26,000')
     const bar = screen.getByRole('list', { name: 'Open value by stage' })
-    expect(within(bar).getByText('New 17%')).toBeInTheDocument()
-    expect(within(bar).getByText('Proposal 83%')).toBeInTheDocument()
+    expect(within(bar).getByText(wholeText('New 17%'))).toBeInTheDocument()
+    expect(within(bar).getByText(wholeText('Proposal 83%'))).toBeInTheDocument()
   })
 
   test('with nothing open there is no share bar', async () => {
@@ -97,7 +98,7 @@ describe('the board (R25, R28)', () => {
     expect(within(card).getByText('$30,000')).toBeInTheDocument()
     expect(within(card).getByText('Northwind Logistics')).toBeInTheDocument()
     expect(within(card).getByText('50%')).toBeInTheDocument()
-    expect(within(card).getByText('Closes Nov 20')).toBeInTheDocument()
+    expect(within(card).getByText(wholeText('Closes Nov 20'))).toBeInTheDocument()
     expect(within(card).getByText('Late')).toBeInTheDocument()
     const won = screen.getByText('Old project').closest('article')!
     expect(within(won).getByText(/Closed/)).toBeInTheDocument()

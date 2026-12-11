@@ -25,7 +25,7 @@ const COLUMNS: Column<Contact>[] = [
   },
   { id: 'job_title', header: 'Job title', value: (c) => c.job_title },
   { id: 'email', header: 'Email', value: (c) => c.email },
-  { id: 'phone', header: 'Phone', value: (c) => c.phone },
+  { id: 'phone', header: 'Phone', value: (c) => c.phone, cell: (c) => <span className="num">{c.phone}</span> },
   {
     id: 'status',
     header: 'Status',

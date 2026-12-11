@@ -83,11 +83,14 @@ export function DeleteRecord({ kind, id, name, onClose, onDeleted }: Props) {
           blocking.map((a) => (
             <li key={a.id}>
               <span>
-                {a.description} <span className="muted">{formatDateTime(a.happened_at)}</span>
+                {a.description}{' '}
+                <time className="num muted" dateTime={a.happened_at}>
+                  {formatDateTime(a.happened_at)}
+                </time>
               </span>
               <button
                 type="button"
-                className="icon-button"
+                className="icon-button delete"
                 aria-label={`Delete activity: ${a.description}`}
                 onClick={() => setActivity(a.id)}
               >

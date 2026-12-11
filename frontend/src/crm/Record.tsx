@@ -30,7 +30,7 @@ export function RecordHeader({ title, badge, subtitle, onEdit, onDelete }: Heade
           <Pencil size={16} aria-hidden />
           Edit
         </button>
-        <button type="button" className="button secondary" onClick={onDelete}>
+        <button type="button" className="button danger" onClick={onDelete}>
           <Trash2 size={16} aria-hidden />
           Delete
         </button>

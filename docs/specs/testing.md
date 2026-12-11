@@ -20,7 +20,7 @@ Part of [the spec](../spec.md).
 | Pipeline          | Playwright mouse and keyboard drags with a refresh, pytest rules                                           |
 | Timelines         | Playwright and pytest                                                                                      |
 | Dashboard figures | pytest figures, Playwright win a deal and add a follow-up                                                  |
-| Look              | Screenshots at 1280 and 1920 wide in both modes, light compared by eye with mockup C                       |
+| Look              | Screenshots at 1280 and 1920 wide in both modes, light compared by eye with mockup C. Playwright fonts of money, dates and phone numbers on every screen, and the color of delete buttons |
 | Themes            | Playwright choose from the menu, reload and first paint, System with the device set each way, dialogs, menus, messages, charts and a dragged card, and text contrast on every screen; screenshots of dashboard and pipeline |
 | A normal week     | Walkthrough: from the dashboard, log a call and set a follow-up                                            |
 | As Render runs it | By hand: build, `npm start`, sign in against Supabase, save a deal at the largest value, and check that the publishable key alone can't read a table or sign anyone up |

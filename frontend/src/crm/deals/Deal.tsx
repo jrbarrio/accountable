@@ -45,7 +45,12 @@ export function Deal() {
               ['Value', <span className="num">{money(data.value)}</span>],
               ['Probability', <span className="num">{data.probability}%</span>],
               ['Expected revenue', <span className="num">{money(data.expected_revenue)}</span>],
-              [isOpen(data.stage) ? 'Expected close' : 'Closed', formatDate(data.close_date)],
+              [
+                isOpen(data.stage) ? 'Expected close' : 'Closed',
+                <time className="num" dateTime={data.close_date}>
+                  {formatDate(data.close_date)}
+                </time>,
+              ],
               ['Organization', organization],
               ['Main contact', <Link to={`/contacts/${data.contact_id}`}>{contactLabel(data)}</Link>],
               ...authorship(data),

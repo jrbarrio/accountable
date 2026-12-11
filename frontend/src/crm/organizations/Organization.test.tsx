@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, test } from 'vitest'
 
 import { contact, deal, fakeApi, organization, refusal, renderApp } from '../../test-utils'
@@ -75,6 +75,23 @@ describe('an organization’s page (R16)', () => {
     await user.click(screen.getByRole('button', { name: 'Add deal' }))
     expect(screen.getByRole('dialog', { name: 'Add deal' })).toBeInTheDocument()
     expect(await screen.findByRole('combobox', { name: 'Organization' })).toHaveValue('Northwind Logistics')
+  })
+
+  test('Escape closes a picker’s list, then the form, and never empties the picker', async () => {
+    fakeApi({ 'GET /organizations/1': detail(), 'GET /organizations': [organization()] })
+    const user = renderApp('/organizations/1')
+
+    await user.click(await screen.findByRole('button', { name: 'Add contact' }))
+    const picker = await screen.findByRole('combobox', { name: 'Organization' })
+    await user.click(picker)
+    expect(await screen.findByRole('listbox')).toBeInTheDocument()
+
+    await user.keyboard('{Escape}')
+    await waitFor(() => expect(screen.queryByRole('listbox')).not.toBeInTheDocument())
+    expect(picker).toHaveValue('Northwind Logistics')
+
+    await user.keyboard('{Escape}')
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
   })
 
   test('edits the organization from its page', async () => {

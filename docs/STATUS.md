@@ -168,11 +168,21 @@ During the build, the contrast test caught the chart library's grey money labels
 ## Subagents (Dec 11, 2026)
 
 - `.claude/agents/reviewer.md` reviews a branch against `docs/REVIEW.md` on Sonnet. `.claude/hooks/read-only.mjs` blocks any shell command it can't tell only reads. Claude Code's docs say a folder you haven't trusted skips hooks in agent files, which would leave that shell open.
-- `.claude/agents/ui-check.md` checks the running app against the brand skill and the spec on Sonnet, and saves screenshots in `.playwright-mcp/ui-check/`. It has no tools that edit files. It is told to save nothing in the app, but nothing enforces that. It now signs in to `npm run dev:test`, and hasn't been run since that change.
+- `.claude/agents/ui-check.md` checks the running app against the brand skill and the spec on Sonnet, and saves screenshots in `.playwright-mcp/ui-check/`. It has no tools that edit files. It is told to save nothing in the app, but nothing enforces that. It now signs in to `npm run dev:test`, and has been run that way once.
+
+## UI check fixes (Dec 11, 2026)
+
+`ui-check` looked at every screen signed in, in both modes. All it found is fixed, with tests for all but the color of the search box's clear button, the month in the chart tooltips and the phone box in the contact form, which were checked by hand. `npm run check` passes, with 287 backend, 255 frontend and 94 end-to-end tests.
+
+1. A second Escape emptied an organization or contact picker. It now closes the dialog.
+2. Dates, phone numbers, percentages and the "expected" amounts weren't all in JetBrains Mono.
+3. The "Late" badge in the Deals table was in JetBrains Mono.
+4. Delete buttons on record pages, and the trash icons, weren't Raspberry.
+5. A table's search box had Chrome's blue clear button.
+
+The wider dates then split over two lines in a contact's list of deals. A date now moves to the next line whole.
 
 ## Still open
-
-- Found by `ui-check` on its trial run: the "expected" amounts on the dashboard and the pipeline columns aren't in JetBrains Mono, as the spec asks for money.
 
 - In dark mode, the calendar that drops from a date box takes the computer's setting, so it is white on a computer set to light. None of the CSS tried changes it. This was seen in headless Chrome 159, so check it in a normal window. Following the app would take a date picker library.
 

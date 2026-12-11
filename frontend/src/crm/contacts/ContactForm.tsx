@@ -104,7 +104,7 @@ export function ContactForm({ contact, initial, onClose, onSaved }: Props) {
             {(field) => <input type="email" {...field} {...register('email', atMost(SHORT_TEXT))} />}
           </Field>
           <Field label="Phone" error={formState.errors.phone?.message}>
-            {(field) => <input type="tel" {...field} {...register('phone', atMost(SHORT_TEXT))} />}
+            {(field) => <input type="tel" className="num" {...field} {...register('phone', atMost(SHORT_TEXT))} />}
           </Field>
         </div>
         <FormActions saving={save.isPending} onCancel={onClose} error={save.error?.message} />

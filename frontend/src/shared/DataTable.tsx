@@ -70,7 +70,12 @@ function Cells<T>({ row, columns, name, link, className, navigate, onEdit, onDel
         <button type="button" className="icon-button" aria-label={`Edit ${name}`} onClick={() => onEdit(row)}>
           <Pencil size={16} />
         </button>
-        <button type="button" className="icon-button" aria-label={`Delete ${name}`} onClick={() => onDelete(row)}>
+        <button
+          type="button"
+          className="icon-button delete"
+          aria-label={`Delete ${name}`}
+          onClick={() => onDelete(row)}
+        >
           <Trash2 size={16} />
         </button>
       </td>
