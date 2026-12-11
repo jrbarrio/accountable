@@ -8,8 +8,7 @@ export default defineConfig<Options>({
   outputDir: '../test-results',
   // One database, so one test at a time.
   workers: 1,
-  // CI also writes the HTML report, which it uploads when a run fails
-  reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
+  reporter: 'list',
   use: {
     baseURL: `http://localhost:${WEB_PORT}`,
     channel: 'chrome',

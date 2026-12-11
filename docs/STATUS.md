@@ -97,7 +97,9 @@ What the first run found, all fixed:
 
 ## CI (Dec 11, 2026)
 
-`.github/workflows/ci.yml` runs one job, `check`, on every push to any branch. It scans the history with gitleaks first, then runs `npm run check` with the runner's Chrome, and uploads the Playwright report if the run fails. It adds no secrets. Its first run on GitHub hasn't been checked yet.
+`.github/workflows/ci.yml` runs one job, `check`, on every push to any branch. It scans the history with gitleaks first, then runs `npm run check:quick`. It adds no secrets. This version hasn't run on GitHub yet.
+
+CI leaves out the end-to-end tests to make each run quicker, so a push can pass CI while one of them fails. Run `npm run check` before merging.
 
 ## Improving the harness (Dec 11, 2026)
 

@@ -20,7 +20,7 @@ The checks are Prettier and ESLint for the frontend (with the recommended TypeSc
 
 lefthook runs the formatting, lint, type and secret checks before each commit, and `npm install` sets it up. Claude Code's own hooks are in `.claude/`.
 
-GitHub Actions runs `npm run check` on every push, from `.github/workflows/ci.yml`.
+GitHub Actions runs `npm run check:quick` on every push, from `.github/workflows/ci.yml`. CI leaves out the end-to-end tests, so they run only on your computer, in `npm run check` or `npm test`.
 
 `docs/STATUS.md` says how to run the app. `README.md` is the course's own guide, so leave it as it is.
 

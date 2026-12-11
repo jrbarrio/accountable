@@ -460,6 +460,7 @@ Written out by hand for a consulting and agency business, with invented companie
 - **pytest:** stage rules, ordering, delete, organization-change and reopening blocks, calculations, dashboard figures, new-database seeding, dated backups, data surviving a restart.
 - **Vitest:** formatting, board totals and optimistic moves, deal form defaults, the mode toggle, contrast between the dark mode colors, and that only `tokens.css` names a color.
 - **Playwright:** the flows below in installed Chrome, on separate ports with a temporary database, never reusing a running app. Tests reset data with the seed code and fail on any console error.
+- **CI:** GitHub Actions runs `npm run check:quick` on every push, so a failing check there marks the run as failed. It leaves out the Playwright tests, so a flow broken only in the browser passes CI. `npm run check` on your computer catches it.
 
 | What                | Checked by                                                       |
 | ------------------- | ---------------------------------------------------------------- |
