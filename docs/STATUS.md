@@ -1,6 +1,6 @@
 The MVP in `docs/changes/mvp/plan.md` is built, all phases, and on `main`.
 
-The docs are reorganized for future changes. `docs/spec.md` describes the whole product as it stands today, and each change keeps its `intent.md` and `plan.md` in `docs/changes/<branch name>/`. The MVP's are in `docs/changes/mvp/`.
+The docs are reorganized for future changes. `docs/spec.md` summarizes the whole product as it stands today and indexes the detail, one file for each area in `docs/specs/`. Each change keeps its `intent.md` and `plan.md` in `docs/changes/<branch name>/`. The MVP's are in `docs/changes/mvp/`.
 
 ## Run
 
@@ -162,4 +162,4 @@ During the build, the contrast test caught the chart library's grey money labels
 - Before deploying, add the real host name to `HOSTS` in `backend/app/main.py`.
 - Your own run through the app (success criterion 9 in `docs/changes/mvp/intent.md`).
 - There is no database migration tool. Add one before the first table change after the MVP.
-- The dashboard and pipeline were matched to mockup C in `docs/mockups/` at 1440 wide. Board cards stay 4px narrower, which keyboard dragging needs. The spec's known limitations are near its top.
+- The dashboard and pipeline were matched to mockup C in `docs/mockups/` at 1440 wide. Board cards stay 4px narrower, which keyboard dragging needs. Known limitations are at the end of each file in `docs/specs/`.

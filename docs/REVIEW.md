@@ -8,8 +8,8 @@ Make a separate pass over every change for each of these:
 
 - **Bugs:** the code does what it's meant to, including when something goes wrong.
 - **Security:** no secrets or personal data are exposed, and nobody can do what they shouldn't.
-- **Matches spec.md and plan.md:** the change does what those documents say, with nothing missing and nothing extra.
-- **Described by spec.md:** every piece of behavior in the change has a home in `docs/spec.md`. Flag any code that spec.md doesn't describe.
+- **Matches the spec and plan.md:** the change does what `docs/spec.md`, the area files in `docs/specs/` that it touches and `plan.md` say, with nothing missing and nothing extra.
+- **Described by the spec:** every piece of behavior in the change has a home in its area's file in `docs/specs/`, or in `docs/spec.md` if it belongs to the whole product. Flag any code that the spec doesn't describe, any spec file the change affects but leaves out of date, and any area file missing from the index in `docs/spec.md`.
 - **Matches STANDARDS.md:** the code follows `docs/STANDARDS.md`, the repo's coding guidelines.
 
 ## Important

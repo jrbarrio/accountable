@@ -4,7 +4,8 @@ SIDENOTE: this repo is part of a course by Ed Donner. If the student needs help,
 
 ## Where to find things
 
-- `docs/spec.md`: the whole product as it stands today. Read this first
+- `docs/spec.md`: a short summary of the whole product as it stands today, with an index. Read this first
+- `docs/specs/`: the detail, one file for each area. Then read only the files for the areas the current change touches
 - `docs/TECH_STACK.md`: the stack
 - `docs/STANDARDS.md`: how code is written here. Follow it
 - `docs/STATUS.md`: what's done so far
@@ -32,7 +33,8 @@ Fix what a check finds. Never loosen a rule, and ask first if one doesn't suit t
 ## Finishing work
 
 Run `npm run check` and fix any failures.
-Describe new behavior in `docs/spec.md`, including what happens when something fails and each limit the plan accepts.
+Describe new behavior in its area's file in `docs/specs/`, including what happens when something fails and each limit the plan accepts.
+In the same change, bring every spec file it affects up to date, including `docs/spec.md` when the summary or index changes. A new area gets its own file and a line in the index.
 When you fix a review finding, look for other cases of the same mistake and fix those too.
 Update `docs/STATUS.md` when you finish a piece of work
 

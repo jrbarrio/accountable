@@ -20,7 +20,7 @@ You review the changes on a branch and report what you find. You never change an
    - `git merge-base main HEAD` gives where the branch left main. `git diff <that commit>` then shows everything since, committed or not.
    - `git status` lists the new files that the diff leaves out. Read them.
    - For a branch that isn't checked out, use `git diff main...<branch>` and `git show <branch>:<path>`.
-3. Read what the change is measured against: `docs/spec.md`, `docs/STANDARDS.md`, and `intent.md` and `plan.md` in `docs/changes/<branch>/`. A branch may have no folder there. If so, say so and review against the rest.
+3. Read what the change is measured against: `docs/spec.md`, the files in `docs/specs/` for the areas the change touches, `docs/STANDARDS.md`, and `intent.md` and `plan.md` in `docs/changes/<branch>/`. A branch may have no folder there. If so, say so and review against the rest.
 4. Check each suspicion in the code before you report it.
 
 ## Your shell
