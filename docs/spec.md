@@ -23,7 +23,7 @@ The user is one salesperson at a B2B services business, using Accountable on the
 
 ### Brand
 
-3. **Some brand colors are hard to read.** White text is 3.96:1 on Cerulean and 3.62:1 on Raspberry (the usual minimum is 4.5:1). Sea Green, Marigold and Coral are under 3:1 as chart marks on white, and Marigold and Coral are hard to tell apart side by side. Accountable keeps the brand and labels every colored mark in words.
+3. **Some brand colors are hard to read.** White text is 3.96:1 on Cerulean and 3.62:1 on Raspberry (the usual minimum is 4.5:1). Marigold and Coral are hard to tell apart side by side. In light mode, links and overdue dates are 4.21:1 on the raspberry tint, and Sea Green, Marigold and Coral are under 3:1 as chart marks on white. In dark mode, Won (Sea Mist) and Lost (grey) look alike. Accountable keeps the brand and labels every colored mark in words.
 
 ### Technical
 
@@ -56,6 +56,7 @@ Decisions the requirements below leave open.
 - Both servers listen on this computer only, since there is no sign-in, and the API answers only to the names `localhost` and `127.0.0.1`. The web server serves the frontend and its libraries, nothing else from the repo. Web pages from other addresses can't read or change the data.
 - Names and other short fields hold up to 200 characters, notes and activity descriptions up to 5,000, a deal's value is at most $1,000,000,000,000, and no date is before 1900. The form says so beside the field.
 - Giving a follow-up a new date marks it not done.
+- The light or dark choice belongs to the browser, not the data, so `npm run seed` and restoring a backup leave it alone.
 
 ## Requirements
 
@@ -63,7 +64,7 @@ Decisions the requirements below leave open.
 
 - **R1** Five sections, reachable from every screen: Dashboard (the landing page), Organizations, Contacts, Deals, Pipeline.
 - **R2** Every organization, contact and deal has its own page with its own address.
-- **R3** Light mode, for screens 1280×720 and larger, following the brand.
+- **R3** Light and dark mode, for screens 1280×720 and larger, following the brand. Light is the default. A toggle on every screen switches between them, and the browser remembers the choice.
 - **R4** Every change is saved at once and is still there after a refresh or restart.
 - **R5** After setup, no internet connection is needed.
 - **R6** With 500 contacts and 500 deals, tables and the board appear within 2 seconds, search responds while typing and dragging stays smooth.
@@ -135,7 +136,7 @@ Decisions the requirements below leave open.
 
 ### Not in the product
 
-Sign-in, user accounts or several users. A dark mode or a layout for phones. AI features. Email, calendar or phone integrations. Currencies other than US dollars. Reports beyond the dashboard. Tags or custom fields. Changing the pipeline stages. Importing or exporting data.
+Sign-in, user accounts or several users. A layout for phones. Following the device's light or dark setting. AI features. Email, calendar or phone integrations. Currencies other than US dollars. Reports beyond the dashboard. Tags or custom fields. Changing the pipeline stages. Importing or exporting data.
 
 Sign-in, several people sharing the same data with a record of who did what, and making Accountable available beyond the computer it runs on are for later changes.
 
@@ -164,7 +165,7 @@ backend/
   tests/
 frontend/src/
   main.tsx, App.tsx       startup, navigation, routes
-  shared/                 table, delete dialog, picker, API client, formatting, styles
+  shared/                 table, delete dialog, picker, API client, formatting, mode toggle, styles
   crm/                    data hooks, types, stages
     organizations/  contacts/  deals/  activities/  pipeline/  dashboard/
 e2e/
@@ -254,7 +255,8 @@ Errors: 404 for a missing record, 422 for invalid input, and 409 when a rule blo
 | Icons                         | Lucide                |
 | Fonts, bundled for offline use | Fontsource packages |
 
-- Styling is CSS Modules, with the brand as CSS custom properties.
+- Styling is CSS Modules. Every color is a CSS custom property in `shared/styles/tokens.css`, with a value for each mode, so components name no colors of their own.
+- The chosen mode is saved in the browser's `localStorage` and applied before the page is first drawn, so a reload in dark mode doesn't flash light.
 - Routes: `/`, `/organizations`, `/organizations/:id`, `/contacts`, `/contacts/:id`, `/deals`, `/deals/:id`, `/pipeline`, and a "not found" page.
 - After any save, refetch all active queries. The data is small and every screen stays correct.
 - A board drop updates the screen immediately. If the save fails, the card goes back and a message says so.
@@ -262,7 +264,7 @@ Errors: 404 for a missing record, 422 for invalid input, and 409 when a rule blo
 
 ### Look and feel
 
-The brand skill (`.claude/skills/brand/SKILL.md`) takes priority over anything here.
+The brand skill (`.claude/skills/brand/SKILL.md`) takes priority over anything here. The colors here are for light mode, and [Dark mode](#dark-mode) lists what changes.
 
 | Color                | Used for                                                   |
 | -------------------- | ---------------------------------------------------------- |
@@ -286,14 +288,35 @@ The brand skill (`.claude/skills/brand/SKILL.md`) takes priority over anything h
 - Copy is plain business English with short labels and no exclamation marks.
 - Money reads `$12,500`, shortened on chart axes and funnel labels (`$20K`, `$1.54M`). Dates read `Dec 8, 2026`.
 
-The navigation sits across the top on the page background: the name "Accountable", then the five sections, the current one in a Midnight pill with white text. This leaves the full width for the board.
+The navigation sits across the top on the page background: the name "Accountable", then the five sections, the current one in a Midnight pill with white text. This leaves the full width for the board. At the far right, an icon button switches mode: a moon labelled "Switch to dark mode", or in dark mode a sun labelled "Switch to light mode".
 
-The dashboard and pipeline follow mockup C (`docs/mockups/c-dashboard.html` and `c-pipeline.html`, with screenshots beside them). The mockups show the look only. Where they differ from this spec, the spec wins.
+The dashboard and pipeline follow mockup C (`docs/mockups/c-dashboard.html` and `c-pipeline.html`, with screenshots beside them). The mockups show the look only, in light mode. Where they differ from this spec, the spec wins.
+
+### Dark mode
+
+The layout, type and brand colors are the same as in light mode. These change:
+
+| What                                                                      | Light                | Dark                       |
+| ------------------------------------------------------------------------- | -------------------- | -------------------------- |
+| Page background, and its color where used inside a panel                  | `#F0F4F5`            | `#04232E`                  |
+| Panels, board columns, dialogs and menus                                  | white                | black                      |
+| Text                                                                      | Midnight             | Sea Mist `#CDD8DB`         |
+| Midnight fills, such as Won, the current section, selected buttons, toasts | Midnight, white text | Sea Mist, Midnight text    |
+| Muted text                                                                | `#456C79`            | `#8FA9B1`                  |
+| Links                                                                     | `#0F789B`            | `#4FB8DA`                  |
+| Raspberry text                                                            | `#C63B5C`            | `#FF7896`                  |
+| Raspberry tint                                                            | `#FDE5EB`            | `#3A101C`                  |
+| Marigold tint                                                             | `#FFF6E5`            | `#33260A`                  |
+
+- Text on Sea Green, Marigold, Coral and grey stays Midnight, and text on Cerulean and Raspberry stays white.
+- All dark mode text is at least 4.5:1, except white on Cerulean and Raspberry.
+- Charts, dialogs, menus, messages, date pickers and scrollbars all follow the mode.
+- Shadows don't show on black, so dialogs, menus and chart tooltips have a faint 1px edge.
 
 ### Dashboard
 
 ```
-Accountable   (Dashboard)  Organizations  Contacts  Deals  Pipeline
+Accountable   (Dashboard)  Organizations  Contacts  Deals  Pipeline       (mode)
 
               3 follow-ups are overdue and 2 are due today.
 
@@ -320,7 +343,7 @@ Accountable   (Dashboard)  Organizations  Contacts  Deals  Pipeline
 - Follow-ups come first, in three columns tinted raspberry, marigold and grey. Each has a done checkbox and a link to its contact or deal, which opens with the activity box focused. A long column scrolls, and an empty one says so.
 - The four figures stack beside the revenue chart, with expected revenue the largest.
 - The pipeline visual is one bar split by stage value, with gaps between parts. Each part shows its stage, deal count, value and expected revenue. A part is never narrower than its text, so a very small stage is drawn larger than its share.
-- Line and bar charts are separate, each with one axis, hover details and the current month marked "to date". The line has a flat light fill and is dashed into the current month. The bars show their counts.
+- Line and bar charts are separate, each with one axis, hover details and the current month marked "to date". The line has a flat faint fill and is dashed into the current month. The bars show their counts.
 - The funnel is a tapered shape, with each stage's value and share of New beside it.
 - Each chart has a hidden data table for screen readers.
 
@@ -357,9 +380,9 @@ $777,000     $369,125
 ```
 
 - The title and the two open totals sit beside a bar showing each open stage's share. It is built like the dashboard's bar, and is hidden when there are no open deals.
-- Six equal columns, at least 180px wide. Each is a white panel headed by the stage name in a pill of its color, the deal count, value, expected revenue and "Add deal".
+- Six equal columns, at least 180px wide. Each is a panel headed by the stage name in a pill of its color, the deal count, value, expected revenue and "Add deal".
 - Each column's card list scrolls up and down. The board itself must not be a scroll area, because the drag library allows only one level. On a narrow window the whole page scrolls sideways.
-- A card is a grey tile showing value, name, organization, a probability bar in the stage color with its percentage, and close date. A late card is tinted raspberry with a "Late" badge.
+- A card is a tile in the page color showing value, name, organization, a probability bar in the stage color with its percentage, and close date. A late card is tinted raspberry with a "Late" badge.
 - Clicking a card opens the deal. With the keyboard, Space lifts a card, arrows move it and Space drops it.
 - Memoize each column's card list, as the library advises for long lists.
 
@@ -442,6 +465,7 @@ Written out by hand for a consulting and agency business, with invented companie
 | Timelines           | Playwright and pytest                                            |
 | Dashboard figures   | pytest figures, Playwright win a deal and add a follow-up        |
 | Look                | Screenshots at 1280 and 1920 wide, compared by eye with mockup C |
+| Dark mode           | Playwright toggle and reload, screenshots of dashboard and pipeline |
 | A normal week       | Walkthrough: from the dashboard, log a call and set a follow-up  |
 | Final check         | Agent uses every section and action in a real browser, then a person gives the yes |
 
