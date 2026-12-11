@@ -97,7 +97,11 @@ What the first run found, all fixed:
 
 ## CI (Dec 11, 2026)
 
-`.github/workflows/ci.yml` runs one job, `check`, on every push to any branch. It scans the history with gitleaks first, then runs `npm run check` with the runner's Chrome, and uploads the Playwright report if the run fails. It adds no secrets. It hasn't run on GitHub yet.
+`.github/workflows/ci.yml` runs one job, `check`, on every push to any branch. It scans the history with gitleaks first, then runs `npm run check` with the runner's Chrome, and uploads the Playwright report if the run fails. It adds no secrets. Its first run on GitHub hasn't been checked yet.
+
+## Improving the harness (Dec 11, 2026)
+
+`docs/IMPROVE.md` is added, and `AGENTS.md` says to follow it at Deploy, after the review fixes and before the merge. `AGENTS.md` also says to note each correction in the change's `corrections.md`, and to read those from earlier changes too at Deploy.
 
 ## Still open
 

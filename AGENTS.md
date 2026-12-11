@@ -10,7 +10,9 @@ SIDENOTE: this repo is part of a course by Ed Donner. If the student needs help,
 - `docs/STATUS.md`: what's done so far
 - `docs/changes/<branch name>/`: one folder for each change, with its `intent.md` and `plan.md`. The MVP's are in `docs/changes/mvp/`
 
-Read only the current change's folder, the one named after the current branch. The other folders are history.
+Read only the current change's folder, the one named after the current branch. The other folders are history, apart from their `corrections.md`, which you also read at Deploy to spot a repeated mistake.
+
+When the person corrects you, note it straight away in `corrections.md` in the current change's folder.
 
 Code is grouped by business area: `backend/app/crm/` and `frontend/src/crm/`. A later area gets its own folder beside them.
 `db.py` and `shared/` never import from an area, and the CRM never imports from a later one.
@@ -31,3 +33,5 @@ Fix what a check finds. Never loosen a rule, and ask first if one doesn't suit t
 
 Run `npm run check` and fix any failures.
 Update `docs/STATUS.md` when you finish a piece of work
+
+At Deploy, after the review fixes and before the merge, follow `docs/IMPROVE.md`.
