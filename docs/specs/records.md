@@ -53,6 +53,7 @@ Operations director at Northwind Logistics
                       +-------------------------------------------------+
 ```
 
+- Every record page's details end with who added the record and who last changed it ([sign-in.md](sign-in.md#who-added-and-changed)).
 - A deal's page has the same layout, with value, probability, expected revenue, close date, organization and contact as its details.
 - A contact's deals each show their organization, which may be one the person has since left.
 - An organization's page shows its details, then its contacts and its deals, each with an "Add" button that fills in the organization.
@@ -65,7 +66,9 @@ Add and edit open in a dialog, with errors shown beside each field.
 - Confirm: "Delete Website rebuild? This can't be undone."
 - Blocked: "Northwind Logistics can't be deleted yet. It has 3 contacts and 2 deals. Move or delete them first." The dialog lists them, with links, and delete buttons for activities.
 - Empty: "No deals yet. Add your first deal." or "No contacts match your search."
-- Load failure: "Couldn't load deals. Check that Accountable is still running, then reload."
+- Load failure: "Couldn't load deals. Check your connection, then reload."
+- A save that can't reach the server: "Couldn't reach Accountable. Check your connection, then try again." The form stays open with what was typed. Nothing is queued to send later.
+- Saving or deleting a record that someone else has deleted is refused: "Deal not found."
 
 ## Choices beyond the requirements
 
@@ -74,3 +77,5 @@ Add and edit open in a dialog, with errors shown beside each field.
 ## Known limitations
 
 - **Deleting takes many steps.** A deal with history needs every entry deleted first, and an organization needs everything under it cleared. The "can't delete" dialog lists the linked records so they are easy to reach. Alternative: delete activities along with their contact or deal.
+- **The later save wins, with no warning.** A form sends every field, so one opened before a teammate's change puts the old values back. On a deal that includes its stage, and the timeline records the move.
+- **Screens don't update on their own.** A teammate's changes appear when you open a screen, save something or come back to the window.

@@ -52,3 +52,4 @@ $777,000     $369,125
 
 - **The drag-and-drop library is quiet.** `@hello-pangea/dnd` has had no release since early 2025 and its original maintainer has stepped back. It is still the best fit for an ordered board with keyboard support. The fallback is `dnd-kit`.
 - **Won and Lost columns grow without limit.** The board shows every card. It is tested with 500 deals.
+- **The board can be behind.** A drop saves a place by number, so if a teammate has moved cards since the board loaded, the card can land a place or two from where it was dropped.

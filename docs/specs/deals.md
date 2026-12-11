@@ -28,7 +28,7 @@ Part of [the spec](../spec.md). The table, record page, forms and deleting are i
 
 | Table           | Columns                                                                                                                                                       |
 | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `deals`         | `id`, `organization_id`, `contact_id`, `name`, `stage`, `value` (integer), `probability` (0 to 100), `close_date`, `previous_close_date`, `last_open_stage`, `position` |
+| `deals`         | `id`, `organization_id`, `contact_id`, `name`, `stage`, `value` (64-bit integer), `probability` (0 to 100), `close_date`, `previous_close_date`, `last_open_stage`, `position`, `added_by`, `changed_by` |
 
 `previous_close_date` and `last_open_stage` hold what the timeline can't be trusted for, since its entries can be deleted.
 
@@ -50,7 +50,7 @@ Part of [the spec](../spec.md). The table, record page, forms and deleting are i
 **Calculations:**
 
 - Expected revenue of a deal: `value × probability / 100`, rounded half up.
-- Late: stage is open and `close_date` is before today.
+- Late: stage is open and `close_date` is before today, as it is for the person looking.
 
 ## API
 
@@ -65,6 +65,7 @@ In `PUT /api/deals/{id}`, `probability` and `close_date` are optional: left out,
 
 - Deal values are whole dollars. Every deal has a close date.
 - A Won or Lost deal's close date, and the time an activity happened, can't be in the future.
+- Only a close date that is being changed is checked. A saved one is accepted as it is, even if a teammate further east set it and it is still tomorrow for you.
 - A Won or Lost deal whose contact has moved can't be reopened until it has a contact at its organization.
 - An organization or contact added from inside the deal form is kept even if the deal is cancelled.
 - Expected revenue is rounded to whole dollars for each deal, then added up, so totals always agree.

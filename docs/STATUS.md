@@ -2,6 +2,8 @@ The MVP in `docs/changes/mvp/plan.md` is built, all phases, and on `main`.
 
 The docs are reorganized for future changes. `docs/spec.md` summarizes the whole product as it stands today and indexes the detail, one file for each area in `docs/specs/`. Each change keeps its `intent.md` and `plan.md` in `docs/changes/<branch name>/`. The MVP's are in `docs/changes/mvp/`.
 
+On the `multi-user` branch the spec already describes sign-in, search, the user menu and deploying to Render. None of it is planned or built yet, so the app still runs as below.
+
 ## Run
 
 Needs Node 24.15 or later, uv and, for the tests, Chrome. The checks also need gitleaks (`brew install gitleaks`, or `winget install -e --id Gitleaks.Gitleaks` on Windows).

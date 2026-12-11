@@ -28,12 +28,13 @@ The brand skill (`.claude/skills/brand/SKILL.md`) takes priority over anything h
 - Copy is plain business English with short labels and no exclamation marks.
 - Money reads `$12,500`, shortened on chart axes and funnel labels (`$20K`, `$1.54M`). Dates read `Dec 8, 2026`.
 
-The navigation sits across the top on the page background: the name "Accountable", then the five sections, the current one in a Midnight pill with white text. This leaves the full width for the board. At the far right, an icon button switches mode: a moon labelled "Switch to dark mode", or in dark mode a sun labelled "Switch to light mode".
+The navigation sits across the top on the page background: the name "Accountable", then the five sections, the current one in a Midnight pill with white text. This leaves the full width for the board. At the far right are the [search box](search.md) and the button with your initials, which opens [the menu](sign-in.md#the-menu).
 
 The dashboard and pipeline follow mockup C (`docs/mockups/c-dashboard.html` and `c-pipeline.html`, with screenshots beside them). The mockups show the look only, in light mode. Where they differ from this spec, the spec wins.
 
 - Styling is CSS Modules. Every color is a CSS custom property in `shared/styles/tokens.css`, with a value for each mode, so components name no colors of their own.
-- The chosen mode is saved in the browser's `localStorage` and applied before the page is first drawn, so a reload in dark mode doesn't flash light.
+- The chosen theme (Light, Dark or System) is saved in the browser's `localStorage` and applied before the page is first drawn, so a reload in dark mode doesn't flash light. The sign-in screen follows it too.
+- System shows light or dark mode as the device is set, and changes with it without a reload.
 
 ## Dark mode
 
@@ -64,7 +65,7 @@ The layout, type and brand colors are the same as in light mode. These change:
 ## Choices beyond the requirements
 
 - The serif accent font is used for the dashboard's opening sentence, in place of a tagline.
-- The light or dark choice belongs to one address in one browser, not to the data, so `npm run seed` and restoring a backup leave it alone. A tab that is already open keeps its mode until it is reloaded. If the browser blocks storage, the app starts light, and a switch lasts until a reload.
+- The theme choice belongs to one address in one browser, not to the person or the data, so signing out, `npm run seed` and restoring a backup leave it alone. A tab that is already open keeps its choice until it is reloaded. If the browser blocks storage, the app starts light, and a choice lasts until a reload.
 
 ## Known limitations
 

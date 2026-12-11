@@ -10,7 +10,7 @@ Part of [the spec](../spec.md). The table, record page, forms and deleting are i
 
 | Table           | Columns                                                                                                                                                       |
 | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `organizations` | `id`, `name`, `website`, `industry`, `notes`                                                                                                                    |
+| `organizations` | `id`, `name`, `website`, `industry`, `notes`, `added_by`, `changed_by`                                                                                          |
 
 ## API
 

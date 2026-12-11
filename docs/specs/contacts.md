@@ -17,7 +17,7 @@ Part of [the spec](../spec.md). The table, record page, forms and deleting are i
 
 | Table           | Columns                                                                                                                                                       |
 | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `contacts`      | `id`, `organization_id`, `name`, `email`, `phone`, `job_title`, `status` (lead, qualified, customer)                                                            |
+| `contacts`      | `id`, `organization_id`, `name`, `email`, `phone`, `job_title`, `status` (lead, qualified, customer), `added_by`, `changed_by`                                  |
 
 ## API
 

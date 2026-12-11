@@ -12,13 +12,13 @@ Part of [the spec](../spec.md). The record pages that hold timelines are in [rec
 ## Activity box and timeline
 
 - The activity box starts on Call with the time set to now, which keeps up with the clock until changed. Follow-up shortcuts are Tomorrow, In 3 days and Next week. Ctrl+Enter (Cmd+Enter on Mac) saves.
-- Each timeline entry shows its type, description, time, deal (on contact pages), follow-up with a done checkbox, and edit and delete.
+- Each timeline entry shows its type, description, time, who added it, deal (on contact pages), follow-up with a done checkbox, and edit and delete.
 
 ## Data
 
 | Table           | Columns                                                                                                                                                       |
 | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `activities`    | `id`, `contact_id` or `deal_id` (exactly one), `type` (note, call, email, stage), `description`, `happened_at`, `follow_up_date`, `done`                        |
+| `activities`    | `id`, `contact_id` or `deal_id` (exactly one), `type` (note, call, email, stage), `description`, `happened_at`, `follow_up_date`, `done`, `added_by`, `changed_by` |
 
 ## API
 
@@ -37,3 +37,4 @@ Part of [the spec](../spec.md). The record pages that hold timelines are in [rec
 ## Known limitations
 
 - **A deal's history follows its main contact.** If the contact is changed, earlier calls on that deal appear on the new person's timeline.
+- **Follow-ups belong to nobody in particular.** Everyone sees all of them on the dashboard, and anyone can mark one done.

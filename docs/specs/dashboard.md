@@ -8,13 +8,13 @@ Part of [the spec](../spec.md). The look is in [design.md](design.md).
 - **R34** Revenue won by month (line chart) and deals won by month (bar chart).
 - **R35** A visual of the open pipeline by stage.
 - **R36** A sales funnel from New to Won: a deal counts at every stage up to its current one, a lost deal up to the stage it was lost from.
-- **R37** The 10 most recent activities, and every follow-up not yet done.
+- **R37** The 10 most recent activities, and every follow-up not yet done, for the whole team.
 - **R38** All figures match the data and update without a reload.
 
 ## Screen
 
 ```
-Accountable   (Dashboard)  Organizations  Contacts  Deals  Pipeline       (mode)
+Accountable   (Dashboard)  Organizations  Contacts  Deals  Pipeline   [Search] (JO)
 
               3 follow-ups are overdue and 2 are due today.
 
@@ -44,6 +44,7 @@ Accountable   (Dashboard)  Organizations  Contacts  Deals  Pipeline       (mode)
 - Line and bar charts are separate, each with one axis, hover details and the current month marked "to date". The line has a flat faint fill and is dashed into the current month. The bars show their counts.
 - The funnel is a tapered shape, with each stage's value and share of New beside it.
 - Each chart has a hidden data table for screen readers.
+- Each entry in Recent activity shows who added it.
 
 ## Calculations
 
@@ -65,3 +66,4 @@ Accountable   (Dashboard)  Organizations  Contacts  Deals  Pipeline       (mode)
 ## Known limitations
 
 - **The deals-won chart looks flat.** The sample data has 16 won deals over 12 months, so most bars are 1.
+- **Months turn at different times.** A deal won by a teammate who is already into next month isn't in your figures until your month turns.
