@@ -6,10 +6,10 @@ Every change is reviewed against this policy before it merges. The reviewer repo
 
 Make a separate pass over every change for each of these:
 
-- **Bugs:** the code does what it's meant to, including when something goes wrong.
+- **Bugs:** the code does what it's meant to, including when something goes wrong, and when input or a reply from outside, such as Supabase or the database, is empty, huge, the wrong shape or malformed.
 - **Security:** no secrets or personal data are exposed, and nobody can do what they shouldn't.
-- **Matches the spec and plan.md:** the change does what `docs/spec.md`, the area files in `docs/specs/` that it touches and `plan.md` say, with nothing missing and nothing extra.
-- **Described by the spec:** every piece of behavior in the change has a home in its area's file in `docs/specs/`, or in `docs/spec.md` if it belongs to the whole product. Flag any code that the spec doesn't describe, any spec file the change affects but leaves out of date, and any area file missing from the index in `docs/spec.md`.
+- **Matches the spec and plan.md:** the change does what `docs/spec.md`, the area files in `docs/specs/` that it touches and `plan.md` say, with nothing missing and nothing extra. Take each thing the spec says happens when something fails, find the code and the test that carry it out, and try it with each shape of failure.
+- **Described by the spec:** every piece of behavior in the change has a home in its area's file in `docs/specs/`, or in `docs/spec.md` if it belongs to the whole product. Flag any code that the spec doesn't describe, including each setting or environment variable it reads, even one only the tests set, and what other tabs and states see. Flag any spec file the change affects but leaves out of date, and any area file missing from the index in `docs/spec.md`.
 - **Matches STANDARDS.md:** the code follows `docs/STANDARDS.md`, the repo's coding guidelines.
 
 ## Important

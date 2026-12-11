@@ -4,13 +4,15 @@ The docs are reorganized for future changes. `docs/spec.md` summarizes the whole
 
 ## Multi-user (Dec 11, 2026)
 
-The `multi-user` branch builds `docs/changes/multi-user/plan.md`, in three phases. All three are built and pass `npm run check`: 287 backend, 254 frontend and 91 end-to-end tests, with 99% backend and 97% frontend coverage. Every unit test runs in under a second. The slowest is the navigation test in `App.test.tsx`, at 0.77 to 0.88 s, so it has the least room. The checks by hand against Supabase haven't been done.
+The `multi-user` branch builds `docs/changes/multi-user/plan.md`, in three phases. All three are built and pass `npm run check`: 287 backend, 255 frontend and 94 end-to-end tests, with 99% backend and 98% frontend coverage. Every unit test runs in under a second. The slowest is the navigation test in `App.test.tsx`, at 0.77 to 0.88 s, so it has the least room. The live project's row level security and security advisors were checked on Dec 11 (below), but the other checks by hand haven't been done.
 
 - Phase 1, sign-in and the database: everyone signs in through Supabase, the data is in Postgres with the tables made by migrations, records and activities show who added them, and `render.yaml` describes the service. `npm run check` passed, with 272 backend, 232 frontend and 78 end-to-end tests.
 - Phase 2, search: a box in the top bar finds any organization, contact or deal by part of its name. `npm run check` passed, with 287 backend, 243 frontend and 82 end-to-end tests, and the slowest unit test took 0.73 s.
 - Phase 3, the user menu: the button with your initials holds the theme (Light, Dark or System) and "Sign out". It replaces the dark mode button, and a theme chosen with that button carries over. `ui-check` now opens `npm run dev:test`.
 
 `npm run dev:test` was tried in phase 1. After phase 3, `npm run build` then `npm start`, on a temporary SQLite database with made-up Supabase settings, served the app and a record's address, and refused `/api` without a sign-in.
+
+On Dec 11 the live Supabase project was read through its MCP server, and nothing was changed. It has the five tables in `public`: `alembic_version` with 1 row, `organizations` 12, `contacts` 35, `deals` 45 and `activities` 80, which looks like the migration and the sample data having run there. Row level security is on for all five and none has a policy, so the Data API, if it is on, reads and writes nothing. The security advisors found no errors. They warn that leaked password protection is off in Supabase Auth, and note for each table that RLS has no policy, which is intended.
 
 Left for you:
 
@@ -182,16 +184,36 @@ During the build, the contrast test caught the chart library's grey money labels
 
 The wider dates then split over two lines in a contact's list of deals. A date now moves to the next line whole.
 
-## Review fixes (Dec 11, 2026)
+## Review findings (Dec 11, 2026)
 
-The reviewer's one Important finding is fixed: `FRONTEND_DIST` is now described in `docs/specs/setup.md`. The same gap for `API_PORT`, `WEB_PORT` and `VITE_CACHE_DIR`, which the test scripts set, is closed in `docs/specs/testing.md`. The reviewer's five nits are not yet fixed.
+From the review of the `multi-user` branch against `docs/REVIEW.md`. The Important finding is fixed. Nits 3 to 6 are not.
+
+Important:
+
+1. `FRONTEND_DIST`, which the app reads, was in no spec file. It is in `docs/specs/setup.md` now. `API_PORT`, `WEB_PORT` and `VITE_CACHE_DIR`, which the test scripts set and which had the same gap, are in `docs/specs/testing.md`.
+
+Nits:
+
+2. The test counts at the top of "Multi-user" were old. They match the last `npm run check` now.
+3. When Supabase's reply has no `disable_signup`, the sign-up check at start-up passes without a warning (`backend/app/auth.py:47-51`). `sign-in.md` says it warns whenever Supabase can't be asked.
+4. `sign-in.md` doesn't say that signing out in one tab leaves the others on the sign-in screen without "Your sign-in has ended."
+5. `sign-in.md` promises RS256 keys, but no test signs with one.
+6. A key set the app can't use gives a 401, not a 503 (`auth.py:71-75`). The browser then signs everyone out, instead of saying "Couldn't check your sign-in."
+
+Corrections: one, in `docs/changes/multi-user/corrections.md`. Claude began building all five parts of the plan itself, and was told to use an agent team, one teammate for each part.
+
+What the checks caught: nothing in this round. `npm run check` passed both times, after the review fixes. The commits don't say what the checks caught while the change was built. `ui-check` found the five problems under "UI check fixes".
+
+Also this round: the Supabase MCP server was registered with a placeholder project ref, in `~/.claude.json` outside the repo, so its sign-in was refused until the real ref was set. If it is refused again, look at the ref first.
+
+Repeated mistakes: a behavior or setting that the spec doesn't describe has now come up four times, in the third review (nit 4), the dark mode review (nits 3 and 6) and here (Important 1, nit 4). A spec statement that the code doesn't carry out came up in the fourth review (nit 3, the funnel) and here (nit 3). Unusual input or replies handled wrongly came up in the first review (nit 5), the fourth (nit 5) and here (nit 6). `AGENTS.md` and `docs/REVIEW.md` are reworded for each. No tool could catch them: only the settings could be found by a scan, and a test for that would break whenever the code reads its settings another way.
 
 ## Still open
 
 - In dark mode, the calendar that drops from a date box takes the computer's setting, so it is white on a computer set to light. None of the CSS tried changes it. This was seen in headless Chrome 159, so check it in a normal window. Following the app would take a date picker library.
 
 - A `.env` added with `git add -f` gets past the commit hook and CI, since `.gitleaks.toml` allows that path.
-- The `.env` hook reads a shell command as text, so one that builds the file name another way gets through.
+- The `.env` hook reads a shell command as text, so one that builds the file name another way gets through. It also refuses harmless ones: a search of the code for `process.env` was blocked, because the text contains `.env`.
 - `typescript-eslint` doesn't support TypeScript 7 yet. The root `package.json` holds TypeScript 6.0.3 for ESLint alone, and `frontend` keeps 7.0.2 for `tsc` and the build. Drop the root one once typescript-eslint supports 7.
 - The checks cover `frontend/` and `backend/`. The TypeScript in `e2e/` and the scripts in `.claude/hooks/` aren't formatted, linted or type checked.
 - Not tried on Mac or Windows (R39).

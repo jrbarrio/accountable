@@ -33,7 +33,7 @@ Fix what a check finds. Never loosen a rule, and ask first if one doesn't suit t
 ## Finishing work
 
 Run `npm run check` and fix any failures.
-Describe new behavior in its area's file in `docs/specs/`, including what happens when something fails and each limit the plan accepts.
+Describe new behavior in its area's file in `docs/specs/`: each setting or environment variable the code reads, even one only the tests set, what happens when something fails, what other tabs and states see, and each limit the plan accepts. Before you finish, find each of them in the spec.
 In the same change, bring every spec file it affects up to date, including `docs/spec.md` when the summary or index changes. A new area gets its own file and a line in the index.
 When you fix a review finding, look for other cases of the same mistake and fix those too.
 Update `docs/STATUS.md` when you finish a piece of work
