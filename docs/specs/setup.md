@@ -27,6 +27,7 @@ Set up once, in Supabase's dashboard:
 
 - They are read from `.env` at the repo root, which git ignores. `.env.example` lists the names. A value set in the shell, or in Render, wins over the file.
 - The app needs all three. None has a default, and it says which is missing. `seed` needs only `DATABASE_URL`.
+- `FRONTEND_DIST` is a fourth setting, optional and for the tests only. It names the folder holding the built app, and without it the app serves `frontend/dist`. A folder with no `index.html` means only the API is served ([deployment.md](deployment.md)).
 - Paste the connection string as Supabase shows it. Take the session pooler's, not the direct connection's, which Render can't reach.
 - A SQLite file is written `sqlite:///path/to/file.db`, with four slashes before a full path on Mac and Linux. Anything but that or a `postgresql://` string stops the app, with a message that doesn't repeat it, since it holds a password.
 

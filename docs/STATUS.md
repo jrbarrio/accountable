@@ -182,6 +182,10 @@ During the build, the contrast test caught the chart library's grey money labels
 
 The wider dates then split over two lines in a contact's list of deals. A date now moves to the next line whole.
 
+## Review fixes (Dec 11, 2026)
+
+The reviewer's one Important finding is fixed: `FRONTEND_DIST` is now described in `docs/specs/setup.md`. The same gap for `API_PORT`, `WEB_PORT` and `VITE_CACHE_DIR`, which the test scripts set, is closed in `docs/specs/testing.md`. The reviewer's five nits are not yet fixed.
+
 ## Still open
 
 - In dark mode, the calendar that drops from a date box takes the computer's setting, so it is white on a computer set to light. None of the CSS tried changes it. This was seen in headless Chrome 159, so check it in a normal window. Following the app would take a date picker library.
