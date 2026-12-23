@@ -36,7 +36,7 @@ Part of [the spec](../spec.md). The table, record page, forms and deleting are i
 
 **Contact and organization:** the main contact must work at the deal's organization when a deal is created, when either one is changed, and whenever the deal is open. So a Won or Lost deal whose contact has since moved can still be edited, but reopening it is refused until it has a contact at the organization.
 
-**Changing stage** (by dragging or from the edit form):
+**Changing stage** (by dragging, from the edit form or by the Copilot, which moves a deal the way a drag does, to the top of the column):
 
 1. `probability` is the value sent with the change, or else the new stage's usual one.
 2. Moving to Won or Lost: if the old stage was open, copy `close_date` to `previous_close_date`. Set `close_date` to the date sent, or else today.

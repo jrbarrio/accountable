@@ -37,7 +37,7 @@ Part of [the spec](../spec.md). The Supabase project is set up as in [setup.md](
 ## Staying signed in
 
 - The browser keeps the sign-in and renews it until the person signs out, so it survives a restart. If the browser blocks storage, it lasts until a reload.
-- Signing out signs out this browser, all its tabs, and clears the data they had loaded. It works even if Supabase can't be reached.
+- Signing out signs out this browser, all its tabs, and clears the data they had loaded, including the Copilot's conversation and any change it was waiting to have confirmed. It works even if Supabase can't be reached.
 - If the sign-in can't be renewed, or the API refuses it, the sign-in screen returns with "Your sign-in has ended. Sign in again." Anything typed in an open form is lost.
 - Losing the connection doesn't end a sign-in. If a saved one can't be renewed as the app opens because Supabase can't be reached, the app says "Couldn't reach Accountable. Check your connection, then reload." in place of the sign-in screen, and keeps the sign-in. "Loading…" shows for about half a minute first, while Supabase's client retries.
 
@@ -59,11 +59,12 @@ Part of [the spec](../spec.md). The Supabase project is set up as in [setup.md](
 - Reordering cards within a column doesn't count as a change.
 - A stage entry is added by whoever moved the deal.
 - A record page's details end with "Added by" and "Last changed by". Timeline entries and Recent activity show who added each one. Tables, board cards and follow-up lists don't.
+- A change made through the Copilot, once confirmed, is the person's own: it records their email, as if they had made it in the app ([copilot.md](copilot.md)).
 - The four tables each have `added_by` and `changed_by`, holding email addresses. The API returns both, and neither can be sent to it. Both are empty for the sample data, which shows as "Sample data".
 
 ## Checking requests
 
-- Every `/api` route needs the person's Supabase access token, in `Authorization: Bearer`.
+- Every `/api` route needs the person's Supabase access token, in `Authorization: Bearer`. That includes the Copilot's two routes, and the calls the Copilot makes to the app's own routes use the same token, so it can do no more than the person.
 - The backend checks the token's signature against the project's published keys, and that it comes from this project, hasn't expired and belongs to a signed-in person with an email address. Anything else gets 401, and so does the publishable key on its own.
 - The signature may be ES256 or RS256, whichever the project's keys make, and 30 seconds is allowed for the two clocks to differ.
 - The keys are fetched from Supabase and kept for 10 minutes. If they can't be fetched, the API answers 503: "Couldn't check your sign-in. Try again shortly."

@@ -46,7 +46,7 @@ $777,000     $369,125
 
 | Endpoint                              | Purpose                                                          |
 | ------------------------------------- | ---------------------------------------------------------------- |
-| `POST /api/deals/{id}/move`           | `{stage, position}` from the board                               |
+| `POST /api/deals/{id}/move`           | `{stage, position}` from the board, and from the Copilot with position 0 |
 
 ## Known limitations
 

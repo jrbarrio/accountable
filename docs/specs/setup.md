@@ -4,9 +4,9 @@ Part of [the spec](../spec.md). Running on Render is in [deployment.md](deployme
 
 ## Requirements
 
-- **R39** One-time setup is installing Node.js and uv, running `npm install`, setting up a Supabase project and putting its three settings in `.env`. After that, `npm run dev` starts everything on Mac, Linux and Windows.
+- **R39** One-time setup is installing Node.js and uv, running `npm install`, setting up a Supabase project and putting its three settings in `.env`. An OpenRouter key for the Copilot can be added there too, at any time. After that, `npm run dev` starts everything on Mac, Linux and Windows.
 - **R40** An empty database is filled with sample data when the app first starts. `npm run seed` resets a SQLite database to it, after saving a new dated backup of the current data, and refuses any other database. No backup is ever overwritten.
-- **R41** `npm test` runs all tests without touching real data or Supabase, whether or not `.env` has settings.
+- **R41** `npm test` runs all tests without touching real data, Supabase or OpenRouter, whether or not `.env` has settings.
 
 ## The Supabase project
 
@@ -24,10 +24,14 @@ Set up once, in Supabase's dashboard:
 | `DATABASE_URL`             | Where the data is: the project's session pooler connection string, or a SQLite file       |
 | `SUPABASE_URL`             | The project's address                                                                     |
 | `SUPABASE_PUBLISHABLE_KEY` | The key the browser signs in with                                                         |
+| `OPENROUTER_API_KEY`       | Optional. The Copilot's key to OpenRouter. Without it everything else works ([copilot.md](copilot.md)) |
+| `COPILOT_MODEL`            | Optional. The Copilot's model on OpenRouter. The default is `openrouter/free`             |
 
 - They are read from `.env` at the repo root, which git ignores. `.env.example` lists the names. A value set in the shell, or in Render, wins over the file.
-- The app needs all three. None has a default, and it says which is missing. `seed` needs only `DATABASE_URL`.
-- `FRONTEND_DIST` is a fourth setting, optional and for the tests only. It names the folder holding the built app, and without it the app serves `frontend/dist`. A folder with no `index.html` means only the API is served ([deployment.md](deployment.md)).
+- The app needs the first three. None has a default, and it says which is missing. `seed` needs only `DATABASE_URL`.
+- The Copilot's two are optional. A missing `OPENROUTER_API_KEY` neither stops the app nor warns at start-up: the Copilot's panel says it isn't set up when someone uses it. The key is read at start-up, so a new one needs a restart. Someone who runs the app puts it in `.env` beside the others, and `.env.example` lists the name. The key goes only to OpenRouter, never to the browser.
+- `OPENROUTER_BASE_URL` is another optional setting, for the tests only, like `FRONTEND_DIST`. It says where OpenRouter is (`https://openrouter.ai/api/v1` without it), and the tests point it at a stand-in model ([testing.md](testing.md)).
+- `FRONTEND_DIST` is another setting, optional and for the tests only. It names the folder holding the built app, and without it the app serves `frontend/dist`. A folder with no `index.html` means only the API is served ([deployment.md](deployment.md)).
 - Paste the connection string as Supabase shows it. Take the session pooler's, not the direct connection's, which Render can't reach.
 - A SQLite file is written `sqlite:///path/to/file.db`, with four slashes before a full path on Mac and Linux. Anything but that or a `postgresql://` string stops the app, with a message that doesn't repeat it, since it holds a password.
 

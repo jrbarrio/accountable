@@ -28,6 +28,8 @@ Part of [the spec](../spec.md). The record pages that hold timelines are in [rec
 | `PUT, DELETE /api/activities/{id}`    | Edit, delete                                                     |
 | `PUT /api/activities/{id}/done`       | `{done}`                                                         |
 
+The Copilot ([copilot.md](copilot.md)) calls the first and last of these, once a person has confirmed, to add a note, call, email or follow-up and to mark one done. It doesn't edit or delete activities.
+
 ## Choices beyond the requirements
 
 - Stage entries can be deleted but not edited. Activities can't be moved to another contact or deal.

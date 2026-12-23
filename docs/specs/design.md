@@ -24,14 +24,15 @@ The brand skill (`.claude/skills/brand/SKILL.md`) takes priority over anything h
 - Delete buttons are filled Raspberry on record pages and in the confirmation. The trash icons in tables, timelines and the "can't delete" dialog are drawn in the darker raspberry, as they sit straight on the panel.
 - A table's search box has a clear button in the muted color, in place of Chrome's blue one.
 - Panels have 16px corners and no outline. Controls have 8px corners, badges are pills. Spacing steps in 8px. No gradients, and no single-edge borders on panels or the page top.
-- Color is never the only signal: stages show their name, late deals say "Late".
+- Color is never the only signal: stages show their name, late deals say "Late", and a failed Copilot tool says "Failed".
+- The Copilot's panel uses only colors already here: a panel (white, or black in dark mode), the person's messages in a Midnight fill, a confirm card in the page color like a board's deal card, errors in the raspberry text color, and tool names and arguments in JetBrains Mono. It adds no color and no new dark mode value.
 - White text on Cerulean or Raspberry is at least 14px semibold.
 - Motion answers actions (dragging, opening a dialog). Charts draw once. Reduced-motion settings are respected.
 - Keyboard focus is visible and icon buttons have text labels.
 - Copy is plain business English with short labels and no exclamation marks.
 - Money reads `$12,500`, shortened on chart axes and funnel labels (`$20K`, `$1.54M`). Dates read `Dec 8, 2026`.
 
-The navigation sits across the top on the page background: the name "Accountable", then the five sections, the current one in a Midnight pill with white text. This leaves the full width for the board. At the far right are the [search box](search.md) and the button with your initials, which opens [the menu](sign-in.md#the-menu).
+The navigation sits across the top on the page background: the name "Accountable", then the five sections, the current one in a Midnight pill with white text. This leaves the full width for the board. At the far right are the [search box](search.md), the Copilot button, which opens [the Copilot's panel](copilot.md#the-panel) down the right-hand side beside the page, and the button with your initials, which opens [the menu](sign-in.md#the-menu). The Copilot button has the same shape as the section pills, with an outline-style Lucide sparkles icon, and while the panel is open it takes the current section's Midnight pill look (Sea Mist in dark mode).
 
 The dashboard and pipeline follow mockup C (`docs/mockups/c-dashboard.html` and `c-pipeline.html`, with screenshots beside them). The mockups show the look only, in light mode. Where they differ from this spec, the spec wins.
 
