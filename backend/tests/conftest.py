@@ -8,6 +8,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import jwt
 import pytest
 from app import seed, settings
+from app.copilot import changes as copilot_changes
 from app.crm import rules
 from app.db import Database
 from app.main import create_app
@@ -21,6 +22,7 @@ NOW = datetime(2026, 12, 8, 12, 0, tzinfo=UTC)
 
 PERSON = "jane.okafor@acme.example"
 PUBLISHABLE_KEY = "sb_publishable_test"
+MODEL_KEY = "sk-or-test-key-1234"
 KEY_ID = "test-key"
 SIGNING_KEY = ec.generate_private_key(ec.SECP256R1())
 PUBLISHED_KEY = ECAlgorithm.to_jwk(SIGNING_KEY.public_key(), as_dict=True) | {"kid": KEY_ID, "alg": "ES256"}
@@ -57,6 +59,57 @@ def stand_in():
     server.server_close()
 
 
+class ModelStandIn(ThreadingHTTPServer):
+    """Plays OpenRouter: answers each call to /chat/completions with the next scripted reply.
+
+    A reply is a message (`{"content": …}` or `{"tool_calls": […]}`), a `(status, body)` pair, or a function
+    that is given what the app sent and gives one of those. `requests` holds what the app sent.
+    """
+
+    script: list
+    requests: list[dict]
+
+    def __init__(self):
+        class Handler(BaseHTTPRequestHandler):
+            def do_POST(handler):
+                size = int(handler.headers["Content-Length"])
+                sent = {"path": handler.path, "authorization": handler.headers.get("Authorization")}
+                sent["body"] = json.loads(handler.rfile.read(size))
+                self.requests.append(sent)
+                reply = self.script.pop(0) if self.script else (500, {"error": "The script ran out."})
+                if callable(reply):
+                    reply = reply(sent["body"])
+                status, body = reply if isinstance(reply, tuple) else (200, {"choices": [{"message": reply}]})
+                data = json.dumps(body).encode()
+                handler.send_response(status)
+                handler.send_header("Content-Length", str(len(data)))
+                handler.end_headers()
+                handler.wfile.write(data)
+
+            def log_message(handler, format, *args):
+                pass
+
+        super().__init__(("127.0.0.1", 0), Handler)
+        self.url = f"http://127.0.0.1:{self.server_address[1]}/api/v1"
+
+
+@pytest.fixture(scope="session")
+def model_server():
+    server = ModelStandIn()
+    threading.Thread(target=server.serve_forever, kwargs={"poll_interval": 0.01}, daemon=True).start()
+    yield server
+    server.shutdown()
+    server.server_close()
+
+
+@pytest.fixture
+def model(model_server):
+    """The stand-in model, with an empty script and nothing yet asked of it."""
+    model_server.script = []
+    model_server.requests = []
+    return model_server
+
+
 @pytest.fixture
 def supabase(stand_in):
     """The stand-in, set up as a Supabase project should be."""
@@ -68,7 +121,7 @@ def supabase(stand_in):
 
 
 @pytest.fixture(autouse=True)
-def isolate(tmp_path, monkeypatch, supabase):
+def isolate(tmp_path, monkeypatch, supabase, model):
     # Never the real database, project or .env, whatever a test forgets.
     monkeypatch.setattr(settings, "ENV_FILE", tmp_path / ".env")
     monkeypatch.setenv("DATABASE_URL", f"sqlite:///{tmp_path / 'accountable.db'}")
@@ -78,6 +131,11 @@ def isolate(tmp_path, monkeypatch, supabase):
     monkeypatch.setenv("NO_PROXY", "127.0.0.1")
     monkeypatch.delenv("RENDER_EXTERNAL_HOSTNAME", raising=False)
     monkeypatch.setattr(rules, "now", lambda: NOW)
+    monkeypatch.setattr(copilot_changes, "now", lambda: NOW)
+    # The Copilot's key and model are the stand-in's, whatever the computer has set
+    monkeypatch.setenv("OPENROUTER_API_KEY", MODEL_KEY)
+    monkeypatch.setenv("OPENROUTER_BASE_URL", model.url)
+    monkeypatch.delenv("COPILOT_MODEL", raising=False)
 
 
 @pytest.fixture

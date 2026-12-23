@@ -8,6 +8,9 @@ import { Deal } from './crm/deals/Deal'
 import { Deals } from './crm/deals/Deals'
 import { Organization } from './crm/organizations/Organization'
 import { Organizations } from './crm/organizations/Organizations'
+import { CopilotButton } from './copilot/CopilotButton'
+import { CopilotPanel } from './copilot/CopilotPanel'
+import { CopilotProvider, useCopilot } from './copilot/useCopilot'
 import { Pipeline } from './crm/pipeline/Pipeline'
 import { SearchBox } from './crm/search/SearchBox'
 import { NotFound } from './shared/NotFound'
@@ -23,37 +26,12 @@ const SECTIONS = [
   ['/pipeline', 'Pipeline'],
 ]
 
-export default function App() {
-  const { status, ended } = useSession()
+/** The page and, when it is open, the Copilot's panel beside it */
+function Body() {
   const { pathname } = useLocation()
-
-  if (status === 'loading') return <p className={`muted ${styles.notice}`}>Loading…</p>
-  if (status === 'unreachable') {
-    return (
-      <p role="alert" className={styles.notice}>
-        Couldn't reach Accountable. Check your connection, then reload.
-      </p>
-    )
-  }
-  // The address stays, so signing in lands on the page that was asked for
-  if (status === 'signed-out') return <SignIn ended={ended} />
-
+  const { open } = useCopilot()
   return (
-    <>
-      <header className={styles.top}>
-        <span className={styles.name}>Accountable</span>
-        <nav aria-label="Sections">
-          {SECTIONS.map(([path, name]) => (
-            <NavLink key={path} to={path} end={path === '/'}>
-              {name}
-            </NavLink>
-          ))}
-        </nav>
-        <div className={styles.tools}>
-          <SearchBox />
-          <UserMenu />
-        </div>
-      </header>
+    <div className={styles.body}>
       {/* Keyed by address, so one record's open dialogs never carry over to the next */}
       <main className={styles.main} key={pathname}>
         <Routes>
@@ -68,6 +46,43 @@ export default function App() {
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>
-    </>
+      {open && <CopilotPanel />}
+    </div>
+  )
+}
+
+export default function App() {
+  const { status, ended } = useSession()
+
+  if (status === 'loading') return <p className={`muted ${styles.notice}`}>Loading…</p>
+  if (status === 'unreachable') {
+    return (
+      <p role="alert" className={styles.notice}>
+        Couldn't reach Accountable. Check your connection, then reload.
+      </p>
+    )
+  }
+  // The address stays, so signing in lands on the page that was asked for
+  if (status === 'signed-out') return <SignIn ended={ended} />
+
+  return (
+    <CopilotProvider>
+      <header className={styles.top}>
+        <span className={styles.name}>Accountable</span>
+        <nav aria-label="Sections">
+          {SECTIONS.map(([path, name]) => (
+            <NavLink key={path} to={path} end={path === '/'}>
+              {name}
+            </NavLink>
+          ))}
+        </nav>
+        <div className={styles.tools}>
+          <SearchBox />
+          <CopilotButton />
+          <UserMenu />
+        </div>
+      </header>
+      <Body />
+    </CopilotProvider>
   )
 }

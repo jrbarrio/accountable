@@ -4,7 +4,7 @@ import path from 'node:path'
 import { defineConfig } from '@playwright/test'
 
 import type { Options } from './fixtures'
-import { ADA, API_PORT, MARCO, SETTINGS, STAND_IN_PORT } from './settings'
+import { ADA, API_PORT, MARCO, MODEL_STAND_IN_PORT, SETTINGS, STAND_IN_PORT } from './settings'
 
 export default defineConfig<Options>({
   testDir: '.',
@@ -34,6 +34,12 @@ export default defineConfig<Options>({
         SUPABASE_PUBLISHABLE_KEY: SETTINGS.SUPABASE_PUBLISHABLE_KEY,
         STAND_IN_ACCOUNTS: JSON.stringify([ADA, MARCO]),
       },
+      reuseExistingServer: false,
+    },
+    {
+      command: 'node model-stand-in.mjs',
+      url: `http://127.0.0.1:${MODEL_STAND_IN_PORT}/__requests`,
+      env: { MODEL_STAND_IN_PORT },
       reuseExistingServer: false,
     },
     {

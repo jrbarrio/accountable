@@ -19,7 +19,7 @@ export type Call = { method: string; path: string; body: unknown }
  * What a route gives back: the JSON to send, a whole Response, or nothing at all (204). Given a
  * function instead, it is called with the request's body and gives that back.
  */
-type Route = ((body: unknown) => unknown) | object | undefined
+type Route = ((body: unknown, signal?: AbortSignal | null) => unknown) | object | undefined
 
 /** A reply the backend gives when it refuses, in its own words. */
 export const refusal = (status: number, detail: string) => Response.json({ detail }, { status })
@@ -38,7 +38,7 @@ export function fakeApi(routes: Record<string, Route>) {
     const key = `${method} ${path}`
     if (!(key in routes)) return refusal(404, 'Not found.')
     const route = routes[key]
-    const reply = typeof route === 'function' ? route(body) : route
+    const reply = typeof route === 'function' ? route(body, init?.signal) : route
     if (reply instanceof Response) return reply
     return reply === undefined ? new Response(null, { status: 204 }) : Response.json(reply)
   })

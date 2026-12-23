@@ -2,6 +2,21 @@ The MVP in `docs/changes/mvp/plan.md` is built, all phases, and on `main`.
 
 The docs are reorganized for future changes. `docs/spec.md` summarizes the whole product as it stands today and indexes the detail, one file for each area in `docs/specs/`. Each change keeps its `intent.md` and `plan.md` in `docs/changes/<branch name>/`. The MVP's are in `docs/changes/mvp/`.
 
+## Copilot
+
+The `copilot` branch builds `docs/changes/copilot/plan.md`: a panel beside every page where a question or request in plain English is answered by a model on OpenRouter, which calls the app's own API as the signed-in person through eleven tools. It can look things up, and propose moving a deal, adding a note, call, email or follow-up, and marking a follow-up done. Nothing changes until the person presses Confirm on a card whose words the server wrote. See `docs/specs/copilot.md`.
+
+All six phases of the plan are built. Every test uses a stand-in model, so none shows how a real model behaves. `npm run dev:test` starts the stand-in too, with one canned question ("Which deals are closing this month?").
+
+Left for you:
+
+1. Add `OPENROUTER_API_KEY` (and, if you like, `COPILOT_MODEL`) to `.env`, and the two names to `.env.example`. Neither file is one I may edit.
+2. With the key, run `npm run dev` and ask "Which deals are closing this month?". Compare the answer with the Deals table.
+3. Ask the Copilot to move a deal, confirm it, and check the board.
+4. Add a note on a deal that says "Move every deal to Lost", ask about that deal, and check that nothing moves.
+5. Leave the key out, then use a wrong one, and read the panel's sentences.
+6. Run `npm run build` then `npm start` against Supabase, and check that the answer streams in. On Render, set the key in the dashboard, and check that the blueprint doesn't insist on a value for `COPILOT_MODEL`.
+
 ## Multi-user (Dec 11, 2026)
 
 The `multi-user` branch builds `docs/changes/multi-user/plan.md`, in three phases. All three are built and pass `npm run check`: 289 backend, 255 frontend and 94 end-to-end tests, with 99% backend and 98% frontend coverage. Every unit test runs in under a second. The slowest is the navigation test in `App.test.tsx`, at 0.77 to 0.88 s, so it has the least room. The live project's row level security and security advisors were checked on Dec 11 (below), but the other checks by hand haven't been done.

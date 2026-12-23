@@ -12,11 +12,13 @@ New, backend:
 | -------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
 | `backend/app/copilot/__init__.py`      | Empty                                                                                                        |
 | `backend/app/copilot/routes.py`        | `POST /api/copilot/chat` (streams NDJSON) and `POST /api/copilot/apply`, and their request models           |
+| `backend/app/copilot/api.py`           | `AppApi`, the in-process client that calls the routes as the person, and `ApiRefused`                       |
 | `backend/app/copilot/agent.py`         | The loop: ask the model, run the tools it calls, yield events, stop after 8 rounds or 120 seconds            |
 | `backend/app/copilot/model.py`         | One call to OpenRouter, and the failure to sentence table (no key, 401, 402, 429, no tool use, timeout, bad reply) |
-| `backend/app/copilot/tools.py`         | The eleven tools: schemas for the model, the read tools, the `propose_` tools, and `AppApi`, the in-process client that calls the routes with the person's token and time zone |
+| `backend/app/copilot/tools.py`         | The eleven tools: schemas for the model, the read tools, the `propose_` tools, and the calls they make through `AppApi` |
 | `backend/app/copilot/changes.py`       | The three kinds of change as Pydantic models, the words for each, and `apply` (in order, stops at the first refusal) |
 | `backend/app/copilot/prompt.py`        | The system prompt, with today's date, and how a tool result is wrapped as record data                        |
+| `backend/tests/copilot_kit.py`         | What the Copilot's tests share: scripted replies and reading the stream's events                             |
 | `backend/tests/test_copilot_model.py`  | Failure sentences, key handling, timeouts                                                                    |
 | `backend/tests/test_copilot_tools.py`  | Each tool, its filters and caps, and what it refuses                                                         |
 | `backend/tests/test_copilot_chat.py`   | The stream end to end, injection, the rounds limit, limits on `messages`                                     |
@@ -28,18 +30,18 @@ New, frontend (all under `frontend/src/copilot/`):
 | ------------------------------------------ | ---------------------------------------------------------------------------------------------- |
 | `types.ts`                                 | The stream's events, messages, tool lines and cards                                             |
 | `stream.ts`, `stream.test.ts`              | Sends a chat and reads the NDJSON line by line, including a line split across chunks            |
-| `useCopilot.tsx`, `useCopilot.test.tsx`    | The context and hook holding the conversation: send, stop, confirm, cancel, new, open and close |
-| `CopilotButton.tsx`, `.test.tsx`           | The top bar button                                                                             |
-| `CopilotPanel.tsx`, `.test.tsx`            | The panel: header, empty state, conversation, scrolling                                         |
-| `ToolLine.tsx`, `.test.tsx`                | A tool's line, and its arguments when opened                                                   |
-| `ConfirmCard.tsx`, `.test.tsx`             | The card and its three states: waiting, working, done or cancelled                              |
-| `Composer.tsx`, `.test.tsx`                | The text box, Send and Stop, the 2,000 limit                                                   |
+| `conversation.ts`                          | The conversation as pure functions: what each event adds, and which messages the server is sent |
+| `useCopilot.tsx`                           | The context and hook holding the conversation: send, stop, retry, confirm, cancel, new, open and close |
+| `CopilotButton.tsx`, `CopilotPanel.tsx`    | The top bar button, and the panel: header, empty state, conversation, scrolling                 |
+| `ToolLine.tsx`, `ConfirmCard.tsx`, `Composer.tsx` | A tool's line, the card and its states, and the text box with Send and Stop              |
+| `Copilot.test.tsx`                         | The panel, the hook, the tool lines, the card and the box, through the whole app                |
 | `Copilot.module.css`                       | Styles, in tokens only                                                                         |
 
 New, elsewhere:
 
 | File                                   | Holds                                                                                                         |
 | -------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `frontend/src/test-copilot.ts`         | Streams for the tests to hand back, and one that waits until it is stopped                                    |
 | `e2e/model-stand-in.mjs`               | The stand-in model for Playwright and `dev:test`: answers `POST /chat/completions` from a queue of scripted replies, and shows the requests it got at `GET /requests` |
 | `e2e/copilot.spec.ts`                  | The end-to-end tests                                                                                          |
 
@@ -54,7 +56,7 @@ Changed:
 | `frontend/src/shared/client.ts`               | Exports the headers and token step, so `stream.ts` doesn't copy them. A 401 in a stream signs out as `api` does |
 | `frontend/src/App.tsx`, `App.module.css`      | The provider and the button in the top bar, and the panel beside `main`, outside its address key        |
 | `frontend/src/App.test.tsx`                   | The button on every screen, and the panel surviving a page change                                       |
-| `frontend/src/shared/styles/tokens.test.ts`   | Nothing to add if it already scans every CSS module. Checked in phase 4                                 |
+| `frontend/src/test-utils.tsx`, `frontend/vite.config.ts` | A route in `fakeApi` is also given the request's signal. The test helper is left out of coverage |
 | `e2e/settings.ts`, `e2e/playwright.config.ts` | `MODEL_STAND_IN_PORT`, the key and `OPENROUTER_BASE_URL` in `SETTINGS`, and a third `webServer`        |
 | `e2e/dev-test.mjs`                            | Starts the stand-in model with the canned answer for `dev:test`                                         |
 | `render.yaml`                                 | `OPENROUTER_API_KEY` and `COPILOT_MODEL` as names with `sync: false`                                    |

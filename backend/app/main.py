@@ -13,6 +13,8 @@ from sqlalchemy.exc import OperationalError
 from sqlalchemy.exc import TimeoutError as PoolTimeout
 
 from app import auth, seed, settings
+from app.copilot import model as copilot_model
+from app.copilot import routes as copilot
 from app.crm import routes as crm
 from app.crm import rules
 from app.db import Database
@@ -72,6 +74,13 @@ def _serve_built_app(app: FastAPI) -> None:
         logger.info("No built app in %s, so only the API is served.", folder)
 
 
+def _copilot_config() -> copilot_model.Config:
+    api_key, name, base_url = settings.optional("OPENROUTER_API_KEY", "COPILOT_MODEL", "OPENROUTER_BASE_URL")
+    return copilot_model.Config(
+        api_key, name or copilot_model.DEFAULT_MODEL, (base_url or copilot_model.DEFAULT_BASE_URL).rstrip("/")
+    )
+
+
 def create_app() -> FastAPI:
     database_url, supabase_url, publishable_key = settings.required(
         "DATABASE_URL", "SUPABASE_URL", "SUPABASE_PUBLISHABLE_KEY"
@@ -80,11 +89,14 @@ def create_app() -> FastAPI:
     app = FastAPI(title="Accountable", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
     app.state.database = Database(database_url)
     app.state.supabase = auth.Supabase(supabase_url, publishable_key)
+    app.state.copilot = _copilot_config()
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=_hosts())
     app.add_exception_handler(RequestValidationError, invalid_input)
     app.add_exception_handler(OperationalError, database_unreachable)
     app.add_exception_handler(PoolTimeout, database_unreachable)
-    app.include_router(crm.router, dependencies=[Depends(auth.signed_in), Depends(in_senders_time_zone)])
+    signed_in = [Depends(auth.signed_in), Depends(in_senders_time_zone)]
+    app.include_router(crm.router, dependencies=signed_in)
+    app.include_router(copilot.router, prefix="/api", dependencies=signed_in)
     # Otherwise the built app would be the answer to an address under /api that leads nowhere
     app.add_api_route(
         "/api/{address:path}",

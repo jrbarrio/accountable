@@ -19,6 +19,7 @@ backend/
     migrations/           changes to the tables
     copilot/
       routes.py           chat and apply
+      api.py              the app's own API, called as the signed-in person
       agent.py            the loop: ask the model, run its tools, stream what happens
       model.py            asks OpenRouter, and turns its failures into sentences
       tools.py            the tools, and the calls they make to the app's own API
@@ -45,7 +46,7 @@ e2e/                      browser tests, and the stand-in for Supabase
 Code is grouped by business area, and the CRM is the first. A later area, such as invoicing, adds one folder in `backend/app/` and one in `frontend/src/`.
 
 - `db.py`, `auth.py` and `shared/` never import from an area. `main.py`, `seed.py`, the migrations and `App.tsx` are where areas are joined together.
-- A later area may use the CRM. The CRM never imports from a later area. The Copilot is such an area, and uses the CRM only through its API: it calls the app's routes in the same process with the person's token, and imports none of the CRM's tables, queries or rules ([copilot.md](copilot.md)).
+- A later area may use the CRM. The CRM never imports from a later area. The Copilot is such an area, and uses the CRM only through its API: it calls the app's routes in the same process with the person's token, and imports none of the CRM's tables, queries or rules, only its request types from `schemas.py` ([copilot.md](copilot.md)).
 - The backend is installed as a package, so the app, `seed` and the tests all import it as `app`, with no path settings.
 - No service or repository layers, and no plug-in system.
 

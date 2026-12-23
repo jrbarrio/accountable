@@ -49,7 +49,13 @@ export default defineConfig(({ mode }) => ({
       provider: 'v8',
       include: ['src/**/*.{ts,tsx}'],
       // The tests and what only they use
-      exclude: ['src/**/*.test.{ts,tsx}', 'src/test-setup.ts', 'src/test-supabase.ts', 'src/test-utils.tsx'],
+      exclude: [
+        'src/**/*.test.{ts,tsx}',
+        'src/test-setup.ts',
+        'src/test-supabase.ts',
+        'src/test-utils.tsx',
+        'src/test-copilot.ts',
+      ],
       reporter: ['text', 'text-summary'],
       thresholds: { statements: 80, branches: 80, functions: 80, lines: 80 },
     },

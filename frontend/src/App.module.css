@@ -45,7 +45,14 @@
   text-align: center;
 }
 
+.body {
+  display: flex;
+  align-items: flex-start;
+}
+
 .main {
+  flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 16px;

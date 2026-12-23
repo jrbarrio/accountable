@@ -42,6 +42,13 @@ describe('the app (R1)', () => {
 
   const menuButton = { name: 'Your menu' }
 
+  test.each(ADDRESSES)('has the Copilot button at %s (R52)', async (address) => {
+    fakeApi({})
+    renderApp(address)
+
+    expect(await screen.findByRole('button', { name: 'Open Copilot' })).toHaveTextContent('Copilot')
+  })
+
   test.each(ADDRESSES)('has the search box and your menu at %s (R44, R47)', async (address) => {
     fakeApi({})
     renderApp(address)

@@ -1,0 +1,213 @@
+.opener {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.opener:hover {
+  background: var(--grid);
+}
+
+.opener[aria-expanded='true'] {
+  background: var(--ink);
+  color: var(--on-ink);
+}
+
+/* Beside the page, from under the top bar to the bottom of the window */
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  flex: none;
+  width: 400px;
+  position: sticky;
+  top: 0;
+  height: calc(100vh - 72px - 24px);
+  margin: 0 24px 24px 0;
+  padding: 16px;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.header h2 {
+  flex: 1;
+  margin: 0;
+}
+
+.conversation {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.examples {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.examples .button {
+  white-space: normal;
+  text-align: left;
+}
+
+.user {
+  align-self: flex-end;
+  max-width: 85%;
+  padding: 8px 12px;
+  border-radius: 16px;
+  background: var(--ink);
+  color: var(--on-ink);
+  /* Text as typed: line breaks stay, and nothing in it is a tag or a link */
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.answer {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.tool {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.toolButton {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 0;
+  color: var(--muted);
+  text-align: left;
+}
+
+.toolButton:hover {
+  color: var(--ink);
+}
+
+.code {
+  font-family: var(--font-mono);
+  font-size: 13px;
+}
+
+.arguments {
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: var(--radius-control);
+  background: var(--page);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.spinner {
+  animation: turn 1s linear infinite;
+}
+
+@keyframes turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation: none;
+  }
+}
+
+.failed {
+  color: var(--raspberry-ink);
+  font-weight: 600;
+}
+
+.problem {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  color: var(--raspberry-ink);
+}
+
+/* The page color, as a deal's card is on the board */
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border-radius: var(--radius-control);
+  background: var(--page);
+}
+
+.cardTitle {
+  margin: 0;
+  font-size: 16px;
+}
+
+.changes {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-wrap: anywhere;
+}
+
+.changes li {
+  display: flex;
+  flex-direction: column;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.composer {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.input {
+  min-height: 36px;
+  max-height: 144px;
+  field-sizing: content;
+  resize: none;
+}
+
+.composerFoot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.composerFoot p {
+  margin-right: auto;
+}

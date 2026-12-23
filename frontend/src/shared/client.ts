@@ -27,8 +27,8 @@ function requestHeaders(token: string | undefined, body: unknown) {
   return headers
 }
 
-/** Calls the backend and returns its JSON, or throws an ApiError with a sentence to show. */
-export async function api<T>(path: string, method = 'GET', body?: unknown): Promise<T> {
+/** Sends a request to the backend and gives its response, or throws an ApiError with a sentence to show. */
+export async function send(path: string, method = 'GET', body?: unknown, signal?: AbortSignal): Promise<Response> {
   const headers = requestHeaders(await accessToken(), body)
   let response: Response
   try {
@@ -36,8 +36,11 @@ export async function api<T>(path: string, method = 'GET', body?: unknown): Prom
       method,
       headers,
       body: body === undefined ? undefined : JSON.stringify(body),
+      signal,
     })
-  } catch {
+  } catch (error) {
+    // Stopped on purpose: the caller knows, and nothing went wrong
+    if (signal?.aborted) throw error
     throw new ApiError(0, UNREACHABLE)
   }
   if (!response.ok) {
@@ -50,5 +53,11 @@ export async function api<T>(path: string, method = 'GET', body?: unknown): Prom
     const fallback = response.status === 422 ? 'Check the values and try again.' : 'Something went wrong. Try again.'
     throw new ApiError(response.status, typeof detail === 'string' ? detail : fallback)
   }
+  return response
+}
+
+/** Calls the backend and returns its JSON, or throws an ApiError with a sentence to show. */
+export async function api<T>(path: string, method = 'GET', body?: unknown): Promise<T> {
+  const response = await send(path, method, body)
   return response.status === 204 ? (undefined as T) : response.json()
 }
