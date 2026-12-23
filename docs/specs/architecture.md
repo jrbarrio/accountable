@@ -19,8 +19,10 @@ backend/
     migrations/           changes to the tables
     copilot/
       routes.py           chat and apply
-      model.py            asks OpenRouter
-      tools.py            the tools, and the words for each change
+      agent.py            the loop: ask the model, run its tools, stream what happens
+      model.py            asks OpenRouter, and turns its failures into sentences
+      tools.py            the tools, and the calls they make to the app's own API
+      changes.py          the words for each change, and applying a confirmed card
       prompt.py           the instructions the model is given
     crm/
       tables.py           tables (SQLAlchemy Core)
@@ -76,7 +78,7 @@ Errors: 401 without a valid sign-in, 404 for a missing record, 422 for invalid i
 | Migrations       | Alembic                                    |
 | Checking tokens  | PyJWT, with `cryptography`                 |
 | Time zones       | `zoneinfo`, with `tzdata`                  |
-| Asking OpenRouter, and calling the app's own routes | `httpx`  |
+| Asking OpenRouter, and calling the app's own routes | `httpx2`, already a test library |
 
 ## Frontend
 

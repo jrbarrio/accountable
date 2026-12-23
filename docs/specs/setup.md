@@ -54,6 +54,7 @@ Set up once, in Supabase's dashboard:
 - When `DATABASE_URL` isn't a SQLite file, `seed` changes nothing and says why.
 - A backup sits beside the database, named with the date and time, such as `accountable.backup-2026-12-08-173512.db`. If that name is taken, a number is added. Old backups stay until deleted by hand.
 - With no database yet, `seed` creates one and makes no backup.
+- `dev:test` also starts a stand-in model, so the Copilot answers a few made-up questions with no key ([testing.md](testing.md)).
 - `dev:test` signs in a made-up account, whose details it prints. It is how ui-check looks at the app.
 - Scripts avoid shell-specific syntax.
 - `docs/STATUS.md` explains how to run the app and how to restore a backup.
