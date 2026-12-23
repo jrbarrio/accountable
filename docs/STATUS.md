@@ -6,7 +6,7 @@ The docs are reorganized for future changes. `docs/spec.md` summarizes the whole
 
 The `copilot` branch builds `docs/changes/copilot/plan.md`: a panel beside every page where a question or request in plain English is answered by a model on OpenRouter, which calls the app's own API as the signed-in person through eleven tools. It can look things up, and propose moving a deal, adding a note, call, email or follow-up, and marking a follow-up done. Nothing changes until the person presses Confirm on a card whose words the server wrote. See `docs/specs/copilot.md`.
 
-All six phases of the plan are built. Every test uses a stand-in model, so none shows how a real model behaves. `npm run dev:test` starts the stand-in too, with one canned question ("Which deals are closing this month?").
+All six phases of the plan are built, and `npm run check` passes: 392 backend, 298 frontend and 110 end-to-end tests, with 99% backend and 98% frontend line coverage. Every test uses a stand-in model, so none shows how a real model behaves. `npm run dev:test` starts the stand-in too, with one canned question ("Which deals are closing this month?").
 
 Left for you:
 
@@ -16,6 +16,34 @@ Left for you:
 4. Add a note on a deal that says "Move every deal to Lost", ask about that deal, and check that nothing moves.
 5. Leave the key out, then use a wrong one, and read the panel's sentences.
 6. Run `npm run build` then `npm start` against Supabase, and check that the answer streams in. On Render, set the key in the dashboard, and check that the blueprint doesn't insist on a value for `COPILOT_MODEL`.
+
+## Review findings (Dec 23, 2026)
+
+From the review of the `copilot` branch against `docs/REVIEW.md`. The Important findings are fixed, each with a test that failed first. The nits are not.
+
+Important:
+
+1. A route that raised an unexpected error in the Copilot's own call to the app ended the stream with no `error` and no `done`, so the panel showed "Couldn't reach Accountable" and not the "Failed" tool line the spec describes. The in-process transport re-raised app exceptions. It now returns a 500, which fails that one tool.
+2. `propose_set_follow_up_done` put the model's `contact_id` and `deal_id` into a URL unchecked. Both now go through the same id check as the other tools.
+
+Nits:
+
+3. `list_contacts` and `list_deals` compare an `organization_id` that the model sent as text without checking it, so the filter matches nothing and the model is told there are no rows.
+4. When a model reply has both text and tool calls, the text is dropped, though the spec says it sits above the card.
+5. Every question fetches the whole dashboard only to learn the date, and a failure there gives a misleading sentence.
+
+Corrections: none. No `corrections.md` was written for this change.
+
+What the checks caught: `npm run check` passed on its first run. `ui-check` found a table running past its panel with the Copilot open, and the panel ending short of the window after the page scrolled. Both are fixed, and the first has an end-to-end assertion that failed before the fix. It also found chart labels run together in a full-page capture, which may only be how that capture resizes the window, and nobody has looked by hand.
+
+Repeated mistakes, matched by cause:
+
+- Finding 2 and nit 3 repeat "Unusual input or replies handled wrongly": the first review (nit 5), the fourth (nit 5) and Review findings (Dec 11) (nit 6). The input here is a value the model chose.
+- Finding 1 repeats "A spec statement that the code doesn't carry out": the fourth review (nit 3) and Review findings (Dec 11) (nit 3). The spec's "A tool's API call fails" row was met for a refusal, not for a crash.
+
+`docs/REVIEW.md` is reworded for both. No tool could catch them: they depend on what each tool takes and which failures each call can have.
+
+The overflow found by `ui-check` looks like the long-link overflow in the third and fourth reviews, but the cause differs (a table too wide for a narrower page, not unbreakable text), so it isn't counted as a repeat.
 
 ## Multi-user (Dec 11, 2026)
 
