@@ -206,7 +206,7 @@ async def propose_set_follow_up_done(
     change = SetFollowUpDone(kind="set_follow_up_done", activity_id=activity_id, done=done)
     if (contact_id is None) == (deal_id is None):
         raise ToolRefused("Give the contact_id or the deal_id that the activity is on, not both.")
-    record = await api.get(f"/contacts/{contact_id}" if contact_id is not None else f"/deals/{deal_id}")
+    record = await api.get(f"/contacts/{_id(contact_id)}" if contact_id is not None else f"/deals/{_id(deal_id)}")
     found = [each for each in record["activities"] if each["id"] == change.activity_id]
     if not found or not found[0]["follow_up_date"]:
         raise ToolRefused(f"{record['name']} has no follow-up with that id.")

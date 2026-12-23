@@ -177,6 +177,26 @@ def test_a_tool_whose_call_to_the_app_breaks_fails_without_ending_the_answer(cli
     assert events[-1] == {"type": "done"}
 
 
+def test_a_route_that_raises_fails_the_tool_and_the_answer_goes_on(client, model, sample, monkeypatch):
+    def broken(*_):
+        raise RuntimeError("a bug in a route")
+
+    monkeypatch.setattr("app.crm.routes.deals._one", broken)
+
+    events, result = use_tool(client, model, "get_deal", id=sample["website"]["id"])
+
+    assert result == {"error": "Something went wrong."}
+    assert events[1] == {"type": "tool_result", "name": "get_deal", "ok": False}
+    assert events[-1] == {"type": "done"}
+
+
+@pytest.mark.parametrize("argument", ["contact_id", "deal_id"])
+def test_a_follow_up_is_looked_up_only_on_a_real_id(client, model, argument):
+    _, result = use_tool(client, model, "propose_set_follow_up_done", activity_id=1, done=True, **{argument: "7/../x"})
+
+    assert "Check the arguments" in result["error"]
+
+
 def test_two_tools_in_a_round_each_get_their_line_and_result(client, model, sample):
     model.script = [calls(("get_deal", {"id": sample["website"]["id"]}), ("list_deals", {})), says("Both.")]
 

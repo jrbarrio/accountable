@@ -32,9 +32,12 @@ class AppApi:
         headers = {"Authorization": f"Bearer {token}"}
         if time_zone:
             headers["X-Time-Zone"] = time_zone
-        # The same name the app's own host check lets in
+        # The same name the app's own host check lets in. A route that breaks comes back as a 500,
+        # which fails the one tool, and doesn't end the answer.
         self._client = httpx2.AsyncClient(
-            transport=httpx2.ASGITransport(app=app), base_url="http://localhost", headers=headers
+            transport=httpx2.ASGITransport(app=app, raise_app_exceptions=False),
+            base_url="http://localhost",
+            headers=headers,
         )
 
     async def __aenter__(self):
