@@ -25,7 +25,7 @@
   flex: none;
   width: 400px;
   position: sticky;
-  top: 0;
+  top: 72px;
   height: calc(100vh - 72px - 24px);
   margin: 0 24px 24px 0;
   padding: 16px;

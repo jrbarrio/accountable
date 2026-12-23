@@ -40,7 +40,7 @@ Part of [the spec](../spec.md). The settings are in [setup.md](setup.md), the si
 ```
 
 - A button with the word "Copilot" and a Lucide sparkles icon sits in the top bar between the search box and the menu button, labelled "Open Copilot". It opens the panel, and while the panel is open it is labelled "Hide Copilot" and closes it.
-- The panel is a column 400px wide on the right, from under the top bar to the bottom of the window. It sits beside the page, which becomes narrower, so the page stays usable. It is a panel in the usual sense: white (black in dark mode), 16px corners, no outline and no edge, as it doesn't float above anything.
+- The panel is a column 400px wide on the right, from under the top bar to the bottom of the window. It stays at that height when the page scrolls, with the top bar's space empty above it. It sits beside the page, which becomes narrower, so the page stays usable. A page too wide for what is left scrolls sideways as a whole, as the pipeline does, and no table runs past its own panel. It is a panel in the usual sense: white (black in dark mode), 16px corners, no outline and no edge, as it doesn't float above anything.
 - The panel stays open, with its conversation, while the person moves between pages. A reload closes it and clears the conversation. Nothing is saved ([Limits](#limits-the-plan-accepts)).
 - The title "Copilot" is a panel title. "New" clears the conversation, and "Close" hides the panel but keeps the conversation. Both have text labels, and Close takes the focus back to the top bar's button.
 - The person's messages are right-aligned pills, Midnight with white text (Sea Mist with Midnight text in dark mode). The Copilot's answers are plain text on the panel, in Instrument Sans.

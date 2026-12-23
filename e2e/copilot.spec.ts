@@ -315,6 +315,15 @@ test('the panel opens from every section, keeps its conversation across them, an
     if (section !== 'Pipeline') {
       const sideways = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)
       expect(sideways, `${section} scrolls sideways`).toBe(false)
+      // Whatever the page holds stays inside its own white panel
+      const outside = await page.evaluate(() =>
+        [...document.querySelectorAll<HTMLElement>('main section.panel')].filter((box) =>
+          [...box.querySelectorAll('td, th, button')].some(
+            (inner) => inner.getBoundingClientRect().right > box.getBoundingClientRect().right + 1,
+          ),
+        ).length,
+      )
+      expect(outside, `${section} runs past its panel`).toBe(0)
     }
   }
 
